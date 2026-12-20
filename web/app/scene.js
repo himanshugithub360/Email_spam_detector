@@ -14,6 +14,9 @@ const SPIN = { idle: 0.25, scanning: 2.6, spam: 0.6, safe: 0.4 };
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function createScene(canvas) {
+  // The scene fills its canvas element (which may be a card, not the whole window).
+  const W = () => canvas.clientWidth || window.innerWidth;
+  const H = () => canvas.clientHeight || window.innerHeight;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.setClearColor(0x000000, 0);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -174,7 +177,7 @@ export function createScene(canvas) {
   const coreScreen = { x: null, y: null }; // desired screen position in px (null = centre)
 
   function updateCoreTarget() {
-    const w = window.innerWidth, h = window.innerHeight;
+    const w = W(), h = H();
     const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
     const halfW = halfH * camera.aspect;
     coreTarget.set(
@@ -184,19 +187,25 @@ export function createScene(canvas) {
   }
 
   window.addEventListener("pointermove", (e) => {
-    pointer.set((e.clientX / window.innerWidth) * 2 - 1, -((e.clientY / window.innerHeight) * 2 - 1));
+    const r = canvas.getBoundingClientRect();
+    const x = Math.max(-1, Math.min(1, ((e.clientX - r.left) / (r.width || 1)) * 2 - 1));
+    const y = Math.max(-1, Math.min(1, -(((e.clientY - r.top) / (r.height || 1)) * 2 - 1)));
+    pointer.set(x * 0.6, y * 0.6);
   });
 
   function resize() {
-    const w = window.innerWidth, h = window.innerHeight;
+    const w = W(), h = H();
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     // Push the camera back on narrow/portrait screens so the core still fits.
-    camera.position.z = w / h < 1 ? 19 : 14;
+    // Full-window scene sits further back; a card-sized scene moves in so the core reads clearly.
+    const inCard = w < window.innerWidth * 0.8;
+    camera.position.z = inCard ? (w / h < 1.4 ? 10.5 : 9) : (w / h < 1 ? 19 : 14);
     camera.updateProjectionMatrix();
     updateCoreTarget();
   }
   window.addEventListener("resize", resize);
+  if ("ResizeObserver" in window) new ResizeObserver(resize).observe(canvas);
   resize();
 
   const clock = new THREE.Clock();
@@ -300,12 +309,12 @@ export function createScene(canvas) {
   requestAnimationFrame(tick);
 
   return {
-    /** Start the scanning animation; `from` is a screen point (px) the message envelope flies from. */
+    /** Start the scanning animation; `from` is a point (px, relative to the canvas) the envelope flies from. */
     scan(from) {
       state = "scanning";
       const ndc = new THREE.Vector3(
-        ((from?.x ?? window.innerWidth * 0.25) / window.innerWidth) * 2 - 1,
-        -(((from?.y ?? window.innerHeight * 0.6) / window.innerHeight) * 2 - 1),
+        ((from?.x ?? W() * 0.08) / W()) * 2 - 1,
+        -(((from?.y ?? H() * 0.7) / H()) * 2 - 1),
         0.5,
       ).unproject(camera);
       const dir = ndc.sub(camera.position).normalize();
@@ -330,7 +339,7 @@ export function createScene(canvas) {
     nudge() {
       pulse = Math.min(1, pulse + 0.25);
     },
-    /** Move the core so it appears at screen point (x, y) in px, e.g. the free space between panels. */
+    /** Move the core so it appears at point (x, y) in px, relative to the canvas. */
     setCoreScreen(x, y) {
       coreScreen.x = x;
       coreScreen.y = y;

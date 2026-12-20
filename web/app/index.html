@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Spam Finder · Scanner</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✉️</text></svg>" />
+  <title>Check a message · SpamFinder Scanner</title>
+  <meta name="description" content="Paste an email or text message to find out if it's spam, and see the warning signs." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23f6a531'/><stop offset='.5' stop-color='%23ef6b3a'/><stop offset='1' stop-color='%23c8346b'/></linearGradient></defs><rect width='32' height='32' rx='8' fill='url(%23g)'/><path d='M8 11h16v10H8z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/><path d='m8 12 8 5 8-5' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
   <script type="importmap">
     {
@@ -19,144 +20,181 @@
   </script>
 </head>
 <body>
-  <canvas id="scene" aria-hidden="true"></canvas>
-
-  <header class="topbar">
-    <a class="brand" href="/" title="Back to home">
-      <span class="wordmark">Spam<em>Finder</em></span>
-      <span class="brand-tag">Scanner</span>
-    </a>
-    <div class="model-pill" id="modelPill">loading model…</div>
+  <!-- ============================================================ nav -->
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="logo" href="/" aria-label="SpamFinder home">
+        <span class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m3.5 7 8.5 6 8.5-6" /></svg>
+        </span>
+        SpamFinder
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/">Home</a>
+        <a href="/#how">How it works</a>
+        <a href="/#scams">Safety tips</a>
+        <a href="/#faq">FAQ</a>
+      </nav>
+      <span class="status" id="status"><i></i><span id="statusText">Connecting…</span></span>
+    </div>
   </header>
 
-  <main class="layout">
-    <!-- ============================================ left: input -->
-    <section class="panel panel-left" aria-label="Input">
-      <nav class="tabs" role="tablist">
-        <button class="tab active" role="tab" data-tab="check" aria-selected="true">Check</button>
-        <button class="tab" role="tab" data-tab="batch" aria-selected="false">Batch</button>
-        <button class="tab" role="tab" data-tab="model" aria-selected="false">Model</button>
-      </nav>
-
-      <div class="tab-body" data-body="check">
-        <h1>Is it <span class="grad">spam?</span></h1>
-        <p class="muted">Paste an email or SMS. The core scans it and lights up <b class="t-safe">green</b> for safe or <b class="t-spam">red</b> for spam.</p>
-
-        <div class="examples" id="examples"></div>
-
-        <label class="field-label" for="message">Message</label>
-        <textarea id="message" rows="7" placeholder="Paste a message here…"></textarea>
-        <div class="row between small muted">
-          <span id="charCount">0 characters</span>
-          <span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to scan</span>
-        </div>
+  <main class="container page">
+    <div class="page-head">
+      <div>
+        <h1>Check a message</h1>
+        <p class="sub">Paste an email or text you're unsure about. We'll tell you if it looks like spam, and why.</p>
       </div>
-
-      <div class="tab-body hidden" data-body="batch">
-        <h1>Batch <span class="grad">scan</span></h1>
-        <p class="muted">Upload a CSV (choose the text column) or a TXT file with one message per line.</p>
-        <label class="drop" id="drop">
-          <input type="file" id="fileInput" accept=".csv,.txt" hidden />
-          <span class="drop-icon">⬆</span>
-          <span id="dropText">Drop a file here or <u>browse</u></span>
-        </label>
-        <div id="columnWrap" class="hidden">
-          <label class="field-label" for="columnSelect">Text column</label>
-          <select id="columnSelect"></select>
-        </div>
-        <p class="small muted" id="batchInfo"></p>
-      </div>
-
-      <div class="tab-body hidden" data-body="model">
-        <h1>Under the <span class="grad">hood</span></h1>
-        <p class="muted">Messages are lowercased, tokenized, stripped of stop words and stemmed, turned into TF-IDF vectors,
-          then classified by the best of five trained models.</p>
-        <ol class="steps">
-          <li><b>Preprocess</b> tokenize · stop words · stemming</li>
-          <li><b>Vectorize</b> TF-IDF, 3,000 terms</li>
-          <li><b>Classify</b> best model by F1 score</li>
-          <li><b>Explain</b> highlight spam-indicator words</li>
-        </ol>
-      </div>
-
-      <div class="controls">
-        <label class="field-label" for="threshold">
-          Spam threshold <span class="mono" id="thresholdVal">0.50</span>
-        </label>
-        <input type="range" id="threshold" min="0.05" max="0.95" step="0.05" value="0.5" />
-        <div class="row between small muted"><span>stricter</span><span>fewer false alarms</span></div>
-        <button class="btn-primary" id="actionBtn">
-          <span class="btn-label">Scan message</span>
-          <span class="spinner" aria-hidden="true"></span>
+      <div class="segmented" role="tablist" aria-label="Mode">
+        <button class="seg active" role="tab" data-tab="check" aria-selected="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>One message
+        </button>
+        <button class="seg" role="tab" data-tab="batch" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></svg>Many messages
+        </button>
+        <button class="seg" role="tab" data-tab="model" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>How accurate?
         </button>
       </div>
-    </section>
+    </div>
 
-    <!-- ============================================ right: output -->
-    <section class="panel panel-right" aria-live="polite" aria-label="Result">
-      <!-- check result -->
-      <div class="view" data-view="check">
-        <div class="empty" id="emptyState">
-          <div class="empty-orb"></div>
-          <p>Results appear here after a scan.</p>
+    <div class="grid">
+      <!-- ============================================ left: input -->
+      <section class="card input-card" aria-label="Your message">
+        <div class="tab-body" data-body="check">
+          <label class="field-label" for="message">Your message</label>
+          <textarea id="message" rows="9" placeholder="Paste the email or text message here…"></textarea>
+          <div class="row between small muted">
+            <span id="charCount">0 characters</span>
+            <button class="link" type="button" id="clearBtn">Clear</button>
+          </div>
+          <p class="field-label spaced">Not sure what to paste? Try an example</p>
+          <div class="examples" id="examples"></div>
         </div>
 
-        <div id="result" class="hidden">
-          <div class="verdict-row">
-            <div class="gauge">
-              <svg viewBox="0 0 120 120">
-                <circle class="gauge-bg" cx="60" cy="60" r="52" />
-                <circle class="gauge-fg" id="gaugeArc" cx="60" cy="60" r="52" />
-              </svg>
-              <div class="gauge-text"><span id="gaugePct">0%</span><small>spam</small></div>
+        <div class="tab-body hidden" data-body="batch">
+          <label class="field-label">Upload a list of messages</label>
+          <label class="drop" id="drop">
+            <input type="file" id="fileInput" accept=".csv,.txt" hidden />
+            <span class="drop-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" /></svg></span>
+            <span id="dropText"><b>Choose a file</b> or drag it here</span>
+            <span class="small muted">A spreadsheet saved as CSV, or a text file with one message per line</span>
+          </label>
+          <div id="columnWrap" class="hidden">
+            <label class="field-label spaced" for="columnSelect">Which column has the messages?</label>
+            <select id="columnSelect"></select>
+          </div>
+          <p class="small muted" id="batchInfo"></p>
+        </div>
+
+        <div class="tab-body hidden" data-body="model">
+          <h2 class="card-title">How SpamFinder decides</h2>
+          <ol class="how">
+            <li><span>1</span><div><b>Reads your message</b><p>It looks at the words used, ignoring everyday filler like "the" and "is".</p></div></li>
+            <li><span>2</span><div><b>Compares it with real examples</b><p>It learned from thousands of real messages, both genuine and spam.</p></div></li>
+            <li><span>3</span><div><b>Gives you a verdict</b><p>It tells you how likely the message is to be spam, and highlights the warning signs.</p></div></li>
+          </ol>
+        </div>
+
+        <div class="controls">
+          <div class="strict" id="strictWrap">
+            <div class="row between">
+              <label class="field-label" for="threshold">How strict should it be?</label>
+              <span class="strict-val" id="thresholdVal">Balanced</span>
             </div>
-            <div>
-              <div class="verdict" id="verdict">—</div>
-              <p class="muted small" id="verdictSub"></p>
-            </div>
+            <input type="range" id="threshold" min="0.05" max="0.95" step="0.05" value="0.5" />
+            <div class="row between small muted"><span>Catch more spam</span><span>Fewer false alarms</span></div>
+          </div>
+          <button class="btn btn-primary btn-block" id="actionBtn">
+            <span class="btn-label">Check message</span>
+            <span class="spinner" aria-hidden="true"></span>
+          </button>
+          <p class="privacy small muted">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+            Your messages are checked privately and never stored.
+          </p>
+        </div>
+      </section>
+
+      <!-- ============================================ right: result -->
+      <section class="result-col" aria-live="polite" aria-label="Result">
+        <div class="card visual-card">
+          <canvas id="scene" aria-hidden="true"></canvas>
+          <span class="visual-label" id="visualLabel">Ready to check</span>
+        </div>
+
+        <!-- single result -->
+        <div class="card view" data-view="check">
+          <div class="empty" id="emptyState">
+            <span class="empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg></span>
+            <p><b>Your result will appear here</b><br />Paste a message and press "Check message".</p>
           </div>
 
-          <h3>Spam-indicator words</h3>
-          <div class="chips" id="spamWords"></div>
+          <div id="result" class="hidden">
+            <div class="verdict-row">
+              <span class="verdict-badge" id="verdict">—</span>
+              <span class="prob"><b id="gaugePct">0%</b> likely to be spam</span>
+            </div>
+            <div class="meter" aria-hidden="true"><div class="meter-fill" id="meterFill"></div><div class="meter-mark" id="meterMark"></div></div>
+            <p class="advice" id="verdictSub"></p>
 
-          <h3>Message</h3>
-          <div class="highlighted" id="highlighted"></div>
+            <h3>Warning signs found</h3>
+            <div class="chips" id="spamWords"></div>
+
+            <h3>Your message</h3>
+            <div class="highlighted" id="highlighted"></div>
+          </div>
         </div>
 
-        <div id="historyWrap" class="hidden">
-          <h3 class="row between">Recent scans <button class="link" id="clearHistory">clear</button></h3>
+        <!-- batch result -->
+        <div class="card view hidden" data-view="batch">
+          <div class="empty" id="batchEmpty">
+            <span class="empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></svg></span>
+            <p><b>Results for your list appear here</b><br />Upload a file and press "Check all messages".</p>
+          </div>
+          <div id="batchResult" class="hidden">
+            <div class="stats">
+              <div class="stat"><b id="bCount">0</b><span>messages checked</span></div>
+              <div class="stat spam"><b id="bSpam">0</b><span>look like spam</span></div>
+              <div class="stat"><b id="bRate">0%</b><span>of your list</span></div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Result</th><th>Spam chance</th><th>Message</th></tr></thead>
+                <tbody id="batchRows"></tbody>
+              </table>
+            </div>
+            <button class="btn btn-secondary" id="downloadBtn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" /></svg>
+              Download results
+            </button>
+          </div>
+        </div>
+
+        <!-- accuracy -->
+        <div class="card view hidden" data-view="model">
+          <div id="modelView"><p class="muted">Loading…</p></div>
+        </div>
+
+        <!-- history -->
+        <div class="card" id="historyWrap" data-view-extra="check">
+          <div class="row between">
+            <h3 class="flush">Recent checks</h3>
+            <button class="link" id="clearHistory">Clear history</button>
+          </div>
+          <p class="small muted flush-top">Saved only in this browser.</p>
           <ul class="history" id="history"></ul>
         </div>
-      </div>
-
-      <!-- batch result -->
-      <div class="view hidden" data-view="batch">
-        <div class="empty" id="batchEmpty">
-          <div class="empty-orb"></div>
-          <p>Upload a file and press <b>Scan all</b>.</p>
-        </div>
-        <div id="batchResult" class="hidden">
-          <div class="stats">
-            <div class="stat"><span id="bCount">0</span><small>messages</small></div>
-            <div class="stat spam"><span id="bSpam">0</span><small>spam</small></div>
-            <div class="stat"><span id="bRate">0%</span><small>spam rate</small></div>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Result</th><th>Prob.</th><th>Message</th></tr></thead>
-              <tbody id="batchRows"></tbody>
-            </table>
-          </div>
-          <button class="btn-secondary" id="downloadBtn">⬇ Download results CSV</button>
-        </div>
-      </div>
-
-      <!-- model metrics -->
-      <div class="view hidden" data-view="model">
-        <div id="modelView"><p class="muted">Loading metrics…</p></div>
-      </div>
-    </section>
+      </section>
+    </div>
   </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>© <span id="year">2026</span> SpamFinder · A second opinion, not a guarantee. Never share passwords or codes.</span>
+      <a href="/">Back to home</a>
+    </div>
+  </footer>
 
   <div class="toast hidden" id="toast" role="alert"></div>
 

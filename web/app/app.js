@@ -4,28 +4,35 @@ const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];
 
 const EXAMPLES = [
-  ["🎁 Prize scam", "Congratulations! You've been selected to win a FREE iPhone 15. Click the link and claim your prize now before it expires!"],
-  ["🏦 Account alert", "URGENT: Your bank account has been suspended. Call 0800 123 456 immediately to verify your details."],
-  ["👋 Friendly", "Hey, are we still on for lunch tomorrow at 1? Let me know if you want to change the place."],
-  ["💼 Work", "Hi team, please find attached the slides for Monday's review meeting. Comments welcome."],
+  ["Prize scam", "Congratulations! You've been selected to win a FREE iPhone 15. Click the link and claim your prize now before it expires!"],
+  ["Fake bank alert", "URGENT: Your bank account has been suspended. Call 0800 123 456 immediately to verify your details."],
+  ["Message from a friend", "Hey, are we still on for lunch tomorrow at 1? Let me know if you want to change the place."],
+  ["Work email", "Hi team, please find attached the slides for Monday's review meeting. Comments welcome."],
 ];
-const MIN_SCAN_MS = 1200; // let the scan animation play even when the API is instant
+const MIN_SCAN_MS = 1100; // let the scan animation play even when the API is instant
 const HISTORY_KEY = "spam-finder-history";
 
-// ------------------------------------------------------------ 3D scene (optional if WebGL fails)
+$("#year").textContent = new Date().getFullYear();
+
+// ------------------------------------------------------------ 3D visual (optional if WebGL fails)
 let scene = { scan() {}, reveal() {}, reset() {}, nudge() {}, setCoreScreen() {} };
 try {
   scene = createScene($("#scene"));
 } catch (err) {
   console.warn("3D scene unavailable:", err);
-  // The sunset gradient on <html> still shows without the 3D scene.
+  $(".visual-card").classList.add("hidden");
+}
+const visualLabel = $("#visualLabel");
+function setVisual(state, text) {
+  visualLabel.className = `visual-label ${state}`;
+  visualLabel.textContent = text;
 }
 
 // ------------------------------------------------------------ helpers
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const pct = (p) => `${(p * 100).toFixed(1)}%`;
+const pct = (p, d = 1) => `${(p * 100).toFixed(d)}%`;
 
 function toast(msg) {
   const el = $("#toast");
@@ -42,7 +49,7 @@ async function api(path, body) {
   if (!res.ok) {
     let detail = res.statusText;
     try { detail = (await res.json()).detail ?? detail; } catch {}
-    throw new Error(typeof detail === "string" ? detail : JSON.stringify(detail));
+    throw new Error(typeof detail === "string" ? detail : "Something went wrong");
   }
   return res.json();
 }
@@ -50,39 +57,48 @@ async function api(path, body) {
 function highlight(text, words) {
   const safe = escapeHtml(text);
   if (!words.length) return safe;
-  const re = new RegExp(`\\b(${words.map((w) => escapeRe(escapeHtml(w))).join("|")})\\b`, "gi");
-  return safe.replace(re, "<mark>$1</mark>");
+  // Words are stems (e.g. "claim"), so also match their endings ("claimed", "claiming").
+  const re = new RegExp(`\\b(${words.map((w) => escapeRe(escapeHtml(w))).join("|")})[a-z]*`, "gi");
+  return safe.replace(re, (m) => `<mark>${m}</mark>`);
 }
 
 // ------------------------------------------------------------ tabs
 let activeTab = "check";
-const ACTION_LABEL = { check: "Scan message", batch: "Scan all", model: "Refresh metrics" };
+const ACTION_LABEL = { check: "Check message", batch: "Check all messages" };
 
 function setTab(tab) {
   activeTab = tab;
-  $$(".tab").forEach((b) => {
+  $$(".seg").forEach((b) => {
     const on = b.dataset.tab === tab;
     b.classList.toggle("active", on);
     b.setAttribute("aria-selected", on);
   });
   $$("[data-body]").forEach((el) => el.classList.toggle("hidden", el.dataset.body !== tab));
   $$("[data-view]").forEach((el) => el.classList.toggle("hidden", el.dataset.view !== tab));
-  $(".btn-label").textContent = ACTION_LABEL[tab];
-  $(".controls").querySelectorAll("label, input, .row").forEach((el) => el.classList.toggle("hidden", tab === "model"));
+  $(".controls").classList.toggle("hidden", tab === "model");
+  if (ACTION_LABEL[tab]) $(".btn-label").textContent = ACTION_LABEL[tab];
+  renderHistory();
   if (tab === "model") loadMetrics();
 }
-$$(".tab").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
+$$(".seg").forEach((b) => b.addEventListener("click", () => setTab(b.dataset.tab)));
 
-// ------------------------------------------------------------ threshold
+// ------------------------------------------------------------ strictness
 const threshold = $("#threshold");
 const thresholdVal = () => parseFloat(threshold.value);
-threshold.addEventListener("input", () => ($("#thresholdVal").textContent = thresholdVal().toFixed(2)));
+function strictLabel(t) {
+  if (t <= 0.25) return "Very strict";
+  if (t < 0.5) return "Strict";
+  if (t === 0.5) return "Balanced";
+  if (t <= 0.75) return "Relaxed";
+  return "Very relaxed";
+}
+threshold.addEventListener("input", () => ($("#thresholdVal").textContent = strictLabel(thresholdVal())));
 
 // ------------------------------------------------------------ check a message
 const message = $("#message");
-const examplesEl = $("#examples");
 EXAMPLES.forEach(([label, text]) => {
   const b = document.createElement("button");
+  b.type = "button";
   b.className = "example";
   b.textContent = label;
   b.addEventListener("click", () => {
@@ -90,7 +106,7 @@ EXAMPLES.forEach(([label, text]) => {
     message.dispatchEvent(new Event("input"));
     message.focus();
   });
-  examplesEl.appendChild(b);
+  $("#examples").appendChild(b);
 });
 
 let lastNudge = 0;
@@ -103,6 +119,11 @@ message.addEventListener("input", () => {
 message.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); runAction(); }
 });
+$("#clearBtn").addEventListener("click", () => {
+  message.value = "";
+  message.dispatchEvent(new Event("input"));
+  message.focus();
+});
 
 function renderResult(r) {
   $("#emptyState").classList.add("hidden");
@@ -111,45 +132,46 @@ function renderResult(r) {
   void box.offsetWidth; // restart entry animation
   box.classList.remove("hidden");
 
-  const color = r.is_spam ? "var(--spam)" : "var(--safe)";
-  const arc = $("#gaugeArc");
-  arc.style.stroke = color;
-  arc.style.color = color;
-  arc.style.strokeDashoffset = 326.7;
-  requestAnimationFrame(() => (arc.style.strokeDashoffset = 326.7 * (1 - r.spam_probability)));
+  const verdict = $("#verdict");
+  verdict.textContent = r.is_spam ? "Looks like spam" : "Looks safe";
+  verdict.className = `verdict-badge ${r.is_spam ? "spam" : "safe"}`;
+
+  const fill = $("#meterFill");
+  fill.className = `meter-fill ${r.is_spam ? "" : "safe"}`;
+  fill.style.width = "0%";
+  requestAnimationFrame(() => (fill.style.width = `${Math.max(2, r.spam_probability * 100)}%`));
+  $("#meterMark").style.left = `${thresholdVal() * 100}%`;
 
   // Count-up animation for the percentage.
   const start = performance.now();
   const step = (now) => {
-    const k = Math.min(1, (now - start) / 1000);
+    const k = Math.min(1, (now - start) / 900);
     $("#gaugePct").textContent = `${Math.round(r.spam_probability * 100 * (1 - (1 - k) ** 3))}%`;
     if (k < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
 
-  const verdict = $("#verdict");
-  verdict.textContent = r.is_spam ? "Spam" : "Not spam";
-  verdict.className = `verdict ${r.is_spam ? "spam" : "safe"}`;
-  $("#verdictSub").textContent = r.is_spam
-    ? `Spam probability ${pct(r.spam_probability)} is at or above your ${thresholdVal().toFixed(2)} threshold.`
-    : `Spam probability ${pct(r.spam_probability)} is below your ${thresholdVal().toFixed(2)} threshold.`;
+  const advice = $("#verdictSub");
+  advice.className = `advice ${r.is_spam ? "spam" : "safe"}`;
+  advice.textContent = r.is_spam
+    ? "Be careful. Don't click any links, call numbers in the message, or share personal details. It's safest to delete it."
+    : "This looks like a normal message. Even so, never share passwords, PINs or one-time codes.";
 
-  const chips = $("#spamWords");
-  chips.innerHTML = r.spam_words.length
-    ? r.spam_words.map((w, i) => `<span class="chip" style="animation-delay:${i * 60}ms">${escapeHtml(w)}</span>`).join("")
-    : `<span class="chip neutral">none found</span>`;
+  $("#spamWords").innerHTML = r.spam_words.length
+    ? r.spam_words.map((w, i) => `<span class="chip" style="animation-delay:${i * 50}ms">${escapeHtml(w)}</span>`).join("")
+    : `<span class="chip neutral">No warning signs found</span>`;
   $("#highlighted").innerHTML = highlight(r.text, r.spam_words);
 }
 
 // History (stored in this browser only).
 let history = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
 function renderHistory() {
-  $("#historyWrap").classList.toggle("hidden", history.length === 0);
+  $("#historyWrap").classList.toggle("hidden", history.length === 0 || activeTab !== "check");
   $("#history").innerHTML = history.map((h, i) => `
     <li data-i="${i}" title="Load this message">
-      <span class="dot" style="background:${h.is_spam ? "var(--spam)" : "var(--safe)"}"></span>
+      <span class="dot" style="background:${h.is_spam ? "var(--spam)" : "#34a663"}"></span>
       <span class="txt">${escapeHtml(h.text)}</span>
-      <span class="mono small">${Math.round(h.spam_probability * 100)}%</span>
+      <span class="pct">${h.is_spam ? "Spam" : "Safe"} · ${Math.round(h.spam_probability * 100)}%</span>
     </li>`).join("");
 }
 $("#history").addEventListener("click", (e) => {
@@ -157,6 +179,7 @@ $("#history").addEventListener("click", (e) => {
   if (!li) return;
   message.value = history[+li.dataset.i].text;
   message.dispatchEvent(new Event("input"));
+  message.focus();
 });
 $("#clearHistory").addEventListener("click", () => {
   history = [];
@@ -168,22 +191,24 @@ renderHistory();
 async function scanMessage() {
   const text = message.value.trim();
   if (!text) {
-    toast("Type or paste a message first.");
+    toast("Paste a message first.");
     message.focus();
     return;
   }
-  const rect = message.getBoundingClientRect();
-  scene.scan({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
+  scene.scan();
+  setVisual("scanning", "Checking your message…");
   try {
     const [r] = await Promise.all([api("/api/predict", { text, threshold: thresholdVal() }), sleep(MIN_SCAN_MS)]);
     scene.reveal(r.is_spam);
+    setVisual(r.is_spam ? "spam" : "safe", r.is_spam ? "Spam detected" : "Looks safe");
     renderResult(r);
-    history = [r, ...history.filter((h) => h.text !== r.text)].slice(0, 8);
+    history = [r, ...history.filter((h) => h.text !== r.text)].slice(0, 6);
     localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
     renderHistory();
   } catch (err) {
     scene.reset();
-    toast(`Scan failed: ${err.message}`);
+    setVisual("", "Ready to check");
+    toast(`Sorry, we couldn't check that message: ${err.message}`);
   }
 }
 
@@ -219,8 +244,8 @@ function pickTextColumn(header, rows) {
   // Choose the column with the longest average text.
   let best = 0, bestLen = -1;
   header.forEach((_, ci) => {
-    const avg = rows.slice(0, 50).reduce((s, r) => s + (r[ci] || "").length, 0);
-    if (avg > bestLen) { bestLen = avg; best = ci; }
+    const total = rows.slice(0, 50).reduce((s, r) => s + (r[ci] || "").length, 0);
+    if (total > bestLen) { bestLen = total; best = ci; }
   });
   return best;
 }
@@ -230,21 +255,21 @@ function updateBatchTexts() {
     const ci = +$("#columnSelect").value;
     batchTexts = batchTable.rows.map((r) => r[ci] ?? "");
   }
-  $("#batchInfo").textContent = `${batchTexts.length.toLocaleString()} messages ready.`;
+  $("#batchInfo").textContent = `${batchTexts.length.toLocaleString()} message${batchTexts.length === 1 ? "" : "s"} ready to check.`;
 }
 
 async function loadFile(file) {
   if (!file) return;
   const raw = await file.text();
-  $("#dropText").innerHTML = `<b>${escapeHtml(file.name)}</b> · click to change`;
+  $("#dropText").innerHTML = `<b>${escapeHtml(file.name)}</b> · choose a different file`;
   batchResults = null;
   if (file.name.toLowerCase().endsWith(".csv")) {
     const rows = parseCSV(raw);
-    if (rows.length < 2) { toast("That CSV has no data rows."); return; }
+    if (rows.length < 2) { toast("That file doesn't seem to have any messages."); return; }
     const [header, ...data] = rows;
     batchTable = { header, rows: data };
     const sel = $("#columnSelect");
-    sel.innerHTML = header.map((h, i) => `<option value="${i}">${escapeHtml(h || `column ${i + 1}`)}</option>`).join("");
+    sel.innerHTML = header.map((h, i) => `<option value="${i}">${escapeHtml(h || `Column ${i + 1}`)}</option>`).join("");
     sel.value = pickTextColumn(header, data);
     $("#columnWrap").classList.remove("hidden");
   } else {
@@ -264,30 +289,37 @@ drop.addEventListener("drop", (e) => loadFile(e.dataTransfer.files[0]));
 
 async function scanBatch() {
   if (!batchTexts.length) {
-    toast("Upload a CSV or TXT file first.");
+    toast("Choose a file with your messages first.");
     return;
   }
   scene.scan();
+  setVisual("scanning", `Checking ${batchTexts.length.toLocaleString()} messages…`);
   try {
     const [data] = await Promise.all([api("/api/batch", { texts: batchTexts, threshold: thresholdVal() }), sleep(MIN_SCAN_MS)]);
     batchResults = data.results;
     scene.reveal(data.spam > 0);
+    setVisual(data.spam > 0 ? "spam" : "safe", data.spam > 0 ? `${data.spam.toLocaleString()} spam found` : "No spam found");
     $("#batchEmpty").classList.add("hidden");
     $("#batchResult").classList.remove("hidden");
     $("#bCount").textContent = data.count.toLocaleString();
     $("#bSpam").textContent = data.spam.toLocaleString();
-    $("#bRate").textContent = data.count ? pct(data.spam / data.count) : "0%";
-    const shown = data.results.slice(0, 500);
-    $("#batchRows").innerHTML = shown.map((r) => `
-      <tr>
-        <td><span class="tag ${r.is_spam ? "spam" : "safe"}">${r.is_spam ? "SPAM" : "SAFE"}</span></td>
-        <td class="mono">${Math.round(r.spam_probability * 100)}%</td>
+    $("#bRate").textContent = data.count ? pct(data.spam / data.count, 0) : "0%";
+    // Show the most suspicious messages first.
+    const order = data.results.map((r, i) => i).sort((a, b) => data.results[b].spam_probability - data.results[a].spam_probability);
+    const shown = order.slice(0, 500);
+    $("#batchRows").innerHTML = shown.map((i) => {
+      const r = data.results[i];
+      return `<tr>
+        <td><span class="tag ${r.is_spam ? "spam" : "safe"}">${r.is_spam ? "Spam" : "Looks safe"}</span></td>
+        <td class="num">${Math.round(r.spam_probability * 100)}%</td>
         <td class="msg" title="${escapeHtml(r.text)}">${escapeHtml(r.text)}</td>
-      </tr>`).join("") + (data.results.length > shown.length
-        ? `<tr><td colspan="3" class="muted">…and ${data.results.length - shown.length} more in the download</td></tr>` : "");
+      </tr>`;
+    }).join("") + (order.length > shown.length
+      ? `<tr><td colspan="3" class="muted">…and ${(order.length - shown.length).toLocaleString()} more in the download</td></tr>` : "");
   } catch (err) {
     scene.reset();
-    toast(`Batch scan failed: ${err.message}`);
+    setVisual("", "Ready to check");
+    toast(`Sorry, we couldn't check that list: ${err.message}`);
   }
 }
 
@@ -295,95 +327,64 @@ $("#downloadBtn").addEventListener("click", () => {
   if (!batchResults) return;
   const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const header = batchTable ? batchTable.header : ["message"];
-  const lines = [[...header, "prediction", "spam_probability", "spam_words"].map(q).join(",")];
+  const lines = [[...header, "result", "spam_chance", "warning_signs"].map(q).join(",")];
   batchResults.forEach((r, i) => {
     const base = batchTable ? batchTable.rows[i] : [r.text];
-    lines.push([...base, r.label, r.spam_probability, r.spam_words.join(" ")].map(q).join(","));
+    lines.push([...base, r.is_spam ? "Spam" : "Not spam", `${Math.round(r.spam_probability * 100)}%`, r.spam_words.join(" ")].map(q).join(","));
   });
   const blob = new Blob([lines.join("\n")], { type: "text/csv" });
-  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "spam_predictions.csv" });
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "spamfinder_results.csv" });
   a.click();
   URL.revokeObjectURL(a.href);
 });
 
-// ------------------------------------------------------------ model metrics
+// ------------------------------------------------------------ accuracy (plain language)
 let metrics = null;
-async function loadMetrics(force = false) {
-  if (metrics && !force) return renderMetrics();
+async function loadMetrics() {
+  if (metrics) return renderMetrics();
   try {
     metrics = await api("/api/metrics");
-    $("#modelPill").textContent = `${metrics.best_model} · F1 ${pct(metrics.best.f1)}`;
+    $("#status").className = "status ok";
+    $("#statusText").textContent = "Ready";
     renderMetrics();
-  } catch (err) {
-    $("#modelPill").textContent = "model metrics unavailable";
-    $("#modelView").innerHTML = `<p class="muted">${escapeHtml(err.message)}</p>`;
+  } catch {
+    $("#status").className = "status err";
+    $("#statusText").textContent = "Offline";
+    $("#modelView").innerHTML = `<p class="muted">Accuracy details aren't available right now.</p>`;
   }
 }
 
 function renderMetrics() {
   if (!metrics) return;
   const m = metrics, b = m.best;
-  const models = Object.entries(m.models).sort((x, y) => y[1].f1 - x[1].f1);
-  const [[tn, fp], [fn, tp]] = m.models[m.best_model].confusion_matrix;
+  const [[tn, fp], [fn, tp]] = m.best.confusion_matrix;
+  const tested = tn + fp + fn + tp;
   $("#modelView").innerHTML = `
-    <h3 style="margin-top:0">Active model</h3>
-    <div class="verdict" style="font-size:1.6rem">${escapeHtml(m.best_model)}</div>
-    <p class="muted small">Trained on ${m.n_messages.toLocaleString()} unique messages (${m.n_spam.toLocaleString()} spam),
-      ${Math.round(m.test_size * 100)}% held out for testing.</p>
-    <div class="stats" style="grid-template-columns:repeat(2,1fr)">
-      <div class="stat good"><span>${pct(b.accuracy)}</span><small>accuracy</small></div>
-      <div class="stat"><span>${pct(b.precision)}</span><small>precision</small></div>
-      <div class="stat"><span>${pct(b.recall)}</span><small>recall</small></div>
-      <div class="stat"><span>${pct(b.f1)}</span><small>F1</small></div>
+    <h2 class="card-title">How accurate is SpamFinder?</h2>
+    <p class="acc-intro">We tested it on ${tested.toLocaleString()} real messages it had never seen before. Here's how it did.</p>
+    <div class="stats acc-stats">
+      <div class="stat good"><b>${pct(b.accuracy)}</b><span>of messages judged correctly</span></div>
+      <div class="stat"><b>${pct(b.precision)}</b><span>of "spam" verdicts were really spam</span></div>
+      <div class="stat"><b>${pct(b.recall)}</b><span>of all spam was caught</span></div>
+      <div class="stat"><b>${fp.toLocaleString()} of ${(tn + fp).toLocaleString()}</b><span>genuine messages wrongly flagged</span></div>
     </div>
-    <h3>F1 score by model</h3>
-    <div class="bars">
-      ${models.map(([name, s]) => `
-        <div class="bar-row ${name === m.best_model ? "best" : ""}">
-          <span class="bar-name">${escapeHtml(name)}</span>
-          <div class="bar-track"><div class="bar-fill" data-w="${(s.f1 * 100).toFixed(1)}"></div></div>
-          <span class="mono">${pct(s.f1)}</span>
-        </div>`).join("")}
-    </div>
-    <h3>Confusion matrix (test set)</h3>
-    <div class="cm">
-      <div class="h"></div><div class="h">predicted safe</div><div class="h">predicted spam</div>
-      <div class="h">actual safe</div><div class="ok">${tn}</div><div class="bad">${fp}</div>
-      <div class="h">actual spam</div><div class="bad">${fn}</div><div class="ok">${tp}</div>
-    </div>
-    <h3>Top spam-indicator words</h3>
-    <div class="chips">${Object.keys(m.top_spam_terms).map((w) => `<span class="chip">${escapeHtml(w)}</span>`).join("")}</div>`;
-  requestAnimationFrame(() => $$(".bar-fill").forEach((el) => (el.style.width = `${el.dataset.w}%`)));
+    <p class="acc-note">No checker is perfect. Use SpamFinder as a second opinion, and if a message asks for money, passwords or codes, be careful whatever the result.</p>`;
 }
 
 // ------------------------------------------------------------ main action button
 const actionBtn = $("#actionBtn");
 async function runAction() {
-  if (actionBtn.disabled) return;
+  if (actionBtn.disabled || activeTab === "model") return;
   actionBtn.disabled = true;
   actionBtn.classList.add("loading");
   try {
     if (activeTab === "check") await scanMessage();
-    else if (activeTab === "batch") await scanBatch();
-    else await loadMetrics(true);
+    else await scanBatch();
   } finally {
     actionBtn.disabled = false;
     actionBtn.classList.remove("loading");
   }
 }
 actionBtn.addEventListener("click", runAction);
-
-// Keep the 3D core in the open space next to the panels.
-function placeCore() {
-  const w = window.innerWidth, h = window.innerHeight;
-  const left = $(".panel-left").getBoundingClientRect();
-  const right = $(".panel-right").getBoundingClientRect();
-  if (w <= 760) return scene.setCoreScreen(w / 2, h * 0.2);
-  const threeCol = right.left > left.right + 40;
-  const freeRight = threeCol ? right.left : w;
-  scene.setCoreScreen((left.right + freeRight) / 2, h * 0.5);
-}
-window.addEventListener("resize", placeCore);
-placeCore();
 
 loadMetrics();
