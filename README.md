@@ -12,7 +12,7 @@ scikit-learn classifier, served through an interactive **3D web app** (Three.js 
 
 | Feature | Description |
 |---|---|
-| 📮 **Landing page** | An editorial, postal-themed page with a GSAP scroll story, live model stats and a "try it" demo |
+| 🏠 **Landing page** | A clean product page with a live preview, model benchmarks, API examples and a "try it" demo |
 | 🌌 **3D interface** | A Three.js scene with a glowing scanner core: your message flies in as an envelope, and the core turns 🟢 green for safe or 🔴 red for spam with a shockwave |
 | 🔌 **REST API** | FastAPI endpoints `/api/predict`, `/api/batch`, `/api/metrics` |
 | 🔍 **Single message check** | Paste any email/SMS and get an instant *Spam* / *Not Spam* verdict |
@@ -91,8 +91,8 @@ uvicorn api:app --reload
 Then open http://localhost:8000 for the landing page, or go straight to the scanner at
 http://localhost:8000/app/. Interactive API docs are at http://localhost:8000/docs.
 
-> The pages load GSAP, Three.js and fonts from a CDN, so the browser needs an internet connection.
-> The landing page falls back to a static layout if GSAP can't load or the user prefers reduced motion.
+> The scanner loads Three.js, and both pages load fonts, from a CDN, so the browser needs an internet connection.
+> The landing page needs no JavaScript libraries and respects the user's reduced-motion setting.
 > Without WebGL the app still works, just without the 3D background.
 
 **API example**
