@@ -1,0 +1,10 @@
+# Render Blueprint: one free web service built from the Dockerfile.
+# Deploy: https://render.com/deploy?repo=https://github.com/himanshugithub360/Email_spam_detector
+services:
+  - type: web
+    name: spamfinder
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true

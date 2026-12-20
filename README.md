@@ -121,6 +121,13 @@ python predict.py --file messages.txt --json      # one message per line
 
 ---
 
+## ☁️ Deploy
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/himanshugithub360/Email_spam_detector)
+
+The repo includes a `Dockerfile` and a `render.yaml`, so Render builds and runs it on its free plan with no extra setup.
+The same `Dockerfile` also works on Railway, Fly.io, Hugging Face Spaces or any Docker host (it listens on `$PORT`, default 7860).
+
 ## 🧠 How it works
 
 1. **Preprocessing** – lowercase → tokenize → keep alphanumeric tokens → remove English stop words and punctuation → Porter stemming.
