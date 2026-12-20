@@ -18,7 +18,7 @@ try {
   scene = createScene($("#scene"));
 } catch (err) {
   console.warn("3D scene unavailable:", err);
-  document.body.style.background = "#f2ede3";
+  // The sunset gradient on <html> still shows without the 3D scene.
 }
 
 // ------------------------------------------------------------ helpers

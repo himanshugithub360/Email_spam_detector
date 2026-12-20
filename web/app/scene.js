@@ -1,32 +1,33 @@
 // 3D scene for the Spam Email Finder: a scanning "core" surrounded by floating envelopes.
 import * as THREE from "three";
 
-// Paper-and-ink palette (matches the landing page).
-const PAPER = "#f2ede3";
+// Sunset palette (matches the landing page). The page's CSS gradient shows through the canvas.
+const HAZE = "#fde2d2"; // fog colour, blends distant envelopes into the sunset
 const COLORS = {
-  idle: new THREE.Color("#2b2620"),     // ink
-  scanning: new THREE.Color("#b8862b"), // ochre
-  spam: new THREE.Color("#c2391b"),     // vermilion postmark
-  safe: new THREE.Color("#4d6b37"),     // moss
+  idle: new THREE.Color("#5b1f5e"),     // plum
+  scanning: new THREE.Color("#f6a531"), // amber
+  spam: new THREE.Color("#e0503a"),     // coral postmark
+  safe: new THREE.Color("#4f7a4a"),     // sage
 };
 const SPIN = { idle: 0.25, scanning: 2.6, spam: 0.6, safe: 0.4 };
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function createScene(canvas) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+  renderer.setClearColor(0x000000, 0);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.toneMapping = THREE.NoToneMapping;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(PAPER);
-  scene.fog = new THREE.FogExp2(PAPER, 0.03);
+  scene.background = null;
+  scene.fog = new THREE.FogExp2(HAZE, 0.028);
 
   const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 200);
   camera.position.set(0, 0, 14);
 
-  scene.add(new THREE.AmbientLight("#fff4e0", 0.9));
-  const sun = new THREE.DirectionalLight("#fff1d6", 2.4);
+  scene.add(new THREE.AmbientLight("#ffe6d2", 0.9));
+  const sun = new THREE.DirectionalLight("#ffd9b0", 2.5);
   sun.position.set(-5, 8, 7);
   scene.add(sun);
   const keyLight = new THREE.PointLight("#ffffff", 40, 40);
@@ -86,7 +87,7 @@ export function createScene(canvas) {
   }
   const starGeo = new THREE.BufferGeometry();
   starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
-  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: "#5d574c", size: 0.06, transparent: true, opacity: 0.45 }));
+  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: "#c8346b", size: 0.06, transparent: true, opacity: 0.4 }));
   scene.add(stars);
 
   // ---------------------------------------------------------------- envelopes
@@ -96,7 +97,10 @@ export function createScene(canvas) {
     new THREE.Vector3(-0.6, 0.4, 0.025), new THREE.Vector3(0, -0.06, 0.025),
     new THREE.Vector3(0, -0.06, 0.025), new THREE.Vector3(0.6, 0.4, 0.025),
   ]);
-  const envBodyMat = new THREE.MeshStandardMaterial({ color: "#fbf8f2", roughness: 0.9, metalness: 0, transparent: true, opacity: 0.96 });
+  const envBodyMat = new THREE.MeshStandardMaterial({
+    color: "#fffaf4", emissive: "#ffd9c2", emissiveIntensity: 0.45, roughness: 0.9, metalness: 0,
+    transparent: true, opacity: 0.96, side: THREE.DoubleSide,
+  });
 
   function makeEnvelope(color) {
     const g = new THREE.Group();
@@ -258,7 +262,8 @@ export function createScene(canvas) {
       const u = env.userData;
       u.angle += u.speed * dt * (1 + spin * 0.6);
       const r = u.radius + (scanning ? -1.2 : 0);
-      tmp.set(Math.cos(u.angle) * r, u.height + Math.sin(t * 0.8 + u.bob) * 0.4, Math.sin(u.angle) * r - 2);
+      // Flattened orbit depth so envelopes never swing in front of the camera or the core.
+      tmp.set(Math.cos(u.angle) * r, u.height + Math.sin(t * 0.8 + u.bob) * 0.4, Math.sin(u.angle) * r * 0.35 - 6.5);
       env.position.lerp(tmp.add(core.position), 1 - Math.pow(0.2, dt));
       env.rotation.x += u.spin.x * dt;
       env.rotation.y += u.spin.y * dt;
