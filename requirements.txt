@@ -1,0 +1,6 @@
+streamlit>=1.45
+scikit-learn>=1.4
+pandas>=2.0
+numpy>=1.24
+nltk>=3.8
+pytest>=7.0
