@@ -12,7 +12,7 @@ scikit-learn classifier, served through an interactive **3D web app** (Three.js 
 
 | Feature | Description |
 |---|---|
-| 🏠 **Landing page** | A clean product page with a live preview, model benchmarks, API examples and a "try it" demo |
+| 🏠 **Landing page** | A friendly page for everyday users: how it works, common scams and safety tips, and a "try it" demo |
 | 🌌 **3D interface** | A Three.js scene with a glowing scanner core: your message flies in as an envelope, and the core turns 🟢 green for safe or 🔴 red for spam with a shockwave |
 | 🔌 **REST API** | FastAPI endpoints `/api/predict`, `/api/batch`, `/api/metrics` |
 | 🔍 **Single message check** | Paste any email/SMS and get an instant *Spam* / *Not Spam* verdict |

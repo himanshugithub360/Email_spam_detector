@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SpamFinder — Explainable spam detection for email and SMS</title>
-  <meta name="description" content="SpamFinder classifies emails and SMS as spam or not spam in milliseconds, explains every decision, and runs entirely on your machine." />
+  <title>SpamFinder — Is this message a scam? Find out in seconds</title>
+  <meta name="description" content="Paste any email or text message and SpamFinder tells you in seconds whether it's spam, and shows you exactly why. Free, private, no sign-up." />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23f6a531'/><stop offset='.5' stop-color='%23ef6b3a'/><stop offset='1' stop-color='%23c8346b'/></linearGradient></defs><rect width='32' height='32' rx='8' fill='url(%23g)'/><path d='M8 11h16v10H8z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/><path d='m8 12 8 5 8-5' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="landing.css" />
 </head>
 <body>
@@ -24,15 +24,14 @@
         SpamFinder
       </a>
       <nav class="nav-links" aria-label="Primary">
-        <a href="#features">Features</a>
         <a href="#how">How it works</a>
-        <a href="#developers">API</a>
-        <a href="#performance">Performance</a>
+        <a href="#features">Features</a>
+        <a href="#scams">Common scams</a>
+        <a href="#demo">Try it</a>
         <a href="#faq">FAQ</a>
       </nav>
       <div class="nav-actions">
-        <a class="link-quiet" href="https://github.com/himanshugithub360/Email_spam_detector" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a class="btn btn-primary btn-sm" href="/app/">Open scanner</a>
+        <a class="btn btn-primary btn-sm" href="/app/">Check a message</a>
       </div>
     </div>
   </header>
@@ -43,44 +42,44 @@
       <div class="hero-bg" aria-hidden="true"></div>
       <div class="container hero-grid">
         <div class="hero-copy">
-          <a class="pill fade" href="#performance">
-            <span class="pill-tag">Model</span>
-            <span><span id="pillModel">Extra Trees</span> · <b data-metric="accuracy">98.7%</b> accuracy</span>
+          <a class="pill fade" href="#demo">
+            <span class="pill-tag">Free</span>
+            <span>Right <b data-metric="accuracy">98.7%</b> of the time on real messages</span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
           </a>
           <h1 class="fade">Catch spam before it <span class="accent">reaches your inbox.</span></h1>
-          <p class="lead fade">SpamFinder classifies emails and SMS in milliseconds, shows exactly which words gave a message away, and runs entirely on your own machine.</p>
+          <p class="lead fade">Not sure if a message is real or a scam? Paste it into SpamFinder and get a clear answer in seconds, along with the exact words that gave it away.</p>
           <div class="hero-ctas fade">
             <a class="btn btn-primary btn-lg" href="/app/">
-              Try the scanner
+              Check a message now
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
             </a>
-            <a class="btn btn-secondary btn-lg" href="#developers">View the API</a>
+            <a class="btn btn-secondary btn-lg" href="#how">See how it works</a>
           </div>
           <ul class="trust fade" aria-label="Highlights">
-            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>No sign-up</li>
-            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Runs locally</li>
-            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Open source</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Free to use</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>No account needed</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Messages stay private</li>
           </ul>
         </div>
 
-        <!-- Product preview: cycles through real predictions from the API -->
-        <div class="preview fade" aria-label="Product preview">
+        <!-- Product preview: cycles through real verdicts -->
+        <div class="preview fade" aria-label="Example results">
           <div class="window">
             <div class="window-bar">
               <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="url">localhost:8000/app</span>
+              <span class="url">SpamFinder · Message check</span>
               <span class="live"><i></i>Live</span>
             </div>
             <div class="window-body" id="pvBody">
-              <div class="pv-label">Incoming message</div>
+              <div class="pv-label">Message you received</div>
               <div class="pv-message" id="pvMessage">Congratulations! You've won a FREE iPhone. Click the link to claim your prize now.</div>
               <div class="pv-row">
                 <span class="verdict-badge spam" id="pvBadge">Spam</span>
-                <span class="pv-prob"><b id="pvProb">72%</b> spam probability</span>
+                <span class="pv-prob" id="pvProbWrap"><b id="pvProb">72%</b> likely to be spam</span>
               </div>
-              <div class="meter" aria-hidden="true"><div class="meter-fill spam" id="pvMeter" style="width:72%"></div><div class="meter-mark"></div></div>
-              <div class="pv-label">Signals detected</div>
+              <div class="meter" aria-hidden="true"><div class="meter-fill spam" id="pvMeter" style="width:72%"></div></div>
+              <div class="pv-label">Warning signs found</div>
               <div class="chips" id="pvWords"><span class="chip">claim</span><span class="chip">prize</span><span class="chip">free</span><span class="chip">click</span></div>
               <div class="pv-foot">
                 <span id="pvIndex">Example 1 of 3</span>
@@ -90,124 +89,168 @@
           </div>
           <div class="float-card">
             <span class="fc-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="m9 12 2 2 4-4" /></svg></span>
-            <div><b data-metric="precision">98.4%</b><span>precision · very few false alarms</span></div>
+            <div><b>Rarely cries wolf</b><span><span data-metric="precision">98.4%</span> of flagged messages really are spam</span></div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ============================================================ stats -->
-    <section class="stats-band" aria-label="Model statistics">
+    <section class="stats-band" aria-label="SpamFinder in numbers">
       <div class="container stats">
-        <div class="stat fade"><b data-metric="accuracy">98.7%</b><span>Accuracy on held-out messages</span></div>
-        <div class="stat fade"><b data-metric="precision">98.4%</b><span>Precision when flagging spam</span></div>
-        <div class="stat fade"><b data-metric="n_messages">5,169</b><span>Real messages in training data</span></div>
-        <div class="stat fade"><b>5</b><span>Models benchmarked per training run</span></div>
-      </div>
-    </section>
-
-    <!-- ============================================================ features -->
-    <section class="section" id="features">
-      <div class="container">
-        <div class="section-head fade">
-          <p class="kicker">Features</p>
-          <h2>Everything you need to triage messages with confidence.</h2>
-          <p class="section-sub">From a single paste to thousands of messages, with every decision explained.</p>
-        </div>
-        <div class="features">
-          <article class="feature fade">
-            <span class="f-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" /></svg></span>
-            <h3>Instant verdicts</h3>
-            <p>Paste any email or SMS and get a spam or not-spam decision with a probability score in milliseconds.</p>
-          </article>
-          <article class="feature fade">
-            <span class="f-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3" /><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4" /></svg></span>
-            <h3>Explainable results</h3>
-            <p>See the exact words that pushed a message toward spam, highlighted in context. No black box.</p>
-          </article>
-          <article class="feature fade">
-            <span class="f-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" /></svg></span>
-            <h3>Adjustable sensitivity</h3>
-            <p>Tune the spam threshold to be stricter or more lenient, depending on how costly a missed message is.</p>
-          </article>
-          <article class="feature fade">
-            <span class="f-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h8" /></svg></span>
-            <h3>Batch processing</h3>
-            <p>Upload a CSV or TXT file, classify every row at once, and download the results with probabilities.</p>
-          </article>
-          <article class="feature fade">
-            <span class="f-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6" /></svg></span>
-            <h3>REST API</h3>
-            <p>Integrate with mail servers, helpdesks or scripts through simple JSON endpoints with generated docs.</p>
-          </article>
-          <article class="feature fade">
-            <span class="f-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18" /><path d="M7 16v-4M12 16V8M17 16v-7" /></svg></span>
-            <h3>Transparent model</h3>
-            <p>Five algorithms are trained and benchmarked, and accuracy, precision, recall and F1 are published for each.</p>
-          </article>
-        </div>
+        <div class="stat fade"><b data-metric="accuracy">98.7%</b><span>of messages judged correctly</span></div>
+        <div class="stat fade"><b data-metric="precision">98.4%</b><span>of flagged messages really are spam</span></div>
+        <div class="stat fade"><b data-metric="n_messages">5,169</b><span>real messages it learned from</span></div>
+        <div class="stat fade"><b>&lt; 1 sec</b><span>to get your answer</span></div>
       </div>
     </section>
 
     <!-- ============================================================ how it works -->
-    <section class="section section-alt" id="how">
+    <section class="section" id="how">
       <div class="container">
         <div class="section-head fade">
           <p class="kicker">How it works</p>
-          <h2>From raw text to a verdict in four steps.</h2>
+          <h2>Three steps to peace of mind.</h2>
+          <p class="section-sub">No downloads, no account, no setup. If you can copy and paste, you can use SpamFinder.</p>
         </div>
         <ol class="steps">
           <li class="step fade">
-            <span class="step-num">01</span>
-            <h3>Clean</h3>
-            <p>Text is lowercased and tokenized, stop words are removed, and words are reduced to their stems.</p>
+            <span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2" /><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" /></svg></span>
+            <span class="step-num">Step 1</span>
+            <h3>Copy the message</h3>
+            <p>Got a suspicious email or text? Copy the words, whether it's from your inbox, SMS or a chat app.</p>
           </li>
           <li class="step fade">
-            <span class="step-num">02</span>
-            <h3>Vectorize</h3>
-            <p>TF-IDF converts the message into weights for the 3,000 most informative terms.</p>
+            <span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" /><rect x="9" y="3" width="6" height="4" rx="1" /><path d="m9 14 2 2 4-4" /></svg></span>
+            <span class="step-num">Step 2</span>
+            <h3>Paste and check</h3>
+            <p>Drop it into SpamFinder and press check. You'll have an answer in under a second.</p>
           </li>
           <li class="step fade">
-            <span class="step-num">03</span>
-            <h3>Classify</h3>
-            <p>The best of five trained models scores the message and returns a spam probability.</p>
-          </li>
-          <li class="step fade">
-            <span class="step-num">04</span>
-            <h3>Explain</h3>
-            <p>Words with the strongest spam signal are surfaced, so you can see why the decision was made.</p>
+            <span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="m9 12 2 2 4-4" /></svg></span>
+            <span class="step-num">Step 3</span>
+            <h3>Decide with confidence</h3>
+            <p>See a clear verdict and the warning signs it spotted, then delete, report or reply knowing you're safe.</p>
           </li>
         </ol>
       </div>
     </section>
 
+    <!-- ============================================================ features -->
+    <section class="section section-alt" id="features">
+      <div class="container">
+        <div class="section-head fade">
+          <p class="kicker">Why people use it</p>
+          <h2>A second opinion for every message you're unsure about.</h2>
+        </div>
+        <div class="features">
+          <article class="feature fade">
+            <span class="f-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" /></svg></span>
+            <h3>Instant answers</h3>
+            <p>No waiting and no guessing. Get "Spam" or "Not spam" the moment you press check.</p>
+          </article>
+          <article class="feature fade">
+            <span class="f-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg></span>
+            <h3>See exactly why</h3>
+            <p>Suspicious words like "prize", "urgent" or "claim" are highlighted, so you learn to spot scams yourself.</p>
+          </article>
+          <article class="feature fade">
+            <span class="f-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" /></svg></span>
+            <h3>You choose how strict</h3>
+            <p>Want to catch every possible scam, or only flag the obvious ones? Move one slider to decide.</p>
+          </article>
+          <article class="feature fade">
+            <span class="f-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></svg></span>
+            <h3>Check many at once</h3>
+            <p>Have a whole list of messages? Upload them together and see which ones to worry about.</p>
+          </article>
+          <article class="feature fade">
+            <span class="f-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg></span>
+            <h3>Private by design</h3>
+            <p>Your messages are checked and then forgotten. Nothing is saved, shared or sold.</p>
+          </article>
+          <article class="feature fade">
+            <span class="f-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z" /></svg></span>
+            <h3>Free for everyone</h3>
+            <p>No trial, no subscription, no sign-up form. Just open it and start checking.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ common scams -->
+    <section class="section" id="scams">
+      <div class="container">
+        <div class="section-head fade">
+          <p class="kicker">Common scams</p>
+          <h2>The tricks it catches every day.</h2>
+          <p class="section-sub">Scammers reuse the same playbook. Here's what SpamFinder looks out for, so you can too.</p>
+        </div>
+        <div class="scams">
+          <article class="scam fade">
+            <div class="scam-top"><span class="scam-tag">Prize scam</span></div>
+            <p class="scam-quote">"Congratulations! You've won a £1,000 gift card. Reply now to claim."</p>
+            <p class="scam-why"><b>Red flag:</b> you can't win a contest you never entered.</p>
+          </article>
+          <article class="scam fade">
+            <div class="scam-top"><span class="scam-tag">Fake bank alert</span></div>
+            <p class="scam-quote">"Your account has been suspended. Call this number immediately to verify."</p>
+            <p class="scam-why"><b>Red flag:</b> banks never ask you to verify details through a text.</p>
+          </article>
+          <article class="scam fade">
+            <div class="scam-top"><span class="scam-tag">Pressure tactics</span></div>
+            <p class="scam-quote">"Final notice! Offer expires in 2 hours. Act now or lose it forever."</p>
+            <p class="scam-why"><b>Red flag:</b> rushing you is how scammers stop you thinking.</p>
+          </article>
+          <article class="scam fade">
+            <div class="scam-top"><span class="scam-tag">Premium-rate numbers</span></div>
+            <p class="scam-quote">"Call 09061 701461 to collect your free ringtone. Only 150p/min."</p>
+            <p class="scam-why"><b>Red flag:</b> "free" offers that cost you per minute.</p>
+          </article>
+        </div>
+
+        <div class="tips fade">
+          <div class="tips-head">
+            <span class="tips-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z" /></svg></span>
+            <h3>Quick safety tips</h3>
+          </div>
+          <ul>
+            <li>Never share passwords, PINs or one-time codes, not even with "your bank".</li>
+            <li>Don't tap links in unexpected messages. Open the official app or website instead.</li>
+            <li>If a message claims to be from a company, call them on the number from their official site.</li>
+            <li>When in doubt, check it with SpamFinder before you reply.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
     <!-- ============================================================ live demo -->
-    <section class="section" id="demo">
+    <section class="section section-alt" id="demo">
       <div class="container demo-grid">
         <div class="section-head fade">
-          <p class="kicker">Live demo</p>
-          <h2>Try it on your own message.</h2>
-          <p class="section-sub">Runs against the same model that powers the scanner. Nothing leaves your machine.</p>
-          <p class="field-label">Or start with an example</p>
+          <p class="kicker">Try it now</p>
+          <h2>Got a suspicious message? Check it right here.</h2>
+          <p class="section-sub">Paste it below, or tap an example to see SpamFinder in action. Your message isn't stored.</p>
+          <p class="field-label">Try an example</p>
           <div class="samples" id="samples"></div>
         </div>
         <div class="demo-card fade">
           <form id="tryForm">
-            <label for="tryText" class="field-label">Message</label>
-            <textarea id="tryText" rows="5" placeholder="Paste an email or SMS…"></textarea>
+            <label for="tryText" class="field-label">Your message</label>
+            <textarea id="tryText" rows="5" placeholder="Paste the email or text message here…"></textarea>
             <div class="demo-actions">
-              <span class="hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
-              <button class="btn btn-primary" type="submit" id="tryBtn">Analyze message</button>
+              <button class="btn btn-primary" type="submit" id="tryBtn">Check this message</button>
             </div>
           </form>
           <div class="demo-result" aria-live="polite">
-            <p class="demo-empty" id="demoEmpty">Results will appear here.</p>
+            <p class="demo-empty" id="demoEmpty">Your result will appear here.</p>
             <div class="hidden" id="demoBody">
               <div class="pv-row">
                 <span class="verdict-badge" id="dBadge"></span>
-                <span class="pv-prob"><b id="dProb"></b> spam probability</span>
+                <span class="pv-prob"><b id="dProb"></b> likely to be spam</span>
               </div>
-              <div class="meter" aria-hidden="true"><div class="meter-fill" id="dMeter"></div><div class="meter-mark"></div></div>
+              <div class="meter" aria-hidden="true"><div class="meter-fill" id="dMeter"></div></div>
+              <p class="demo-advice" id="dAdvice"></p>
               <p class="demo-text" id="dText"></p>
               <div class="chips" id="dWords"></div>
             </div>
@@ -216,105 +259,38 @@
       </div>
     </section>
 
-    <!-- ============================================================ developers -->
-    <section class="section section-dark" id="developers">
-      <div class="container dev-grid">
-        <div class="fade">
-          <p class="kicker kicker-light">For developers</p>
-          <h2>A simple JSON API you can call from anything.</h2>
-          <p class="section-sub">Run <code>uvicorn api:app</code> to get three endpoints plus interactive OpenAPI docs at <code>/docs</code>.</p>
-          <ul class="endpoints">
-            <li><span class="method post">POST</span><code>/api/predict</code><span>Classify one message</span></li>
-            <li><span class="method post">POST</span><code>/api/batch</code><span>Classify up to 5,000 messages</span></li>
-            <li><span class="method get">GET</span><code>/api/metrics</code><span>Model scores and top spam terms</span></li>
-          </ul>
-        </div>
-        <div class="code-card fade">
-          <div class="code-tabs" role="tablist">
-            <button class="code-tab active" type="button" role="tab" data-lang="curl" aria-selected="true">cURL</button>
-            <button class="code-tab" type="button" role="tab" data-lang="python" aria-selected="false">Python</button>
-            <button class="code-tab" type="button" role="tab" data-lang="js" aria-selected="false">JavaScript</button>
-            <button class="copy" id="copyBtn" type="button">Copy</button>
-          </div>
-<pre class="code" data-lang="curl"><code><span class="c-k">curl</span> -X POST http://localhost:8000/api/predict \
-  -H <span class="c-s">"Content-Type: application/json"</span> \
-  -d <span class="c-s">'{"text": "WINNER! Claim your free prize", "threshold": 0.5}'</span></code></pre>
-<pre class="code hidden" data-lang="python"><code><span class="c-k">import</span> requests
-
-res = requests.post(
-    <span class="c-s">"http://localhost:8000/api/predict"</span>,
-    json={<span class="c-s">"text"</span>: <span class="c-s">"WINNER! Claim your free prize"</span>, <span class="c-s">"threshold"</span>: <span class="c-n">0.5</span>},
-)
-<span class="c-k">print</span>(res.json()[<span class="c-s">"label"</span>])</code></pre>
-<pre class="code hidden" data-lang="js"><code><span class="c-k">const</span> res = <span class="c-k">await</span> fetch(<span class="c-s">"http://localhost:8000/api/predict"</span>, {
-  method: <span class="c-s">"POST"</span>,
-  headers: { <span class="c-s">"Content-Type"</span>: <span class="c-s">"application/json"</span> },
-  body: JSON.stringify({ text: <span class="c-s">"WINNER! Claim your free prize"</span> }),
-});
-console.log(<span class="c-k">await</span> res.json());</code></pre>
-          <div class="code-response">
-            <span class="resp-label"><i></i>Response · 200 OK</span>
-<pre><code id="respCode">{
-  <span class="c-s">"label"</span>: <span class="c-s">"Spam"</span>,
-  <span class="c-s">"is_spam"</span>: <span class="c-n">true</span>,
-  <span class="c-s">"spam_probability"</span>: <span class="c-n">0.84</span>,
-  <span class="c-s">"spam_words"</span>: [<span class="c-s">"claim"</span>, <span class="c-s">"prize"</span>, <span class="c-s">"winner"</span>, <span class="c-s">"free"</span>]
-}</code></pre>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============================================================ performance -->
-    <section class="section" id="performance">
-      <div class="container">
-        <div class="section-head fade">
-          <p class="kicker">Performance</p>
-          <h2>Benchmarked, not guessed.</h2>
-          <p class="section-sub">Every model is trained on the same split and evaluated on messages it has never seen. The one with the best F1 score is deployed.</p>
-        </div>
-        <div class="table-card fade">
-          <table class="perf">
-            <thead>
-              <tr><th scope="col">Model</th><th scope="col">Accuracy</th><th scope="col">Precision</th><th scope="col">Recall</th><th scope="col">F1 score</th></tr>
-            </thead>
-            <tbody id="perfRows">
-              <tr><td colspan="5" class="muted">Start the server to load live benchmark results.</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="footnote fade" id="perfNote">Dataset: SMS Spam Collection, duplicates removed, 80/20 stratified split.</p>
-      </div>
-    </section>
-
     <!-- ============================================================ FAQ -->
-    <section class="section section-alt" id="faq">
+    <section class="section" id="faq">
       <div class="container faq-grid">
         <div class="section-head fade">
           <p class="kicker">FAQ</p>
-          <h2>Common questions.</h2>
-          <p class="section-sub">Can't find an answer? <a href="https://github.com/himanshugithub360/Email_spam_detector/issues" target="_blank" rel="noopener noreferrer">Open an issue on GitHub</a>.</p>
+          <h2>Questions people ask.</h2>
+          <p class="section-sub">Everything you need to know before you check your first message.</p>
         </div>
         <div class="faq">
           <details class="fade" open>
-            <summary>Is my data sent anywhere?</summary>
-            <p>No. The model runs inside the FastAPI server on your own machine. Messages you check are not stored or sent to any third party.</p>
+            <summary>Is SpamFinder really free?</summary>
+            <p>Yes. There's no trial, subscription or hidden cost, and you don't need to create an account.</p>
+          </details>
+          <details class="fade">
+            <summary>Do you keep or read my messages?</summary>
+            <p>No. Your message is checked the moment you press the button and then forgotten. It isn't saved or shared with anyone.</p>
           </details>
           <details class="fade">
             <summary>How accurate is it?</summary>
-            <p>On held-out test messages the deployed model reaches about <span data-metric="accuracy">98.7%</span> accuracy and <span data-metric="precision">98.4%</span> precision. It was trained on SMS-style messages, so very long or heavily formatted emails may score differently.</p>
+            <p>In testing on thousands of real messages it was right about <span data-metric="accuracy">98.7%</span> of the time, and when it says "spam" it's correct <span data-metric="precision">98.4%</span> of the time. No checker is perfect, so trust your instincts too.</p>
           </details>
           <details class="fade">
-            <summary>What does the threshold do?</summary>
-            <p>A message is flagged as spam when its spam probability is at or above the threshold (0.5 by default). Lower it to catch more spam, or raise it to avoid flagging genuine messages.</p>
+            <summary>What kinds of messages can I check?</summary>
+            <p>Emails, text messages (SMS) and chat messages such as WhatsApp. Just copy the words and paste them in. It works best on messages written in English.</p>
           </details>
           <details class="fade">
-            <summary>Can I retrain it on my own data?</summary>
-            <p>Yes. Replace <code>spam.csv</code> with your own labelled messages and run <code>python train.py</code>. The script compares all five models and saves the best one automatically.</p>
+            <summary>What does the "strictness" slider do?</summary>
+            <p>It sets how sure SpamFinder must be before it calls something spam. Make it stricter to catch more scams, or relax it so fewer genuine messages get flagged.</p>
           </details>
           <details class="fade">
-            <summary>Does it support other languages?</summary>
-            <p>The current model is trained on English messages. Other languages need a new dataset and a retrain.</p>
+            <summary>What if it gets it wrong?</summary>
+            <p>Treat the result as a helpful second opinion, not a guarantee. If a message asks for money, passwords or codes, be careful whatever the verdict says, and contact the sender through an official channel.</p>
           </details>
         </div>
       </div>
@@ -324,12 +300,12 @@ console.log(<span class="c-k">await</span> res.json());</code></pre>
     <section class="cta-band">
       <div class="container cta-inner fade">
         <div>
-          <h2>Start checking messages in seconds.</h2>
-          <p>Open the scanner, paste a message, and see the verdict. No account required.</p>
+          <h2>Don't guess. Check it first.</h2>
+          <p>The next time a message feels off, you'll know for sure in seconds.</p>
         </div>
         <div class="cta-actions">
-          <a class="btn btn-light btn-lg" href="/app/">Open the scanner</a>
-          <a class="btn btn-ghost-light btn-lg" href="https://github.com/himanshugithub360/Email_spam_detector" target="_blank" rel="noopener noreferrer">Star on GitHub</a>
+          <a class="btn btn-light btn-lg" href="/app/">Check a message</a>
+          <a class="btn btn-ghost-light btn-lg" href="#scams">Learn the warning signs</a>
         </div>
       </div>
     </section>
@@ -343,29 +319,23 @@ console.log(<span class="c-k">await</span> res.json());</code></pre>
           <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m3.5 7 8.5 6 8.5-6" /></svg></span>
           SpamFinder
         </a>
-        <p>Explainable spam detection for email and SMS, built with scikit-learn and FastAPI.</p>
+        <p>A free, private way to check whether an email or text message is spam before you reply.</p>
       </div>
       <div class="footer-col">
-        <h4>Product</h4>
-        <a href="/app/">Scanner</a>
-        <a href="#features">Features</a>
-        <a href="#performance">Performance</a>
+        <h4>Use SpamFinder</h4>
+        <a href="/app/">Check a message</a>
+        <a href="#demo">Try an example</a>
+        <a href="#how">How it works</a>
       </div>
       <div class="footer-col">
-        <h4>Developers</h4>
-        <a href="#developers">API overview</a>
-        <a href="/docs">API reference</a>
-        <a href="https://github.com/himanshugithub360/Email_spam_detector" target="_blank" rel="noopener noreferrer">Source code</a>
-      </div>
-      <div class="footer-col">
-        <h4>Resources</h4>
+        <h4>Stay safe</h4>
+        <a href="#scams">Common scams</a>
+        <a href="#scams">Safety tips</a>
         <a href="#faq">FAQ</a>
-        <a href="https://archive.ics.uci.edu/dataset/228/sms+spam+collection" target="_blank" rel="noopener noreferrer">Dataset</a>
-        <a href="https://github.com/himanshugithub360/Email_spam_detector/issues" target="_blank" rel="noopener noreferrer">Report an issue</a>
       </div>
     </div>
     <div class="container footer-bottom">
-      <span>© <span id="year">2026</span> SpamFinder · Open-source project</span>
+      <span>© <span id="year">2026</span> SpamFinder</span>
       <a href="#main">Back to top ↑</a>
     </div>
   </footer>

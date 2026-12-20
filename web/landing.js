@@ -1,4 +1,4 @@
-// SpamFinder landing page: live metrics, rotating product preview, demo, code tabs, scroll reveal.
+// SpamFinder landing page: live stats, rotating example results, live demo, scroll reveal.
 (() => {
   const $ = (s, root = document) => root.querySelector(s);
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
@@ -22,7 +22,7 @@
   function chips(el, words) {
     el.innerHTML = words.length
       ? words.slice(0, 8).map((w) => `<span class="chip">${esc(w)}</span>`).join("")
-      : `<span class="chip none">No spam signals</span>`;
+      : `<span class="chip none">No warning signs found</span>`;
   }
 
   function verdict(badge, meter, probEl, r) {
@@ -42,7 +42,7 @@
     }),
     { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
   );
-  $$(".fade").forEach((el, i) => {
+  $$(".fade").forEach((el) => {
     // Stagger siblings in the same grid slightly.
     const idx = [...el.parentElement.children].filter((c) => c.classList.contains("fade")).indexOf(el);
     el.style.transitionDelay = `${Math.min(idx, 5) * 60}ms`;
@@ -71,26 +71,6 @@
       const v = values[el.dataset.metric];
       if (v) el.textContent = v;
     });
-    if (m.best_model) $("#pillModel").textContent = m.best_model;
-
-    const models = Object.entries(m.models || {}).sort((a, b) => b[1].f1 - a[1].f1);
-    if (models.length) {
-      $("#perfRows").innerHTML = models.map(([name, s]) => {
-        const isBest = name === m.best_model;
-        return `<tr class="${isBest ? "best" : ""}">
-          <td><span class="model-name">${esc(name)}${isBest ? '<span class="deployed">Deployed</span>' : ""}</span></td>
-          <td>${pct(s.accuracy)}</td>
-          <td>${pct(s.precision)}</td>
-          <td>${pct(s.recall)}</td>
-          <td><span class="f1-cell"><b>${pct(s.f1)}</b><span class="f1-bar"><i style="width:${(s.f1 * 100).toFixed(1)}%"></i></span></span></td>
-        </tr>`;
-      }).join("");
-    }
-    if (m.n_messages) {
-      const when = m.trained_at ? ` Last trained ${new Date(m.trained_at).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}.` : "";
-      $("#perfNote").textContent =
-        `Dataset: SMS Spam Collection, ${m.n_messages.toLocaleString("en-US")} unique messages (${(m.n_spam || 0).toLocaleString("en-US")} spam), ${Math.round((m.test_size || 0.2) * 100)}% held out for testing.${when}`;
-    }
   }
 
   /* ---------------------------------------------------------- hero preview */
@@ -136,7 +116,7 @@
     "Prize scam": "WINNER!! You have been selected to receive a £1000 cash prize. Call 09061701461 now to claim. Valid 12 hours only.",
     "Fake bank": "URGENT: your account has been suspended. Call 0800 123 456 immediately to verify your details.",
     "From a friend": "Hey, are we still on for lunch tomorrow at 1? Let me know if you want to change the place.",
-    "Work update": "Hi team, the quarterly review is moved to Thursday 3pm. Slides are in the shared folder.",
+    "From work": "Hi team, the quarterly review is moved to Thursday 3pm. Slides are in the shared folder.",
   };
   const ta = $("#tryText");
   $("#samples").innerHTML = Object.keys(SAMPLES)
@@ -163,45 +143,30 @@
     if (!text) { ta.focus(); return; }
     const btn = $("#tryBtn");
     btn.disabled = true;
-    btn.textContent = "Analyzing…";
+    btn.textContent = "Checking…";
     try {
       const r = await predict(text);
       $("#demoEmpty").classList.add("hidden");
       $("#demoBody").classList.remove("hidden");
       verdict($("#dBadge"), $("#dMeter"), $("#dProb"), r);
+      const advice = $("#dAdvice");
+      advice.className = `demo-advice ${r.is_spam ? "spam" : "safe"}`;
+      advice.textContent = r.is_spam
+        ? "This looks like spam. Don't click any links, reply, or share personal details."
+        : "This looks like a normal message. Still, never share passwords or one-time codes.";
       $("#dText").innerHTML = highlight(text, r.spam_words || []);
       chips($("#dWords"), r.spam_words || []);
     } catch {
       $("#demoEmpty").classList.remove("hidden");
       $("#demoBody").classList.add("hidden");
-      $("#demoEmpty").textContent = "Couldn't reach the API. Start it with: uvicorn api:app --reload";
+      $("#demoEmpty").textContent = "Sorry, the checker isn't available right now. Please try again in a moment.";
     } finally {
       btn.disabled = false;
-      btn.textContent = "Analyze message";
+      btn.textContent = "Check this message";
     }
   });
   ta.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("#tryForm").requestSubmit();
-  });
-
-  /* ---------------------------------------------------------- code tabs */
-  const tabs = $$(".code-tab");
-  tabs.forEach((t) => t.addEventListener("click", () => {
-    tabs.forEach((x) => {
-      x.classList.toggle("active", x === t);
-      x.setAttribute("aria-selected", String(x === t));
-    });
-    $$("pre.code").forEach((p) => p.classList.toggle("hidden", p.dataset.lang !== t.dataset.lang));
-  }));
-  $("#copyBtn").addEventListener("click", async () => {
-    const code = $("pre.code:not(.hidden)").innerText;
-    try {
-      await navigator.clipboard.writeText(code);
-      $("#copyBtn").textContent = "Copied";
-    } catch {
-      $("#copyBtn").textContent = "Press Ctrl+C";
-    }
-    setTimeout(() => ($("#copyBtn").textContent = "Copy"), 1600);
   });
 
   loadMetrics();
