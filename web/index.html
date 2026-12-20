@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Spam Email Finder · 3D</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📧</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>Spam Email Finder</span>
+    </div>
+    <div class="model-pill" id="modelPill">loading model…</div>
+  </header>
+
+  <main class="layout">
+    <!-- ============================================ left: input -->
+    <section class="panel panel-left" aria-label="Input">
+      <nav class="tabs" role="tablist">
+        <button class="tab active" role="tab" data-tab="check" aria-selected="true">Check</button>
+        <button class="tab" role="tab" data-tab="batch" aria-selected="false">Batch</button>
+        <button class="tab" role="tab" data-tab="model" aria-selected="false">Model</button>
+      </nav>
+
+      <div class="tab-body" data-body="check">
+        <h1>Is it <span class="grad">spam?</span></h1>
+        <p class="muted">Paste an email or SMS. The core scans it and lights up <b class="t-safe">green</b> for safe or <b class="t-spam">red</b> for spam.</p>
+
+        <div class="examples" id="examples"></div>
+
+        <label class="field-label" for="message">Message</label>
+        <textarea id="message" rows="7" placeholder="Paste a message here…"></textarea>
+        <div class="row between small muted">
+          <span id="charCount">0 characters</span>
+          <span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to scan</span>
+        </div>
+      </div>
+
+      <div class="tab-body hidden" data-body="batch">
+        <h1>Batch <span class="grad">scan</span></h1>
+        <p class="muted">Upload a CSV (choose the text column) or a TXT file with one message per line.</p>
+        <label class="drop" id="drop">
+          <input type="file" id="fileInput" accept=".csv,.txt" hidden />
+          <span class="drop-icon">⬆</span>
+          <span id="dropText">Drop a file here or <u>browse</u></span>
+        </label>
+        <div id="columnWrap" class="hidden">
+          <label class="field-label" for="columnSelect">Text column</label>
+          <select id="columnSelect"></select>
+        </div>
+        <p class="small muted" id="batchInfo"></p>
+      </div>
+
+      <div class="tab-body hidden" data-body="model">
+        <h1>Under the <span class="grad">hood</span></h1>
+        <p class="muted">Messages are lowercased, tokenized, stripped of stop words and stemmed, turned into TF-IDF vectors,
+          then classified by the best of five trained models.</p>
+        <ol class="steps">
+          <li><b>Preprocess</b> tokenize · stop words · stemming</li>
+          <li><b>Vectorize</b> TF-IDF, 3,000 terms</li>
+          <li><b>Classify</b> best model by F1 score</li>
+          <li><b>Explain</b> highlight spam-indicator words</li>
+        </ol>
+      </div>
+
+      <div class="controls">
+        <label class="field-label" for="threshold">
+          Spam threshold <span class="mono" id="thresholdVal">0.50</span>
+        </label>
+        <input type="range" id="threshold" min="0.05" max="0.95" step="0.05" value="0.5" />
+        <div class="row between small muted"><span>stricter</span><span>fewer false alarms</span></div>
+        <button class="btn-primary" id="actionBtn">
+          <span class="btn-label">Scan message</span>
+          <span class="spinner" aria-hidden="true"></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================ right: output -->
+    <section class="panel panel-right" aria-live="polite" aria-label="Result">
+      <!-- check result -->
+      <div class="view" data-view="check">
+        <div class="empty" id="emptyState">
+          <div class="empty-orb"></div>
+          <p>Results appear here after a scan.</p>
+        </div>
+
+        <div id="result" class="hidden">
+          <div class="verdict-row">
+            <div class="gauge">
+              <svg viewBox="0 0 120 120">
+                <circle class="gauge-bg" cx="60" cy="60" r="52" />
+                <circle class="gauge-fg" id="gaugeArc" cx="60" cy="60" r="52" />
+              </svg>
+              <div class="gauge-text"><span id="gaugePct">0%</span><small>spam</small></div>
+            </div>
+            <div>
+              <div class="verdict" id="verdict">—</div>
+              <p class="muted small" id="verdictSub"></p>
+            </div>
+          </div>
+
+          <h3>Spam-indicator words</h3>
+          <div class="chips" id="spamWords"></div>
+
+          <h3>Message</h3>
+          <div class="highlighted" id="highlighted"></div>
+        </div>
+
+        <div id="historyWrap" class="hidden">
+          <h3 class="row between">Recent scans <button class="link" id="clearHistory">clear</button></h3>
+          <ul class="history" id="history"></ul>
+        </div>
+      </div>
+
+      <!-- batch result -->
+      <div class="view hidden" data-view="batch">
+        <div class="empty" id="batchEmpty">
+          <div class="empty-orb"></div>
+          <p>Upload a file and press <b>Scan all</b>.</p>
+        </div>
+        <div id="batchResult" class="hidden">
+          <div class="stats">
+            <div class="stat"><span id="bCount">0</span><small>messages</small></div>
+            <div class="stat spam"><span id="bSpam">0</span><small>spam</small></div>
+            <div class="stat"><span id="bRate">0%</span><small>spam rate</small></div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Result</th><th>Prob.</th><th>Message</th></tr></thead>
+              <tbody id="batchRows"></tbody>
+            </table>
+          </div>
+          <button class="btn-secondary" id="downloadBtn">⬇ Download results CSV</button>
+        </div>
+      </div>
+
+      <!-- model metrics -->
+      <div class="view hidden" data-view="model">
+        <div id="modelView"><p class="muted">Loading metrics…</p></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast hidden" id="toast" role="alert"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

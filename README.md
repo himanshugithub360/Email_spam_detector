@@ -2,7 +2,7 @@
 
 A machine-learning app that tells you whether an email or SMS message is **spam** or **not spam**.
 It uses classic NLP preprocessing (tokenizing, stop-word removal, stemming), a **TF-IDF** vectorizer and a
-scikit-learn classifier, served through a **Streamlit** web app and a command-line tool.
+scikit-learn classifier, served through an interactive **3D web app** (Three.js + FastAPI), a Streamlit app and a command-line tool.
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue) ![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-orange) ![Streamlit](https://img.shields.io/badge/Streamlit-app-red)
 
@@ -12,6 +12,8 @@ scikit-learn classifier, served through a **Streamlit** web app and a command-li
 
 | Feature | Description |
 |---|---|
+| 🌌 **3D interface** | A Three.js scene with a glowing scanner core: your message flies in as an envelope, and the core turns 🟢 green for safe or 🔴 red for spam with a shockwave |
+| 🔌 **REST API** | FastAPI endpoints `/api/predict`, `/api/batch`, `/api/metrics` |
 | 🔍 **Single message check** | Paste any email/SMS and get an instant *Spam* / *Not Spam* verdict |
 | 📊 **Confidence score** | Shows the spam probability, not just a label |
 | 🎚️ **Adjustable threshold** | Make the filter stricter or more lenient from the sidebar |
@@ -29,7 +31,9 @@ scikit-learn classifier, served through a **Streamlit** web app and a command-li
 
 ```
 Email_spam_detector/
-├── app.py               # Streamlit web app
+├── api.py               # FastAPI backend + serves the 3D frontend
+├── web/                 # 3D frontend (index.html, style.css, app.js, scene.js)
+├── app.py               # Streamlit web app (alternative UI)
 ├── predict.py           # Command-line predictor
 ├── train.py             # Trains models, picks the best, saves artifacts
 ├── spam_utils.py        # Shared text preprocessing + SpamDetector class
@@ -75,7 +79,26 @@ This trains Multinomial Naive Bayes, Logistic Regression, Linear SVM, Random For
 80/20 split, prints a comparison table, and saves the model with the best **F1 score** together with
 `metrics.json` and `spam_terms.json`.
 
-### 3. Run the web app
+### 3. Run the 3D web app
+
+```bash
+uvicorn api:app --reload
+```
+
+Then open http://localhost:8000. Interactive API docs are at http://localhost:8000/docs.
+
+> The 3D scene loads Three.js and fonts from a CDN, so the browser needs an internet connection.
+> Without WebGL the app still works, just without the 3D background.
+
+**API example**
+
+```bash
+curl -X POST http://localhost:8000/api/predict \
+     -H "Content-Type: application/json" \
+     -d '{"text": "WINNER! Claim your free prize now", "threshold": 0.5}'
+```
+
+### 3b. Or run the Streamlit app
 
 ```bash
 streamlit run app.py
@@ -114,7 +137,6 @@ pytest
 ## 🛣️ Ideas for the future
 
 - Transformer-based model (e.g. DistilBERT) for higher recall
-- REST API (FastAPI) for integration with mail clients
 - Gmail / Outlook add-on
 - Multilingual support
 
