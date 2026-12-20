@@ -18,7 +18,7 @@ try {
   scene = createScene($("#scene"));
 } catch (err) {
   console.warn("3D scene unavailable:", err);
-  document.body.style.background = "radial-gradient(circle at 50% 40%, #1b1850, #05060f 60%)";
+  document.body.style.background = "#f2ede3";
 }
 
 // ------------------------------------------------------------ helpers
@@ -128,7 +128,7 @@ function renderResult(r) {
   requestAnimationFrame(step);
 
   const verdict = $("#verdict");
-  verdict.textContent = r.is_spam ? "🚫 Spam" : "✅ Not spam";
+  verdict.textContent = r.is_spam ? "Spam" : "Not spam";
   verdict.className = `verdict ${r.is_spam ? "spam" : "safe"}`;
   $("#verdictSub").textContent = r.is_spam
     ? `Spam probability ${pct(r.spam_probability)} is at or above your ${thresholdVal().toFixed(2)} threshold.`

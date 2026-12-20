@@ -19,7 +19,7 @@ def test_landing_page_is_served():
 def test_scanner_app_is_served():
     res = client.get("/app/")
     assert res.status_code == 200
-    assert "Spam Email Finder" in res.text
+    assert "app.js" in res.text and "Scanner" in res.text
 
 
 def test_predict_spam():

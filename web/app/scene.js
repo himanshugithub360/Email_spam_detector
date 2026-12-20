@@ -1,15 +1,13 @@
 // 3D scene for the Spam Email Finder: a scanning "core" surrounded by floating envelopes.
 import * as THREE from "three";
-import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
-import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
-import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
-import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
+// Paper-and-ink palette (matches the landing page).
+const PAPER = "#f2ede3";
 const COLORS = {
-  idle: new THREE.Color("#7b6cff"),
-  scanning: new THREE.Color("#00e5ff"),
-  spam: new THREE.Color("#ff2d55"),
-  safe: new THREE.Color("#19e68c"),
+  idle: new THREE.Color("#2b2620"),     // ink
+  scanning: new THREE.Color("#b8862b"), // ochre
+  spam: new THREE.Color("#c2391b"),     // vermilion postmark
+  safe: new THREE.Color("#4d6b37"),     // moss
 };
 const SPIN = { idle: 0.25, scanning: 2.6, spam: 0.6, safe: 0.4 };
 
@@ -18,21 +16,23 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matc
 export function createScene(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.1;
+  renderer.toneMapping = THREE.NoToneMapping;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color("#05060f");
-  scene.fog = new THREE.FogExp2("#05060f", 0.035);
+  scene.background = new THREE.Color(PAPER);
+  scene.fog = new THREE.FogExp2(PAPER, 0.03);
 
   const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 200);
   camera.position.set(0, 0, 14);
 
-  scene.add(new THREE.AmbientLight("#8090ff", 0.35));
+  scene.add(new THREE.AmbientLight("#fff4e0", 0.9));
+  const sun = new THREE.DirectionalLight("#fff1d6", 2.4);
+  sun.position.set(-5, 8, 7);
+  scene.add(sun);
   const keyLight = new THREE.PointLight("#ffffff", 40, 40);
   keyLight.position.set(4, 6, 8);
   scene.add(keyLight);
-  const coreLight = new THREE.PointLight(COLORS.idle.clone(), 60, 18);
+  const coreLight = new THREE.PointLight(COLORS.idle.clone(), 12, 14);
   scene.add(coreLight);
 
   // ---------------------------------------------------------------- core
@@ -40,16 +40,16 @@ export function createScene(canvas) {
   scene.add(core);
 
   const innerMat = new THREE.MeshStandardMaterial({
-    color: "#0b0d20", emissive: COLORS.idle.clone(), emissiveIntensity: 1.6, roughness: 0.3, metalness: 0.2,
+    color: COLORS.idle.clone(), emissive: COLORS.idle.clone(), emissiveIntensity: 0.2, roughness: 0.55, metalness: 0.1,
   });
   const inner = new THREE.Mesh(new THREE.IcosahedronGeometry(1.05, 4), innerMat);
   core.add(inner);
 
-  const shellMat = new THREE.MeshBasicMaterial({ color: COLORS.idle.clone(), wireframe: true, transparent: true, opacity: 0.35 });
+  const shellMat = new THREE.MeshBasicMaterial({ color: COLORS.idle.clone(), wireframe: true, transparent: true, opacity: 0.2 });
   const shell = new THREE.Mesh(new THREE.IcosahedronGeometry(1.75, 1), shellMat);
   core.add(shell);
 
-  const ringMat = new THREE.MeshBasicMaterial({ color: COLORS.idle.clone(), transparent: true, opacity: 0.85 });
+  const ringMat = new THREE.MeshBasicMaterial({ color: COLORS.idle.clone(), transparent: true, opacity: 0.75 });
   const rings = [];
   const satellites = [];
   [[Math.PI / 2, 0, 2.6], [Math.PI / 3, Math.PI / 4, 3.1], [-Math.PI / 3, -Math.PI / 5, 3.6]].forEach(([rx, ry, r], i) => {
@@ -86,7 +86,7 @@ export function createScene(canvas) {
   }
   const starGeo = new THREE.BufferGeometry();
   starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
-  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: "#aab4ff", size: 0.09, transparent: true, opacity: 0.8 }));
+  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: "#5d574c", size: 0.06, transparent: true, opacity: 0.45 }));
   scene.add(stars);
 
   // ---------------------------------------------------------------- envelopes
@@ -96,7 +96,7 @@ export function createScene(canvas) {
     new THREE.Vector3(-0.6, 0.4, 0.025), new THREE.Vector3(0, -0.06, 0.025),
     new THREE.Vector3(0, -0.06, 0.025), new THREE.Vector3(0.6, 0.4, 0.025),
   ]);
-  const envBodyMat = new THREE.MeshStandardMaterial({ color: "#121633", roughness: 0.5, metalness: 0.3, transparent: true, opacity: 0.85 });
+  const envBodyMat = new THREE.MeshStandardMaterial({ color: "#fbf8f2", roughness: 0.9, metalness: 0, transparent: true, opacity: 0.96 });
 
   function makeEnvelope(color) {
     const g = new THREE.Group();
@@ -159,13 +159,6 @@ export function createScene(canvas) {
     burstLife = 1;
   }
 
-  // ---------------------------------------------------------------- post-processing
-  const composer = new EffectComposer(renderer);
-  composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 1.05, 0.55, 0.12);
-  composer.addPass(bloom);
-  composer.addPass(new OutputPass());
-
   // ---------------------------------------------------------------- state
   let state = "idle";
   let spin = SPIN.idle;
@@ -193,8 +186,6 @@ export function createScene(canvas) {
   function resize() {
     const w = window.innerWidth, h = window.innerHeight;
     renderer.setSize(w, h, false);
-    composer.setSize(w, h);
-    bloom.resolution.set(w, h);
     camera.aspect = w / h;
     // Push the camera back on narrow/portrait screens so the core still fits.
     camera.position.z = w / h < 1 ? 19 : 14;
@@ -214,6 +205,7 @@ export function createScene(canvas) {
     // Colour + spin easing toward the current state.
     currentColor.lerp(COLORS[state], 1 - Math.pow(0.02, dt));
     spin += (SPIN[state] - spin) * (1 - Math.pow(0.05, dt));
+    innerMat.color.copy(currentColor);
     innerMat.emissive.copy(currentColor);
     shellMat.color.copy(currentColor);
     ringMat.color.copy(currentColor);
@@ -224,7 +216,7 @@ export function createScene(canvas) {
     core.position.x += (coreTarget.x - core.position.x) * (1 - Math.pow(0.05, dt));
     core.position.y += (coreTarget.y - core.position.y) * (1 - Math.pow(0.05, dt));
     inner.scale.setScalar(breathe);
-    innerMat.emissiveIntensity = 1.4 + Math.sin(t * 3) * 0.2 + pulse * 1.5 + (state === "scanning" ? 0.8 : 0);
+    innerMat.emissiveIntensity = 0.2 + Math.sin(t * 3) * 0.05 + pulse * 0.5 + (state === "scanning" ? 0.25 : 0);
     shell.rotation.y += dt * spin * 0.8;
     shell.rotation.x += dt * spin * 0.3;
     rings.forEach((r, i) => (r.rotation.z += dt * spin * (0.4 + i * 0.25) * (i % 2 ? -1 : 1)));
@@ -297,7 +289,7 @@ export function createScene(canvas) {
     camera.lookAt(0, 0, 0);
     stars.rotation.y += dt * 0.01;
 
-    composer.render();
+    renderer.render(scene, camera);
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
