@@ -4,6 +4,9 @@ A machine-learning app that tells you whether an email or SMS message is **spam*
 It uses classic NLP preprocessing (tokenizing, stop-word removal, stemming), a **TF-IDF** vectorizer and a
 scikit-learn classifier, served through an interactive **3D web app** (Three.js + FastAPI), a Streamlit app and a command-line tool.
 
+**🌐 Live demo: https://spamfinder-jeko.onrender.com** · [Open the scanner](https://spamfinder-jeko.onrender.com/app/)
+> Hosted on Render's free plan: the first visit after a quiet spell can take up to a minute while it wakes up.
+
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue) ![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-orange) ![Streamlit](https://img.shields.io/badge/Streamlit-app-red)
 
 ---
@@ -122,6 +125,10 @@ python predict.py --file messages.txt --json      # one message per line
 ---
 
 ## ☁️ Deploy
+
+Live at **https://spamfinder-jeko.onrender.com** (redeploys automatically on every push to `main`).
+
+To deploy your own copy:
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/himanshugithub360/Email_spam_detector)
 
