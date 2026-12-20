@@ -12,6 +12,7 @@ scikit-learn classifier, served through an interactive **3D web app** (Three.js 
 
 | Feature | Description |
 |---|---|
+| 📮 **Landing page** | An editorial, postal-themed page with a GSAP scroll story, live model stats and a "try it" demo |
 | 🌌 **3D interface** | A Three.js scene with a glowing scanner core: your message flies in as an envelope, and the core turns 🟢 green for safe or 🔴 red for spam with a shockwave |
 | 🔌 **REST API** | FastAPI endpoints `/api/predict`, `/api/batch`, `/api/metrics` |
 | 🔍 **Single message check** | Paste any email/SMS and get an instant *Spam* / *Not Spam* verdict |
@@ -32,7 +33,9 @@ scikit-learn classifier, served through an interactive **3D web app** (Three.js 
 ```
 Email_spam_detector/
 ├── api.py               # FastAPI backend + serves the 3D frontend
-├── web/                 # 3D frontend (index.html, style.css, app.js, scene.js)
+├── web/
+│   ├── index.html       # Landing page (landing.css, landing.js)
+│   └── app/             # 3D scanner (index.html, style.css, app.js, scene.js)
 ├── app.py               # Streamlit web app (alternative UI)
 ├── predict.py           # Command-line predictor
 ├── train.py             # Trains models, picks the best, saves artifacts
@@ -85,9 +88,11 @@ This trains Multinomial Naive Bayes, Logistic Regression, Linear SVM, Random For
 uvicorn api:app --reload
 ```
 
-Then open http://localhost:8000. Interactive API docs are at http://localhost:8000/docs.
+Then open http://localhost:8000 for the landing page, or go straight to the scanner at
+http://localhost:8000/app/. Interactive API docs are at http://localhost:8000/docs.
 
-> The 3D scene loads Three.js and fonts from a CDN, so the browser needs an internet connection.
+> The pages load GSAP, Three.js and fonts from a CDN, so the browser needs an internet connection.
+> The landing page falls back to a static layout if GSAP can't load or the user prefers reduced motion.
 > Without WebGL the app still works, just without the 3D background.
 
 **API example**
