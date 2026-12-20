@@ -13,7 +13,7 @@ client = TestClient(app)
 def test_landing_page_is_served():
     res = client.get("/")
     assert res.status_code == 200
-    assert "Not every letter" in res.text
+    assert "Catch spam before it" in res.text
 
 
 def test_scanner_app_is_served():

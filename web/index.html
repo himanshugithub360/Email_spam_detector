@@ -3,216 +3,373 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Spam Email Finder · Not every letter deserves an answer</title>
-  <meta name="description" content="A machine-learning spam filter for emails and SMS. Paste a message, get a verdict with the words that gave it away." />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✉️</text></svg>" />
+  <title>SpamFinder — Explainable spam detection for email and SMS</title>
+  <meta name="description" content="SpamFinder classifies emails and SMS as spam or not spam in milliseconds, explains every decision, and runs entirely on your machine." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23f6a531'/><stop offset='.5' stop-color='%23ef6b3a'/><stop offset='1' stop-color='%23c8346b'/></linearGradient></defs><rect width='32' height='32' rx='8' fill='url(%23g)'/><path d='M8 11h16v10H8z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/><path d='m8 12 8 5 8-5' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="landing.css" />
-  <script>
-    // Enable the cinematic layout before first paint (landing.js turns it off if GSAP fails to load).
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");
-  </script>
 </head>
 <body>
-  <nav class="nav">
-    <a class="wordmark" href="/">Spam<span>Finder</span></a>
-    <div class="nav-links">
-      <a href="#how">How it works</a>
-      <a href="#try">Try it</a>
-      <a href="https://github.com/himanshugithub360/Email_spam_detector" target="_blank" rel="noopener noreferrer">GitHub</a>
-      <a class="nav-cta" href="/app/">Open scanner <span aria-hidden="true">→</span></a>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- ============================================================ nav -->
+  <header class="nav" id="nav">
+    <div class="container nav-inner">
+      <a class="logo" href="/" aria-label="SpamFinder home">
+        <span class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m3.5 7 8.5 6 8.5-6" /></svg>
+        </span>
+        SpamFinder
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#developers">API</a>
+        <a href="#performance">Performance</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="link-quiet" href="https://github.com/himanshugithub360/Email_spam_detector" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="btn btn-primary btn-sm" href="/app/">Open scanner</a>
+      </div>
     </div>
-  </nav>
+  </header>
 
-  <!-- ============================================================ cinematic hero -->
-  <div class="track" id="track">
-    <div class="stage">
-      <div class="grain" aria-hidden="true"></div>
-      <div class="ruled" aria-hidden="true"></div>
-
-      <!-- Hero text (background layer) -->
-      <header class="hero-text">
-        <p class="eyebrow reveal-intro"><span class="dot"></span> Machine-learning spam filter</p>
-        <h1 class="line1 reveal">Not every letter</h1>
-        <h1 class="line2 reveal"><em>deserves an answer.</em></h1>
-        <p class="hero-sub reveal-intro">Paste an email or SMS. Get a verdict, a confidence score, and the exact words that gave it away.</p>
-        <div class="scroll-hint reveal-intro" aria-hidden="true"><span></span>Scroll</div>
-      </header>
-
-      <!-- CTA (revealed at the end) -->
-      <section class="cta reveal" aria-label="Get started">
-        <p class="eyebrow"><span class="dot"></span> Free · open source · runs locally</p>
-        <h2>Check your next message<br /><em>before you reply.</em></h2>
-        <p class="cta-sub">Single messages, whole CSV files, and a full breakdown of how the model decides.</p>
-        <div class="btn-row">
-          <a class="btn btn-ink" href="/app/">Open the scanner <span aria-hidden="true">→</span></a>
-          <a class="btn btn-paper" href="#try">Try it right here</a>
+  <main id="main">
+    <!-- ============================================================ hero -->
+    <section class="hero">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <a class="pill fade" href="#performance">
+            <span class="pill-tag">Model</span>
+            <span><span id="pillModel">Extra Trees</span> · <b data-metric="accuracy">98.7%</b> accuracy</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+          </a>
+          <h1 class="fade">Catch spam before it <span class="accent">reaches your inbox.</span></h1>
+          <p class="lead fade">SpamFinder classifies emails and SMS in milliseconds, shows exactly which words gave a message away, and runs entirely on your own machine.</p>
+          <div class="hero-ctas fade">
+            <a class="btn btn-primary btn-lg" href="/app/">
+              Try the scanner
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </a>
+            <a class="btn btn-secondary btn-lg" href="#developers">View the API</a>
+          </div>
+          <ul class="trust fade" aria-label="Highlights">
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>No sign-up</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Runs locally</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Open source</li>
+          </ul>
         </div>
-      </section>
 
-      <!-- Foreground card -->
-      <div class="card-layer">
-        <div class="card reveal" id="card">
-          <div class="sheen" aria-hidden="true"></div>
-          <div class="card-grid">
-
-            <div class="card-left">
-              <p class="card-kicker">No. 01 — The sorting room</p>
-              <h3>Sorted before<br />you ever see it.</h3>
-              <p>Every message is cleaned, weighed word by word, and judged by the best of five trained models. Spam gets stamped. Real mail gets through.</p>
+        <!-- Product preview: cycles through real predictions from the API -->
+        <div class="preview fade" aria-label="Product preview">
+          <div class="window">
+            <div class="window-bar">
+              <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="url">localhost:8000/app</span>
+              <span class="live"><i></i>Live</span>
             </div>
-
-            <div class="mock-wrap">
-              <div class="device" id="device">
-                <div class="device-btn b1"></div><div class="device-btn b2"></div><div class="device-btn b3"></div>
-                <div class="screen">
-                  <div class="island"><span></span></div>
-                  <div class="screen-glare"></div>
-
-                  <div class="w w-head">
-                    <div>
-                      <span class="w-eyebrow">Today</span>
-                      <span class="w-title">Inbox</span>
-                    </div>
-                    <span class="w-avatar">✉</span>
-                  </div>
-
-                  <div class="w w-stat">
-                    <div class="ring">
-                      <svg viewBox="0 0 48 48" aria-hidden="true">
-                        <defs>
-                          <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
-                            <stop offset="0" stop-color="#f6a531" />
-                            <stop offset=".5" stop-color="#ef6b3a" />
-                            <stop offset="1" stop-color="#c8346b" />
-                          </linearGradient>
-                        </defs>
-                        <circle cx="24" cy="24" r="19" class="ring-bg" />
-                        <circle cx="24" cy="24" r="19" class="ring-fg" id="ringFg" />
-                      </svg>
-                      <span id="counter">0</span>
-                    </div>
-                    <div>
-                      <p class="w-strong">Accuracy</p>
-                      <p class="w-soft" id="statSub">on held-out test messages</p>
-                    </div>
-                  </div>
-
-                  <ul class="mail">
-                    <li class="w mail-row">
-                      <span class="from">Priya</span><span class="time">09:12</span>
-                      <span class="subj">Lunch tomorrow at 1? Same place?</span>
-                      <span class="stamp ok">Safe</span>
-                    </li>
-                    <li class="w mail-row spam-row">
-                      <span class="from">PRIZE DEPT</span><span class="time">09:40</span>
-                      <span class="subj">WINNER!! Claim your FREE iPhone now</span>
-                      <span class="stamp">Spam</span>
-                    </li>
-                    <li class="w mail-row">
-                      <span class="from">Team</span><span class="time">10:05</span>
-                      <span class="subj">Slides for Monday's review attached</span>
-                      <span class="stamp ok">Safe</span>
-                    </li>
-                    <li class="w mail-row spam-row">
-                      <span class="from">Bank Alert</span><span class="time">11:30</span>
-                      <span class="subj">URGENT: account suspended, call now</span>
-                      <span class="stamp">Spam</span>
-                    </li>
-                  </ul>
-                  <div class="home-bar"></div>
-                </div>
+            <div class="window-body" id="pvBody">
+              <div class="pv-label">Incoming message</div>
+              <div class="pv-message" id="pvMessage">Congratulations! You've won a FREE iPhone. Click the link to claim your prize now.</div>
+              <div class="pv-row">
+                <span class="verdict-badge spam" id="pvBadge">Spam</span>
+                <span class="pv-prob"><b id="pvProb">72%</b> spam probability</span>
               </div>
-
-              <div class="badge badge-a">
-                <span class="badge-icon">✓</span>
-                <div><p class="b-title" id="badgePrecision">99% precision</p><p class="b-sub">Almost no false alarms</p></div>
-              </div>
-              <div class="badge badge-b">
-                <span class="badge-icon">⚖</span>
-                <div><p class="b-title">5 models compared</p><p class="b-sub">Only the best is kept</p></div>
+              <div class="meter" aria-hidden="true"><div class="meter-fill spam" id="pvMeter" style="width:72%"></div><div class="meter-mark"></div></div>
+              <div class="pv-label">Signals detected</div>
+              <div class="chips" id="pvWords"><span class="chip">claim</span><span class="chip">prize</span><span class="chip">free</span><span class="chip">click</span></div>
+              <div class="pv-foot">
+                <span id="pvIndex">Example 1 of 3</span>
+                <span class="pv-dots" id="pvDots" aria-hidden="true"><i class="on"></i><i></i><i></i></span>
               </div>
             </div>
-
-            <div class="card-right">
-              <p class="brand-big">Spam<br /><em>Finder.</em></p>
-            </div>
-
+          </div>
+          <div class="float-card">
+            <span class="fc-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="m9 12 2 2 4-4" /></svg></span>
+            <div><b data-metric="precision">98.4%</b><span>precision · very few false alarms</span></div>
           </div>
         </div>
       </div>
-    </div>
-  </div>
+    </section>
 
-  <!-- ============================================================ how it works -->
-  <section class="section how" id="how">
-    <div class="section-head">
-      <p class="eyebrow"><span class="dot"></span> How it works</p>
-      <h2>Four steps from <em>raw text</em> to a verdict.</h2>
-    </div>
-    <ol class="steps">
-      <li>
-        <span class="num">01</span>
-        <h3>Clean the words</h3>
-        <p>Lowercase, split into tokens, drop filler words like “the” and “is”, and reduce each word to its stem — “winning” and “wins” both become “win”.</p>
-      </li>
-      <li>
-        <span class="num">02</span>
-        <h3>Weigh them</h3>
-        <p>TF-IDF turns the message into numbers, giving weight to words that are distinctive rather than common. The 3,000 most useful terms are kept.</p>
-      </li>
-      <li>
-        <span class="num">03</span>
-        <h3>Ask five models</h3>
-        <p>Naive Bayes, Logistic Regression, a linear SVM, Random Forest and Extra Trees are trained on <span class="js-n">5,169</span> real messages. The best by F1 score is kept.</p>
-      </li>
-      <li>
-        <span class="num">04</span>
-        <h3>Show the reasoning</h3>
-        <p>You get a spam probability, a threshold you control, and the words that pushed the decision — highlighted right in your message.</p>
-      </li>
-    </ol>
-  </section>
+    <!-- ============================================================ stats -->
+    <section class="stats-band" aria-label="Model statistics">
+      <div class="container stats">
+        <div class="stat fade"><b data-metric="accuracy">98.7%</b><span>Accuracy on held-out messages</span></div>
+        <div class="stat fade"><b data-metric="precision">98.4%</b><span>Precision when flagging spam</span></div>
+        <div class="stat fade"><b data-metric="n_messages">5,169</b><span>Real messages in training data</span></div>
+        <div class="stat fade"><b>5</b><span>Models benchmarked per training run</span></div>
+      </div>
+    </section>
 
-  <!-- ============================================================ live demo -->
-  <section class="section try" id="try">
-    <div class="section-head">
-      <p class="eyebrow"><span class="dot"></span> Try it</p>
-      <h2>Drop a message <em>in the slot.</em></h2>
-    </div>
-    <div class="try-grid">
-      <form class="letter-form" id="tryForm">
-        <label for="tryText" class="mono-label">Your message</label>
-        <textarea id="tryText" rows="6" placeholder="e.g. Congratulations! You've won a £1000 gift card. Reply WIN to claim."></textarea>
-        <div class="samples" id="samples"></div>
-        <button class="btn btn-ink" type="submit" id="tryBtn">Post it <span aria-hidden="true">→</span></button>
-      </form>
-
-      <div class="letter" id="letter" aria-live="polite">
-        <div class="letter-lines" aria-hidden="true"></div>
-        <p class="mono-label">Verdict</p>
-        <p class="letter-empty" id="letterEmpty">Your result will be stamped here.</p>
-        <div class="letter-body hidden" id="letterBody">
-          <p class="letter-text" id="letterText"></p>
-          <p class="letter-meta"><span id="letterProb"></span></p>
-          <p class="letter-words" id="letterWords"></p>
+    <!-- ============================================================ features -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head fade">
+          <p class="kicker">Features</p>
+          <h2>Everything you need to triage messages with confidence.</h2>
+          <p class="section-sub">From a single paste to thousands of messages, with every decision explained.</p>
         </div>
-        <div class="big-stamp hidden" id="bigStamp"></div>
+        <div class="features">
+          <article class="feature fade">
+            <span class="f-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" /></svg></span>
+            <h3>Instant verdicts</h3>
+            <p>Paste any email or SMS and get a spam or not-spam decision with a probability score in milliseconds.</p>
+          </article>
+          <article class="feature fade">
+            <span class="f-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3" /><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4" /></svg></span>
+            <h3>Explainable results</h3>
+            <p>See the exact words that pushed a message toward spam, highlighted in context. No black box.</p>
+          </article>
+          <article class="feature fade">
+            <span class="f-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" /></svg></span>
+            <h3>Adjustable sensitivity</h3>
+            <p>Tune the spam threshold to be stricter or more lenient, depending on how costly a missed message is.</p>
+          </article>
+          <article class="feature fade">
+            <span class="f-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h8" /></svg></span>
+            <h3>Batch processing</h3>
+            <p>Upload a CSV or TXT file, classify every row at once, and download the results with probabilities.</p>
+          </article>
+          <article class="feature fade">
+            <span class="f-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6" /></svg></span>
+            <h3>REST API</h3>
+            <p>Integrate with mail servers, helpdesks or scripts through simple JSON endpoints with generated docs.</p>
+          </article>
+          <article class="feature fade">
+            <span class="f-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18" /><path d="M7 16v-4M12 16V8M17 16v-7" /></svg></span>
+            <h3>Transparent model</h3>
+            <p>Five algorithms are trained and benchmarked, and accuracy, precision, recall and F1 are published for each.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ how it works -->
+    <section class="section section-alt" id="how">
+      <div class="container">
+        <div class="section-head fade">
+          <p class="kicker">How it works</p>
+          <h2>From raw text to a verdict in four steps.</h2>
+        </div>
+        <ol class="steps">
+          <li class="step fade">
+            <span class="step-num">01</span>
+            <h3>Clean</h3>
+            <p>Text is lowercased and tokenized, stop words are removed, and words are reduced to their stems.</p>
+          </li>
+          <li class="step fade">
+            <span class="step-num">02</span>
+            <h3>Vectorize</h3>
+            <p>TF-IDF converts the message into weights for the 3,000 most informative terms.</p>
+          </li>
+          <li class="step fade">
+            <span class="step-num">03</span>
+            <h3>Classify</h3>
+            <p>The best of five trained models scores the message and returns a spam probability.</p>
+          </li>
+          <li class="step fade">
+            <span class="step-num">04</span>
+            <h3>Explain</h3>
+            <p>Words with the strongest spam signal are surfaced, so you can see why the decision was made.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============================================================ live demo -->
+    <section class="section" id="demo">
+      <div class="container demo-grid">
+        <div class="section-head fade">
+          <p class="kicker">Live demo</p>
+          <h2>Try it on your own message.</h2>
+          <p class="section-sub">Runs against the same model that powers the scanner. Nothing leaves your machine.</p>
+          <p class="field-label">Or start with an example</p>
+          <div class="samples" id="samples"></div>
+        </div>
+        <div class="demo-card fade">
+          <form id="tryForm">
+            <label for="tryText" class="field-label">Message</label>
+            <textarea id="tryText" rows="5" placeholder="Paste an email or SMS…"></textarea>
+            <div class="demo-actions">
+              <span class="hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
+              <button class="btn btn-primary" type="submit" id="tryBtn">Analyze message</button>
+            </div>
+          </form>
+          <div class="demo-result" aria-live="polite">
+            <p class="demo-empty" id="demoEmpty">Results will appear here.</p>
+            <div class="hidden" id="demoBody">
+              <div class="pv-row">
+                <span class="verdict-badge" id="dBadge"></span>
+                <span class="pv-prob"><b id="dProb"></b> spam probability</span>
+              </div>
+              <div class="meter" aria-hidden="true"><div class="meter-fill" id="dMeter"></div><div class="meter-mark"></div></div>
+              <p class="demo-text" id="dText"></p>
+              <div class="chips" id="dWords"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ developers -->
+    <section class="section section-dark" id="developers">
+      <div class="container dev-grid">
+        <div class="fade">
+          <p class="kicker kicker-light">For developers</p>
+          <h2>A simple JSON API you can call from anything.</h2>
+          <p class="section-sub">Run <code>uvicorn api:app</code> to get three endpoints plus interactive OpenAPI docs at <code>/docs</code>.</p>
+          <ul class="endpoints">
+            <li><span class="method post">POST</span><code>/api/predict</code><span>Classify one message</span></li>
+            <li><span class="method post">POST</span><code>/api/batch</code><span>Classify up to 5,000 messages</span></li>
+            <li><span class="method get">GET</span><code>/api/metrics</code><span>Model scores and top spam terms</span></li>
+          </ul>
+        </div>
+        <div class="code-card fade">
+          <div class="code-tabs" role="tablist">
+            <button class="code-tab active" type="button" role="tab" data-lang="curl" aria-selected="true">cURL</button>
+            <button class="code-tab" type="button" role="tab" data-lang="python" aria-selected="false">Python</button>
+            <button class="code-tab" type="button" role="tab" data-lang="js" aria-selected="false">JavaScript</button>
+            <button class="copy" id="copyBtn" type="button">Copy</button>
+          </div>
+<pre class="code" data-lang="curl"><code><span class="c-k">curl</span> -X POST http://localhost:8000/api/predict \
+  -H <span class="c-s">"Content-Type: application/json"</span> \
+  -d <span class="c-s">'{"text": "WINNER! Claim your free prize", "threshold": 0.5}'</span></code></pre>
+<pre class="code hidden" data-lang="python"><code><span class="c-k">import</span> requests
+
+res = requests.post(
+    <span class="c-s">"http://localhost:8000/api/predict"</span>,
+    json={<span class="c-s">"text"</span>: <span class="c-s">"WINNER! Claim your free prize"</span>, <span class="c-s">"threshold"</span>: <span class="c-n">0.5</span>},
+)
+<span class="c-k">print</span>(res.json()[<span class="c-s">"label"</span>])</code></pre>
+<pre class="code hidden" data-lang="js"><code><span class="c-k">const</span> res = <span class="c-k">await</span> fetch(<span class="c-s">"http://localhost:8000/api/predict"</span>, {
+  method: <span class="c-s">"POST"</span>,
+  headers: { <span class="c-s">"Content-Type"</span>: <span class="c-s">"application/json"</span> },
+  body: JSON.stringify({ text: <span class="c-s">"WINNER! Claim your free prize"</span> }),
+});
+console.log(<span class="c-k">await</span> res.json());</code></pre>
+          <div class="code-response">
+            <span class="resp-label"><i></i>Response · 200 OK</span>
+<pre><code id="respCode">{
+  <span class="c-s">"label"</span>: <span class="c-s">"Spam"</span>,
+  <span class="c-s">"is_spam"</span>: <span class="c-n">true</span>,
+  <span class="c-s">"spam_probability"</span>: <span class="c-n">0.84</span>,
+  <span class="c-s">"spam_words"</span>: [<span class="c-s">"claim"</span>, <span class="c-s">"prize"</span>, <span class="c-s">"winner"</span>, <span class="c-s">"free"</span>]
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ performance -->
+    <section class="section" id="performance">
+      <div class="container">
+        <div class="section-head fade">
+          <p class="kicker">Performance</p>
+          <h2>Benchmarked, not guessed.</h2>
+          <p class="section-sub">Every model is trained on the same split and evaluated on messages it has never seen. The one with the best F1 score is deployed.</p>
+        </div>
+        <div class="table-card fade">
+          <table class="perf">
+            <thead>
+              <tr><th scope="col">Model</th><th scope="col">Accuracy</th><th scope="col">Precision</th><th scope="col">Recall</th><th scope="col">F1 score</th></tr>
+            </thead>
+            <tbody id="perfRows">
+              <tr><td colspan="5" class="muted">Start the server to load live benchmark results.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="footnote fade" id="perfNote">Dataset: SMS Spam Collection, duplicates removed, 80/20 stratified split.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ FAQ -->
+    <section class="section section-alt" id="faq">
+      <div class="container faq-grid">
+        <div class="section-head fade">
+          <p class="kicker">FAQ</p>
+          <h2>Common questions.</h2>
+          <p class="section-sub">Can't find an answer? <a href="https://github.com/himanshugithub360/Email_spam_detector/issues" target="_blank" rel="noopener noreferrer">Open an issue on GitHub</a>.</p>
+        </div>
+        <div class="faq">
+          <details class="fade" open>
+            <summary>Is my data sent anywhere?</summary>
+            <p>No. The model runs inside the FastAPI server on your own machine. Messages you check are not stored or sent to any third party.</p>
+          </details>
+          <details class="fade">
+            <summary>How accurate is it?</summary>
+            <p>On held-out test messages the deployed model reaches about <span data-metric="accuracy">98.7%</span> accuracy and <span data-metric="precision">98.4%</span> precision. It was trained on SMS-style messages, so very long or heavily formatted emails may score differently.</p>
+          </details>
+          <details class="fade">
+            <summary>What does the threshold do?</summary>
+            <p>A message is flagged as spam when its spam probability is at or above the threshold (0.5 by default). Lower it to catch more spam, or raise it to avoid flagging genuine messages.</p>
+          </details>
+          <details class="fade">
+            <summary>Can I retrain it on my own data?</summary>
+            <p>Yes. Replace <code>spam.csv</code> with your own labelled messages and run <code>python train.py</code>. The script compares all five models and saves the best one automatically.</p>
+          </details>
+          <details class="fade">
+            <summary>Does it support other languages?</summary>
+            <p>The current model is trained on English messages. Other languages need a new dataset and a retrain.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ final CTA -->
+    <section class="cta-band">
+      <div class="container cta-inner fade">
+        <div>
+          <h2>Start checking messages in seconds.</h2>
+          <p>Open the scanner, paste a message, and see the verdict. No account required.</p>
+        </div>
+        <div class="cta-actions">
+          <a class="btn btn-light btn-lg" href="/app/">Open the scanner</a>
+          <a class="btn btn-ghost-light btn-lg" href="https://github.com/himanshugithub360/Email_spam_detector" target="_blank" rel="noopener noreferrer">Star on GitHub</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================================ footer -->
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="logo" href="/">
+          <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m3.5 7 8.5 6 8.5-6" /></svg></span>
+          SpamFinder
+        </a>
+        <p>Explainable spam detection for email and SMS, built with scikit-learn and FastAPI.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <a href="/app/">Scanner</a>
+        <a href="#features">Features</a>
+        <a href="#performance">Performance</a>
+      </div>
+      <div class="footer-col">
+        <h4>Developers</h4>
+        <a href="#developers">API overview</a>
+        <a href="/docs">API reference</a>
+        <a href="https://github.com/himanshugithub360/Email_spam_detector" target="_blank" rel="noopener noreferrer">Source code</a>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <a href="#faq">FAQ</a>
+        <a href="https://archive.ics.uci.edu/dataset/228/sms+spam+collection" target="_blank" rel="noopener noreferrer">Dataset</a>
+        <a href="https://github.com/himanshugithub360/Email_spam_detector/issues" target="_blank" rel="noopener noreferrer">Report an issue</a>
       </div>
     </div>
-    <p class="try-more">Want batch checks, a strictness slider and model charts? <a href="/app/">Open the full scanner →</a></p>
-  </section>
-
-  <footer class="footer">
-    <p class="wordmark">Spam<span>Finder</span></p>
-    <p>Built with scikit-learn, FastAPI, GSAP &amp; Three.js · Trained on the SMS Spam Collection dataset.</p>
-    <a href="https://github.com/himanshugithub360/Email_spam_detector" target="_blank" rel="noopener noreferrer">View source on GitHub ↗</a>
+    <div class="container footer-bottom">
+      <span>© <span id="year">2026</span> SpamFinder · Open-source project</span>
+      <a href="#main">Back to top ↑</a>
+    </div>
   </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="landing.js" defer></script>
 </body>
 </html>
