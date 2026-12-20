@@ -1,0 +1,8 @@
+# Minimal runtime dependencies for the web app (see Dockerfile).
+# scikit-learn is pinned to the version model.pkl was trained with.
+fastapi==0.168.3
+uvicorn==0.58.0
+scikit-learn==1.10.0
+numpy==2.5.5
+scipy==1.18.1
+nltk==3.10.4
