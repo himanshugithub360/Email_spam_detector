@@ -118,8 +118,9 @@ def sender_signals(mail: ParsedEmail, text_brands: list[str]) -> list[Signal]:
 
 
 class Analyzer:
-    def __init__(self, detector: SpamDetector | None = None):
+    def __init__(self, detector: SpamDetector | None = None, reputation=None):
         self.detector = detector or SpamDetector()
+        self.reputation = reputation  # url_reputation.ReputationService, used only when asked
 
     # ------------------------------------------------------------------ helpers
     @staticmethod
@@ -132,7 +133,8 @@ class Analyzer:
         return None, text
 
     def _report(self, mail: ParsedEmail | None, content: str, ml_prob: float, threshold: float,
-                compact: bool = False) -> dict:
+                compact: bool = False, parts: tuple[float, float | None] | None = None,
+                online: bool = False) -> dict:
         norm = normalize_text(content)
         clean = norm.text
         language = detect_language(clean)
@@ -156,7 +158,13 @@ class Analyzer:
                     seen.add(href.lower())
                     links.append(analyze_url(href, shown_as=shown))
             signals.extend(sender_signals(mail, brands))
+        online_info = None
+        if online:
+            online_info = self._check_online(links, signals)
         signals.extend(link_signals(links))
+        if any(s.id == "known_bad_link" for s in signals):
+            # The live-list warning already covers the link; don't repeat it as a second warning.
+            signals = [s for s in signals if s.id != "dangerous_link"]
 
         rules = combine_signals(signals)
         credit = trust_credit(signals)
@@ -187,6 +195,11 @@ class Analyzer:
             "language": language,
             "spam_words": self.detector.find_spam_words(content),
         }
+        if online_info is not None:
+            report["online_check"] = online_info
+        if parts is not None:
+            report["model_scores"] = {"classic": round(parts[0], 4),
+                                      "transformer": None if parts[1] is None else round(parts[1], 4)}
         if compact:
             report["reasons"] = [s.title for s in signals if s.weight > 0][:3]
             report["links"] = len(links)
@@ -201,11 +214,39 @@ class Analyzer:
         })
         return report
 
+    def _check_online(self, links: list, signals: list) -> dict:
+        """Look the links up in live phishing/malware lists and mark the ones that are listed."""
+        status = self.reputation.status() if self.reputation else {"available": False, "providers": []}
+        info = {"requested": True, "available": status["available"], "checked": 0, "listed": 0,
+                "providers": [p["name"] for p in status["providers"] if p["enabled"]]}
+        if not links or not status["available"]:
+            return info
+        reps = self.reputation.check([lk.url for lk in links])
+        listed = []
+        for lk in links:
+            rep = reps.get(lk.url)
+            if rep is None:
+                continue
+            lk.reputation = rep.to_dict()
+            info["checked"] += int(rep.checked)
+            if rep.listed:
+                listed.append(lk)
+                lk.level, lk.score = "danger", max(lk.score, 1.0)
+                lk.reasons.insert(0, next(f.detail for f in rep.findings if f.listed))
+        info["listed"] = len(listed)
+        if listed:
+            sources = sorted({f.source for lk in listed for f in reps[lk.url].findings if f.listed})
+            signals.append(Signal(
+                "known_bad_link", "A link is on a live list of dangerous sites",
+                f"{' and '.join(sources)} already know{'s' if len(sources) == 1 else ''} this link as phishing "
+                "or malware. Don't open it.", 0.85, "high", [lk.display for lk in listed[:3]]))
+        return info
+
     # ------------------------------------------------------------------ public API
-    def analyze(self, text: str, threshold: float = DEFAULT_THRESHOLD) -> dict:
+    def analyze(self, text: str, threshold: float = DEFAULT_THRESHOLD, online: bool = False) -> dict:
         mail, content = self._prepare(text)
-        p = self.detector.spam_probabilities([content])[0]
-        return self._report(mail, content, p, threshold)
+        p, classic, neural = self.detector.scored([content])[0]
+        return self._report(mail, content, p, threshold, parts=(classic, neural), online=online)
 
     def analyze_many(self, texts: list[str], threshold: float = DEFAULT_THRESHOLD, compact: bool = True) -> list[dict]:
         prepared = [self._prepare(t) for t in texts]

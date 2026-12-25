@@ -16,8 +16,12 @@ RUN pip install --no-cache-dir -r requirements-deploy.txt
 RUN python -c "import nltk; [nltk.download(n, download_dir='/opt/nltk_data', quiet=True) for n in ('punkt', 'punkt_tab', 'stopwords')]"
 
 COPY api.py analyzer.py scam_signals.py email_tools.py text_normalize.py feedback.py spam_utils.py \
+     transformer_model.py url_reputation.py \
      model.pkl vectorizer.pkl metrics.json spam_terms.json ./
+COPY models ./models
 COPY web ./web
+# Keep the small ONNX model inside the free plan's 512 MB: few threads, no memory arena.
+ENV SPAMFINDER_TRANSFORMER_THREADS=1 OMP_NUM_THREADS=1
 
 # Run as a non-root user (required by Hugging Face Spaces, good practice elsewhere).
 RUN useradd -m -u 1000 user

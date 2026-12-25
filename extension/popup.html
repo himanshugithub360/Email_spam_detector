@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SpamFinder</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <main class="sf" id="app">
+    <header class="sf-head">
+      <span class="sf-logo" id="logo"></span>
+      <span class="sf-title">SpamFinder</span>
+      <span class="sf-muted sf-small push">Is this a scam?</span>
+    </header>
+
+    <label class="label" for="text">Paste a message or email</label>
+    <textarea id="text" rows="7" maxlength="20000"
+      placeholder="Paste a text message or an email. You can also select text on any page, right-click and choose &quot;Check with SpamFinder&quot;."></textarea>
+
+    <label class="sf-toggle">
+      <input type="checkbox" id="online" />
+      <span class="sf-switch" aria-hidden="true"></span>
+      <span><b>Also check links online</b>
+        <small>Looks the links up in live phishing lists on the SpamFinder server.</small></span>
+    </label>
+
+    <button class="sf-btn" id="check" type="button">Check message</button>
+    <div id="out" aria-live="polite"></div>
+
+    <footer class="foot sf-small sf-muted">
+      Checked by SpamFinder and not stored. A second opinion, not a guarantee.
+      <a class="sf-a" id="site" href="https://spamfinder-jeko.onrender.com/app/" target="_blank" rel="noopener">Full scanner</a>
+    </footer>
+  </main>
+  <script src="render.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

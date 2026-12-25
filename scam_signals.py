@@ -190,6 +190,7 @@ class LinkReport:
     reasons: list[str] = field(default_factory=list)
     official_for: str | None = None
     shown_as: str | None = None  # text shown for an HTML link, if different
+    reputation: dict | None = None  # live reputation check, only when the person turned it on
 
     def to_dict(self) -> dict:
         return asdict(self)

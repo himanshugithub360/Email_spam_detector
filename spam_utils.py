@@ -118,7 +118,12 @@ class SpamDetector:
         model_path: Path = MODEL_PATH,
         vectorizer_path: Path = VECTORIZER_PATH,
         spam_terms_path: Path = SPAM_TERMS_PATH,
+        use_transformer: bool = False,
     ):
+        self.transformer = None
+        if use_transformer:
+            from transformer_model import load_transformer
+            self.transformer = load_transformer()
         self.vectorizer = load_pickle(vectorizer_path)
         self.model = load_pickle(model_path)
         self.spam_terms: dict[str, float] = {}
@@ -130,7 +135,12 @@ class SpamDetector:
         """Build a detector from in-memory objects (used by train.py to evaluate before saving)."""
         det = cls.__new__(cls)
         det.vectorizer, det.model, det.spam_terms = vectorizer, model, spam_terms or {}
+        det.transformer = None
         return det
+
+    @property
+    def engines(self) -> list[str]:
+        return ["classic"] + (["transformer"] if self.transformer else [])
 
     @property
     def uses_model_text(self) -> bool:
@@ -138,6 +148,25 @@ class SpamDetector:
         return self.vectorizer.__class__.__name__ == "FeatureUnion"
 
     def spam_probabilities(self, texts: list[str]) -> list[float]:
+        """Spam probability per text: the classic model, blended with the transformer when it's loaded."""
+        return [b for b, _, _ in self.scored(texts)]
+
+    # Above this many texts at once, use the fast classic model only (keeps big batches quick on a small CPU).
+    TRANSFORMER_MAX_BATCH = 25
+
+    def scored(self, texts: list[str]) -> list[tuple[float, float, float | None]]:
+        """(blended, classic, transformer-or-None) probability for each text."""
+        classic = self.classic_probabilities(texts)
+        if not self.transformer or not texts or len(texts) > self.TRANSFORMER_MAX_BATCH:
+            return [(c, c, None) for c in classic]
+        try:
+            neural = self.transformer.probabilities(texts)
+        except Exception:  # noqa: BLE001 - never let the optional model break a check
+            return [(c, c, None) for c in classic]
+        w = self.transformer.classic_weight
+        return [(w * c + (1 - w) * n, c, n) for c, n in zip(classic, neural)]
+
+    def classic_probabilities(self, texts: list[str]) -> list[float]:
         if self.uses_model_text:
             vectors = self.vectorizer.transform([model_text(t) for t in texts])
         else:

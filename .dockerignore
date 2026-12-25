@@ -10,3 +10,8 @@ spam.csv
 feedback/
 data/
 docs/
+.venv-train/
+artifacts/
+ext-session/
+extension/
+addons/

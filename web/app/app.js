@@ -252,8 +252,40 @@ function renderLinks(links) {
       ${l.shown_as ? `<span class="url">Shown in the email as: ${escapeHtml(l.shown_as)}</span>` : ""}
       ${l.reasons.length ? `<ul>${l.reasons.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}</ul>`
         : l.official_for ? `<ul><li>Official website</li></ul>` : ""}
+      ${repLine(l.reputation)}
     </li>`).join("");
 }
+
+// Live link reputation (only present when "Also check links online" was on).
+function repLine(rep) {
+  if (!rep || !rep.checked) return "";
+  const listed = rep.findings.filter((f) => f.listed).map((f) => f.source);
+  const all = rep.findings.map((f) => f.source);
+  return listed.length
+    ? `<span class="rep bad">On a live list of dangerous sites: ${escapeHtml(listed.join(", "))}</span>`
+    : `<span class="rep ok">Not on live phishing lists (${escapeHtml(all.join(", "))}). That doesn't prove it's safe.</span>`;
+}
+
+const ONLINE_KEY = "spamfinder.onlineCheck";
+const onlineBox = $("#onlineCheck");
+onlineBox.checked = localStorage.getItem(ONLINE_KEY) === "1";
+onlineBox.addEventListener("change", () => {
+  try { localStorage.setItem(ONLINE_KEY, onlineBox.checked ? "1" : "0"); } catch {}
+});
+fetch("/api/reputation").then((r) => r.json()).then((s) => {
+  const names = s.providers.filter((p) => p.enabled).map((p) => p.name);
+  if (!s.available) {
+    onlineBox.checked = false;
+    onlineBox.disabled = true;
+    $("#onlineNote").textContent = "Not available on this server right now.";
+    return;
+  }
+  const sent = s.providers.filter((p) => p.enabled && p.id !== "openphish").map((p) => p.name);
+  const local = s.providers.some((p) => p.enabled && p.id === "openphish");
+  $("#onlineNote").textContent = sent.length
+    ? `Sends only the links (never your message) to ${sent.join(" and ")}${local ? ", and checks OpenPhish's list" : ""}.`
+    : "Checks the links against OpenPhish's live phishing list on our server. Nothing is sent to anyone else.";
+}).catch(() => {});
 
 function renderSender(email) {
   $("#senderWrap").classList.toggle("hidden", !email);
@@ -423,7 +455,8 @@ async function scanMessage() {
   scene.scan();
   setVisual("scanning", "Checking words, links and sender…");
   try {
-    const [r] = await Promise.all([api("/api/analyze", { text: raw, threshold: thresholdVal() }), sleep(MIN_SCAN_MS)]);
+    const body = { text: raw, threshold: thresholdVal(), online_check: onlineBox.checked && !onlineBox.disabled };
+    const [r] = await Promise.all([api("/api/analyze", body), sleep(MIN_SCAN_MS)]);
     const flagged = r.level !== "safe";
     scene.reveal(r.is_spam);
     setVisual(r.is_spam ? "spam" : flagged ? "scanning" : "safe", r.level_label);

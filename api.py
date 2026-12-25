@@ -18,6 +18,7 @@ from analyzer import Analyzer
 from email_tools import looks_like_email
 from feedback import feedback_count, save_feedback
 from spam_utils import DEFAULT_THRESHOLD, SpamDetector, load_metrics
+from url_reputation import ReputationService
 
 WEB_DIR = Path(__file__).resolve().parent / "web"
 MAX_TEXT_LEN = 20_000
@@ -29,8 +30,9 @@ app = FastAPI(
     version="3.0",
     description="Spam and scam detection: an ML model plus explainable checks of links, senders and red flags.",
 )
-detector = SpamDetector()
-analyzer = Analyzer(detector)
+detector = SpamDetector(use_transformer=True)
+reputation = ReputationService()
+analyzer = Analyzer(detector, reputation)
 
 
 class PredictRequest(BaseModel):
@@ -41,6 +43,8 @@ class PredictRequest(BaseModel):
 class AnalyzeRequest(BaseModel):
     text: str = Field(..., max_length=MAX_EMAIL_LEN, description="A message, or a raw email with its headers")
     threshold: float = Field(DEFAULT_THRESHOLD, ge=0.0, le=1.0)
+    online_check: bool = Field(False, description="Also look the links up in live phishing lists "
+                                                  "(sends only the links, never the message)")
 
 
 class BatchRequest(BaseModel):
@@ -62,7 +66,7 @@ def _require_text(text: str) -> None:
 
 @app.get("/api/health")
 def health() -> dict:
-    return {"status": "ok"}
+    return {"status": "ok", "engines": detector.engines}
 
 
 @app.post("/api/predict")
@@ -78,7 +82,13 @@ def analyze(req: AnalyzeRequest) -> dict:
     _require_text(req.text)
     if len(req.text) > MAX_TEXT_LEN and not looks_like_email(req.text):
         raise HTTPException(status_code=422, detail=f"Messages are limited to {MAX_TEXT_LEN:,} characters")
-    return analyzer.analyze(req.text, threshold=req.threshold)
+    return analyzer.analyze(req.text, threshold=req.threshold, online=req.online_check)
+
+
+@app.get("/api/reputation")
+def reputation_status() -> dict:
+    """Which live link-reputation services this server can use (keys are set on the server)."""
+    return reputation.status()
 
 
 @app.post("/api/batch")

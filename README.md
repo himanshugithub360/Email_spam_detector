@@ -40,6 +40,7 @@ modern web app, a REST API, a Streamlit app and a command-line tool.
 - [Project structure](#-project-structure)
 - [Getting started](#-getting-started)
 - [Usage](#-usage): web app, REST API, command line, Streamlit
+- [Browser extension and mail add-ons](#-browser-extension-and-mail-add-ons)
 - [Deployment](#-deployment)
 - [Testing](#-testing)
 - [Limitations](#-limitations)
@@ -130,16 +131,19 @@ The project covers the full workflow, from data to product:
 | 📁 | **Check many messages** | Upload a CSV or TXT, see the riskiest first with their scam type, download the results |
 | 🕘 | **Recent checks** | Stored only in your own browser |
 | 🌌 | **3D scanner** | An animated Three.js core that reacts to the result |
+| 🌐 | **Live link check (optional)** | Turn on *Also check links online* to look links up in live phishing lists (OpenPhish, plus Google Safe Browsing and PhishTank when keys are set). Off by default |
+| 🧩 | **Browser extension** | Check a message from the toolbar, by right-clicking selected text, or with one click on the email you have open in Gmail or Outlook (Chrome, Edge, Brave) |
+| 📬 | **Gmail and Outlook add-ons** | A SpamFinder panel inside Gmail (web and mobile) and Outlook (web, desktop and mobile) |
 | 🔒 | **Private** | Messages are checked and forgotten; nothing is stored unless you send feedback |
 
 ### For developers
 
 | | Feature | What it does |
 |---|---|---|
-| 🔌 | **REST API** | `/api/analyze` (full report), `/api/batch`, `/api/feedback`, `/api/predict` (model only), `/api/metrics`; docs at `/docs` |
+| 🔌 | **REST API** | `/api/analyze` (full report, `online_check` for live link lists), `/api/batch`, `/api/feedback`, `/api/predict` (model only), `/api/metrics`, `/api/reputation`; docs at `/docs` |
 | 💻 | **CLI** | `python predict.py "message"` or `--email file.eml`, with readable or JSON output |
 | 🔁 | **Reproducible training** | `python train.py [--feedback feedback/feedback.jsonl]` retrains, compares and evaluates the full system |
-| 🧪 | **Tests** | 64 `pytest` tests: normalization, links, look-alikes, languages, email parsing, scam types, API |
+| 🧪 | **Tests** | 85 `pytest` tests: normalization, links, look-alikes, languages, email parsing, scam types, API |
 | 🐳 | **Docker** | Lean image with pinned dependencies, ready for Render, Railway, Fly.io or any Docker host |
 | 📈 | **Streamlit app** | Alternative UI with the full report and a model dashboard |
 
@@ -194,6 +198,23 @@ of training messages. Everything below is measured on **1,117 test messages the 
 | Classic SMS spam | 99.2% | 100% | 93.9% | 96.9% | 0 of 903 |
 | Modern scams | 100% | 100% | 100% | 100% | 0 of 41 |
 
+**Second model: a small multilingual transformer**
+
+Alongside the classic model, SpamFinder runs a fine-tuned **multilingual DistilBERT**. Its vocabulary is cut down to
+the words the data uses, and it's stored as an 8-bit ONNX file (64.5 MB) that runs on a plain CPU. The two scores are
+blended, with the blend weight chosen on validation data. Models alone, on the same 1,117 test messages:
+
+| Model | Accuracy | Precision | Recall | F1 | Unseen modern scams: recall |
+|---|---:|---:|---:|---:|---:|
+| Classic model | 98.8% | 99.4% | 93.1% | 96.1% | 97.6% |
+| Transformer | 98.6% | 92.4% | **98.8%** | 95.5% | **100%** |
+| **Blend (deployed)** | **99.0%** | **99.4%** | **94.2%** | **96.7%** | 97.6% |
+
+The transformer catches more spam on its own but also flags more genuine messages, so the blend leans on the classic
+model (90/10) and adds the transformer's extra recall. If the transformer can't load, for example on a server with too
+little memory, SpamFinder falls back to the classic model automatically. Retrain with `python train_transformer.py`
+(needs `torch` and `transformers`; about 20 minutes on a laptop CPU).
+
 **Model comparison (ML model alone)**
 
 | Model | Accuracy | Precision | Recall | F1 |
@@ -238,8 +259,11 @@ Email_spam_detector/
 ├── email_tools.py         # Raw email (.eml) parsing: headers, HTML links, attachments, SPF/DKIM/DMARC
 ├── text_normalize.py      # Undoes leetspeak, fancy letters, spacing, hidden and look-alike characters
 ├── feedback.py            # Stores opt-in "this was wrong" feedback (JSON lines)
-├── spam_utils.py          # Preprocessing + SpamDetector (the ML model)
+├── spam_utils.py          # Preprocessing + SpamDetector (classic model, blended with the transformer)
+├── transformer_model.py   # Runs the small multilingual transformer (ONNX, CPU only)
+├── url_reputation.py      # Optional live link check: OpenPhish, Google Safe Browsing, PhishTank
 ├── train.py               # Trains and compares 5 models, evaluates the full system
+├── train_transformer.py   # Fine-tunes, shrinks and exports the transformer to models/transformer/
 ├── predict.py             # Command-line checker
 ├── app.py                 # Streamlit app (alternative UI)
 ├── data/
@@ -247,8 +271,12 @@ Email_spam_detector/
 │   └── modern_messages.csv     #   └ its output (480 messages)
 ├── web/
 │   ├── index.html, landing.css, landing.js   # Landing page with live demo
-│   └── app/               # Scanner: index.html, style.css, app.js (OCR, email files, report), scene.js (3D)
-├── tests/                 # 64 pytest tests + sample emails in tests/fixtures/
+│   ├── app/               # Scanner: index.html, style.css, app.js (OCR, email files, report), scene.js (3D)
+│   └── outlook/           # Task pane page for the Outlook add-in
+├── models/transformer/    # model.onnx (int8), tokenizer.json, info.json
+├── extension/             # Browser extension (Chrome, Edge, Brave), Manifest V3
+├── addons/                # Gmail add-on (Apps Script) and Outlook add-in manifest
+├── tests/                 # 85 pytest tests + sample emails in tests/fixtures/
 ├── docs/screenshots/      # Images used in this README
 ├── spam.csv               # SMS Spam Collection dataset
 ├── model.pkl, vectorizer.pkl, metrics.json, spam_terms.json   # Created by train.py (pickles are gzip-compressed)
@@ -411,6 +439,20 @@ Then open http://localhost:8501. It offers single checks, batch upload, a model 
 
 ---
 
+## 🧩 Browser extension and mail add-ons
+
+All three use the live SpamFinder API, and read a message only when you press **Check**.
+
+| | Where it works | Install |
+|---|---|---|
+| **Browser extension** ([`extension/`](extension/README.md)) | Chrome, Edge, Brave: toolbar popup, right-click on selected text, and a *Check this email* button in Gmail and Outlook on the web | `chrome://extensions` → Developer mode → **Load unpacked** → pick `extension/` |
+| **Gmail add-on** ([`addons/gmail/`](addons/README.md#gmail-add-on-google-apps-script)) | Gmail on the web, Android and iOS | Paste into a new Apps Script project → **Deploy → Test deployments → Install** |
+| **Outlook add-in** ([`addons/outlook/`](addons/README.md#outlook-add-in)) | Outlook on the web, new and classic Outlook, Outlook mobile | [aka.ms/olksideload](https://aka.ms/olksideload) → **Add from file** → `addons/outlook/manifest.xml` |
+
+The extension asks for as little as possible (`contextMenus`, `storage`, the SpamFinder API, and Gmail/Outlook pages for the button). The Gmail add-on can read only the email you have open, and the Outlook add-in asks only for `ReadItem`. Publishing to the Chrome Web Store, Google Workspace Marketplace or Microsoft AppSource is done from your own developer accounts; the READMEs list what each store asks for.
+
+---
+
 ## ☁️ Deployment
 
 The app is live at **https://spamfinder-jeko.onrender.com** and redeploys automatically on every push to `main`.
@@ -431,6 +473,19 @@ The image uses minimal, pinned dependencies (`requirements-deploy.txt`), with sc
 model was trained with. NLTK data is built into the image and the app runs as a non-root user. It listens on `$PORT`,
 or on 7860 by default, so it also works on Railway, Fly.io and Hugging Face Spaces.
 
+**Optional settings (environment variables):**
+
+| Variable | Default | What it does |
+|---|---|---|
+| `GOOGLE_SAFE_BROWSING_KEY` | not set | Adds Google Safe Browsing to the live link check ([get a key](https://developers.google.com/safe-browsing/v4/get-started)) |
+| `PHISHTANK_APP_KEY` | not set | Adds PhishTank to the live link check |
+| `SPAMFINDER_OPENPHISH` | `1` | `0` turns off the keyless OpenPhish feed (downloaded every 6 hours and matched on the server) |
+| `SPAMFINDER_TRANSFORMER` | `1` | `0` turns off the transformer and uses only the classic model |
+| `SPAMFINDER_TRANSFORMER_THREADS` | `2` (`1` in Docker) | CPU threads for the transformer |
+
+The live link check runs only for messages where the person turned it on. Only the links are looked up, never the
+message. With no keys set, nothing leaves the server: links are matched against OpenPhish's list there.
+
 ---
 
 ## 🧪 Testing
@@ -439,7 +494,7 @@ or on 7860 by default, so it also works on Railway, Fly.io and Hugging Face Spac
 pytest
 ```
 
-The 64 tests cover:
+The 85 tests cover:
 
 - de-obfuscation, including making sure normal text such as `4pm` and `mp3` is left alone
 - URL analysis and brand look-alikes
@@ -447,6 +502,8 @@ The 64 tests cover:
 - `.eml` parsing, including SPF/DKIM/DMARC, attachments and disguised HTML links
 - end-to-end scam detection and scam types, and that genuine messages (OTPs, bank alerts, official links) stay safe
 - every API endpoint, including feedback and validation errors
+- the live link check (with fake providers, so no network is needed), the transformer blend and its fallback
+- the extension and add-on manifests: minimal permissions, no remote code, and that the server serves the Outlook pane
 
 ---
 
@@ -470,8 +527,10 @@ The 64 tests cover:
 - **The modern test set is small** (83 messages, generated from templates). Real-world accuracy on new scam styles
   will be lower than the 100% measured there.
 - **Other languages** (e.g. Tamil, Arabic, Chinese) are only covered by link and number checks, and the result says so.
-- **Links are not visited.** SpamFinder judges a link by its address only, and does not open it or check live
-  blocklists. That keeps it fast and private, but a brand-new scam on an innocent-looking domain can pass.
+- **Links are not visited.** SpamFinder judges a link by its address and, if you turn it on, by live phishing
+  lists. It never opens the link, so a brand-new scam on an innocent-looking domain that no list knows yet can pass.
+- **Gmail and Outlook change their pages.** If the extension's button can't find the open email, select the text and
+  right-click instead, or use the Gmail / Outlook add-on.
 - **Screenshots** are read in English. A blurry image can hide words.
 - **Sender checks need the full email.** A pasted email body without headers can't be checked for spoofing.
 
@@ -483,9 +542,9 @@ The 64 tests cover:
 - [x] Multilingual support (7 languages)
 - [x] User feedback to improve the model over time
 - [x] Screenshot (OCR) and email-file input
-- [ ] Optional live URL reputation (Google Safe Browsing / PhishTank) behind a privacy toggle
-- [ ] Transformer model (e.g. multilingual DistilBERT) for better recall on unseen scam styles
-- [ ] Browser extension and Gmail / Outlook add-on
+- [x] Optional live URL reputation (OpenPhish, Google Safe Browsing, PhishTank) behind a privacy toggle
+- [x] Transformer model (multilingual DistilBERT, 8-bit ONNX) blended with the classic model
+- [x] Browser extension and Gmail / Outlook add-ons
 - [ ] More languages (Tamil, Bengali, Arabic) and OCR in those scripts
 
 ---

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SpamFinder for Outlook</title>
+  <!-- Office.js is required by Outlook for every add-in and must load from Microsoft's CDN. -->
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <link rel="icon" href="icon-32.png" />
+  <style>
+    html, body { margin: 0; background: #050506; }
+    body { min-height: 100vh; }
+    .wrap { padding: 16px; display: flex; flex-direction: column; gap: 12px;
+      background: radial-gradient(360px 180px at 50% -40px, rgba(255,106,31,.16), transparent 70%), #050506; min-height: 100vh; }
+    .sf-head { margin-bottom: 2px; }
+    .lead { margin: 0; font-size: 13px; }
+    #out:empty { display: none; }
+    .foot { margin-top: 8px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.08); }
+  </style>
+</head>
+<body>
+  <main class="sf wrap">
+    <header class="sf-head"><span class="sf-logo" id="logo"></span><span class="sf-title">SpamFinder</span></header>
+    <p class="lead sf-muted">Check the email you have open for scam signs: the words, the sender and every link.</p>
+    <label class="sf-toggle">
+      <input type="checkbox" id="online" />
+      <span class="sf-switch" aria-hidden="true"></span>
+      <span><b>Also check links online</b><small>Looks the links up in live phishing lists on the SpamFinder server.</small></span>
+    </label>
+    <button class="sf-btn" id="check" type="button" disabled>Check this email</button>
+    <div id="out" aria-live="polite"></div>
+    <p class="foot sf-small sf-muted">Sent only to SpamFinder and not stored. A second opinion, not a guarantee.
+      <a class="sf-a" href="/app/" target="_blank" rel="noopener">Full scanner</a></p>
+  </main>
+  <script src="render.js"></script>
+  <script src="taskpane.js"></script>
+</body>
+</html>
