@@ -4,12 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>SpamFinder — Is this message a scam? Find out in seconds</title>
-  <meta name="description" content="Paste any email or text message and SpamFinder tells you in seconds whether it's spam, and shows you exactly why. Free, private, no sign-up." />
+  <meta name="description" content="Paste a text, an email or a screenshot. SpamFinder checks the words, the links and the sender, names the scam and tells you what to do. Free, private, no sign-up." />
+  <meta name="theme-color" content="#050506" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23f6a531'/><stop offset='.5' stop-color='%23ef6b3a'/><stop offset='1' stop-color='%23c8346b'/></linearGradient></defs><rect width='32' height='32' rx='8' fill='url(%23g)'/><path d='M8 11h16v10H8z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/><path d='m8 12 8 5 8-5' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="landing.css?v=3" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="landing.css?v=8" />
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+                   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
+  </script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -24,14 +29,15 @@
         SpamFinder
       </a>
       <nav class="nav-links" aria-label="Primary">
-        <a href="#how">How it works</a>
+        <a href="#watch">How it works</a>
+        <a href="#report">The report</a>
         <a href="#features">Features</a>
         <a href="#scams">Common scams</a>
-        <a href="#demo">Try it</a>
         <a href="#faq">FAQ</a>
       </nav>
       <div class="nav-actions">
-        <a class="btn btn-primary btn-sm" href="/app/">Check a message</a>
+        <a class="nav-link-plain" href="#demo">Try it</a>
+        <a class="btn btn-light btn-sm" href="/app/">Check a message</a>
       </div>
     </div>
   </header>
@@ -39,58 +45,182 @@
   <main id="main">
     <!-- ============================================================ hero -->
     <section class="hero">
-      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="hero-beam" aria-hidden="true"></div>
       <div class="container hero-grid">
         <div class="hero-copy">
-          <a class="pill fade" href="#demo">
-            <span class="pill-tag">Free</span>
-            <span>Right <b data-metric="accuracy">98.7%</b> of the time on real messages</span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
-          </a>
-          <h1 class="fade">Catch spam before it <span class="accent">reaches your inbox.</span></h1>
-          <p class="lead fade">Not sure if a message is real or a scam? Paste it into SpamFinder and get a clear answer in seconds, along with the exact words that gave it away.</p>
-          <div class="hero-ctas fade">
-            <a class="btn btn-primary btn-lg" href="/app/">
-              Check a message now
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-            </a>
-            <a class="btn btn-secondary btn-lg" href="#how">See how it works</a>
+          <h1 class="hero-title" aria-label="Catch spam before it catches you.">
+            <span class="line" aria-hidden="true">Catch spam before it</span>
+            <span class="line line-dim" aria-hidden="true">catches you.</span>
+          </h1>
+          <p class="lead reveal">Paste a text, an email or a screenshot. SpamFinder checks the words, the links and the
+            sender, names the scam, and tells you exactly what to do next.</p>
+          <div class="hero-ctas reveal">
+            <a class="btn btn-light btn-lg" href="/app/">Check a message
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></a>
+            <a class="btn btn-ghost btn-lg" href="#watch">See how it works</a>
           </div>
-          <ul class="trust fade" aria-label="Highlights">
-            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Free to use</li>
-            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>No account needed</li>
-            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Messages stay private</li>
-          </ul>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <canvas id="hero3d"></canvas>
+          <div class="hero-art-fallback"></div>
+        </div>
+      </div>
+      <ul class="hero-trust container reveal" aria-label="Highlights">
+        <li><b data-metric="accuracy">99.3%</b> right on unseen messages</li>
+        <li><b>7</b> languages</li>
+        <li><b>Free</b>, no account</li>
+        <li><b>Private</b>, nothing stored</li>
+      </ul>
+    </section>
+
+    <!-- ============================================================ marquee -->
+    <section class="marquee-band" aria-label="Scams SpamFinder recognizes">
+      <p class="marquee-title reveal">Recognizes the scams going around right now</p>
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+          <span>📦 Parcel fee</span><span>🏦 Bank &amp; KYC</span><span>🔑 Account phishing</span><span>👋 "Hi Mum"</span>
+          <span>💼 Task jobs</span><span>📈 Crypto investment</span><span>🛠️ Tech support</span><span>🏛️ Tax refund</span>
+          <span>🎁 Gift cards</span><span>🏆 Fake prizes</span><span>💘 Romance</span><span>🧾 Fake invoices</span>
+          <span>📦 Parcel fee</span><span>🏦 Bank &amp; KYC</span><span>🔑 Account phishing</span><span>👋 "Hi Mum"</span>
+          <span>💼 Task jobs</span><span>📈 Crypto investment</span><span>🛠️ Tech support</span><span>🏛️ Tax refund</span>
+          <span>🎁 Gift cards</span><span>🏆 Fake prizes</span><span>💘 Romance</span><span>🧾 Fake invoices</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ watch it think -->
+    <section class="section" id="watch">
+      <div class="container split">
+        <div class="section-head">
+          <p class="kicker reveal">How it works</p>
+          <h2 class="display reveal">Watch it <span class="dim">think.</span></h2>
+          <p class="section-sub reveal">Every message goes through the same careful checks a security expert would make,
+            in under a second.</p>
+          <ol class="steps">
+            <li class="reveal"><span>01</span><div><b>Sees through disguises</b><p>Undoes tricks like "FR33", fancy letters and hidden characters.</p></div></li>
+            <li class="reveal"><span>02</span><div><b>Reads it like a person</b><p>A model trained on thousands of real messages, in 7 languages.</p></div></li>
+            <li class="reveal"><span>03</span><div><b>Checks links and sender</b><p>Fake look-alike websites, spoofed senders and risky attachments.</p></div></li>
+            <li class="reveal"><span>04</span><div><b>Explains itself</b><p>Names the scam, shows the evidence and tells you what to do.</p></div></li>
+          </ol>
         </div>
 
-        <!-- Product preview: cycles through real verdicts -->
-        <div class="preview fade" aria-label="Example results">
-          <div class="window">
-            <div class="window-bar">
-              <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="url">SpamFinder · Message check</span>
-              <span class="live"><i></i>Live</span>
+        <div class="window glow-card reveal" aria-label="Example results">
+          <div class="window-bar">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="url">spamfinder · live check</span>
+            <span class="live"><i></i>Live</span>
+          </div>
+          <div class="window-body" id="pvBody">
+            <div class="pv-label">Message received</div>
+            <div class="pv-message"><span id="pvMessage">Hi Mum, I dropped my phone and this is my new number. Can you send me £250 for a bill? Don't tell dad.</span><i class="caret" aria-hidden="true"></i></div>
+            <div class="pv-row">
+              <span class="verdict-badge danger" id="pvBadge">Likely a scam</span>
+              <span class="pv-prob"><b id="pvProb">91%</b> risk</span>
             </div>
-            <div class="window-body" id="pvBody">
-              <div class="pv-label">Message you received</div>
-              <div class="pv-message" id="pvMessage">Congratulations! You've won a FREE iPhone. Click the link to claim your prize now.</div>
-              <div class="pv-row">
-                <span class="verdict-badge spam" id="pvBadge">Spam</span>
-                <span class="pv-prob" id="pvProbWrap"><b id="pvProb">72%</b> risk</span>
-              </div>
-              <div class="meter" aria-hidden="true"><div class="meter-fill spam" id="pvMeter" style="width:72%"></div></div>
-              <div class="pv-label">Warning signs found</div>
-              <div class="chips" id="pvWords"><span class="chip">claim</span><span class="chip">prize</span><span class="chip">free</span><span class="chip">click</span></div>
-              <div class="pv-foot">
-                <span id="pvIndex">Example 1 of 3</span>
-                <span class="pv-dots" id="pvDots" aria-hidden="true"><i class="on"></i><i></i><i></i></span>
-              </div>
+            <div class="meter" aria-hidden="true"><div class="meter-fill spam" id="pvMeter" style="width:91%"></div></div>
+            <div class="pv-type" id="pvType">Family-emergency ('Hi Mum') scam</div>
+            <ul class="pv-flags" id="pvWords">
+              <li>Claims to be family or a friend on a new number</li>
+              <li>Asks you to pay a fee or send money</li>
+              <li>Asks you to keep it secret</li>
+            </ul>
+            <div class="pv-foot">
+              <span id="pvIndex">Example 1 of 4</span>
+              <span class="pv-dots" id="pvDots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></span>
             </div>
           </div>
-          <div class="float-card">
-            <span class="fc-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="m9 12 2 2 4-4" /></svg></span>
-            <div><b>Rarely cries wolf</b><span><span data-metric="precision">98.4%</span> of flagged messages really are spam</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ one report -->
+    <section class="section" id="report">
+      <div class="container">
+        <div class="center-head">
+          <div class="app-icon reveal" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="m9 12 2 2 4-4" /></svg>
           </div>
+          <h2 class="display reveal">Everything in <span class="dim">one report.</span></h2>
+          <p class="section-sub reveal">Not just "spam" or "not spam". You see what's wrong, the proof, and what to do about it.</p>
+        </div>
+
+        <div class="tabs reveal" role="tablist" aria-label="Report parts">
+          <button class="tab active" role="tab" aria-selected="true" data-tab="links">
+            <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" /><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" /></svg></span>
+            Link inspector<i class="tab-progress"></i>
+          </button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="sender">
+            <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m3.5 7 8.5 6 8.5-6" /></svg></span>
+            Sender check<i class="tab-progress"></i>
+          </button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="advice">
+            <span class="tab-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z" /></svg></span>
+            What to do<i class="tab-progress"></i>
+          </button>
+        </div>
+
+        <div class="panel-frame glow-card reveal">
+          <div class="panel active" data-panel="links" role="tabpanel">
+            <div class="panel-row head"><span>Link</span><span>Real destination</span><span>Verdict</span></div>
+            <div class="panel-row"><code>hxxps://paypa1-secure[.]com/login</code><span>paypa1-secure.com</span><span class="tag danger">Fake PayPal site</span></div>
+            <div class="panel-row"><code>hxxp://185[.]244[.]12[.]7/verify</code><span>185.244.12.7</span><span class="tag danger">Raw IP address</span></div>
+            <div class="panel-row"><code>hxxps://bit[.]ly/3xK9pQ</code><span>bit.ly</span><span class="tag caution">Hides the address</span></div>
+            <div class="panel-row"><code>https://www.amazon.in/orders</code><span>amazon.in</span><span class="tag safe">Official Amazon</span></div>
+            <p class="panel-note">Link text that says one address but goes to another is caught too. Links are never opened.</p>
+          </div>
+          <div class="panel" data-panel="sender" role="tabpanel" hidden>
+            <div class="sender-grid">
+              <div class="kv"><span>Shows as</span><b>"PayPal Security"</b></div>
+              <div class="kv"><span>Real address</span><b class="bad">service@paypa1-support.com</b></div>
+              <div class="kv"><span>Replies go to</span><b class="bad">help@secure-mail.ru</b></div>
+              <div class="kv"><span>Attachment</span><b class="bad">invoice.html</b></div>
+            </div>
+            <div class="auth-row">
+              <span class="tag danger">SPF fail</span><span class="tag caution">DKIM none</span><span class="tag danger">DMARC fail</span>
+            </div>
+            <p class="panel-note">Open a saved email (.eml) and SpamFinder checks who really sent it.</p>
+          </div>
+          <div class="panel" data-panel="advice" role="tabpanel" hidden>
+            <p class="advice-title"><span class="tag danger">Account phishing</span> This has the hallmarks of a scam.</p>
+            <ol class="advice-steps">
+              <li>Don't open the links in this message.</li>
+              <li>Open the app or type the website address yourself.</li>
+              <li>If you already entered your password, change it now.</li>
+              <li>Report it: cybercrime.gov.in or call 1930 (India), reportfraud.ftc.gov (US), forward to 7726 (UK).</li>
+            </ol>
+            <p class="panel-note">One tap shares a warning with family, with the dangerous links made safe.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ features -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <p class="kicker reveal">Features</p>
+          <h2 class="display reveal">Built to see through <span class="dim">the tricks.</span></h2>
+        </div>
+        <div class="features">
+          <article class="feature reveal"><span class="f-icon"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" /><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" /></svg></span>
+            <h3>Checks every link</h3><p>Look-alike websites like "paypa1.com", shortened links, and links that hide where they really go.</p></article>
+          <article class="feature reveal"><span class="f-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m3.5 7 8.5 6 8.5-6" /></svg></span>
+            <h3>Spots fake senders</h3><p>Who really sent an email, where replies go, its security checks and risky attachments.</p></article>
+          <article class="feature reveal"><span class="f-icon"><svg viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01" /></svg></span>
+            <h3>Names the scam</h3><p>Parcel fee, fake bank, "Hi Mum", task job, crypto, tech support, and what to do for each.</p></article>
+          <article class="feature reveal"><span class="f-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg></span>
+            <h3>Sees through disguises</h3><p>"FR33", "𝐅𝐑𝐄𝐄" or "F R E E" are turned back into plain words, and flagged.</p></article>
+          <article class="feature reveal"><span class="f-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="11" r="2" /><path d="m21 17-5-5-7 7" /></svg></span>
+            <h3>Reads screenshots</h3><p>Paste a screenshot from any chat app. The text is read right on your device.</p></article>
+          <article class="feature reveal"><span class="f-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg></span>
+            <h3>Speaks your language</h3><p>English, Hindi, Hinglish, Spanish, French, German and Portuguese.</p></article>
+          <article class="feature reveal"><span class="f-icon"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></svg></span>
+            <h3>Warn your family</h3><p>Share a clear, ready-made warning, with the dangerous links made unclickable.</p></article>
+          <article class="feature reveal"><span class="f-icon"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></svg></span>
+            <h3>Check many at once</h3><p>Upload a whole list and see the riskiest messages first, with the scam type for each.</p></article>
+          <article class="feature reveal"><span class="f-icon"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg></span>
+            <h3>Private and free</h3><p>No account, no subscription. Messages are checked and then forgotten.</p></article>
         </div>
       </div>
     </section>
@@ -98,161 +228,47 @@
     <!-- ============================================================ stats -->
     <section class="stats-band" aria-label="SpamFinder in numbers">
       <div class="container stats">
-        <div class="stat fade"><b data-metric="accuracy">98.7%</b><span>of messages judged correctly</span></div>
-        <div class="stat fade"><b data-metric="precision">98.4%</b><span>of flagged messages really are spam</span></div>
-        <div class="stat fade"><b data-metric="n_messages">5,649</b><span>real messages it learned from</span></div>
-        <div class="stat fade"><b>&lt; 1 sec</b><span>to get your answer</span></div>
-      </div>
-    </section>
-
-    <!-- ============================================================ how it works -->
-    <section class="section" id="how">
-      <div class="container">
-        <div class="section-head fade">
-          <p class="kicker">How it works</p>
-          <h2>Three steps to peace of mind.</h2>
-          <p class="section-sub">No downloads, no account, no setup. If you can copy and paste, you can use SpamFinder.</p>
-        </div>
-        <ol class="steps">
-          <li class="step fade">
-            <span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2" /><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" /></svg></span>
-            <span class="step-num">Step 1</span>
-            <h3>Copy the message</h3>
-            <p>Got a suspicious email or text? Copy the words, whether it's from your inbox, SMS or a chat app.</p>
-          </li>
-          <li class="step fade">
-            <span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" /><rect x="9" y="3" width="6" height="4" rx="1" /><path d="m9 14 2 2 4-4" /></svg></span>
-            <span class="step-num">Step 2</span>
-            <h3>Paste and check</h3>
-            <p>Drop it into SpamFinder and press check. You'll have an answer in under a second.</p>
-          </li>
-          <li class="step fade">
-            <span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><path d="m9 12 2 2 4-4" /></svg></span>
-            <span class="step-num">Step 3</span>
-            <h3>Decide with confidence</h3>
-            <p>See a clear verdict and the warning signs it spotted, then delete, report or reply knowing you're safe.</p>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- ============================================================ features -->
-    <section class="section section-alt" id="features">
-      <div class="container">
-        <div class="section-head fade">
-          <p class="kicker">Why people use it</p>
-          <h2>A second opinion for every message you're unsure about.</h2>
-        </div>
-        <div class="features">
-          <article class="feature fade">
-            <span class="f-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" /><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" /></svg></span>
-            <h3>Checks every link</h3>
-            <p>Finds look-alike websites like "paypa1.com", shortened links, and links that say one address but go somewhere else.</p>
-          </article>
-          <article class="feature fade">
-            <span class="f-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m3.5 7 8.5 6 8.5-6" /></svg></span>
-            <h3>Spots fake senders</h3>
-            <p>Open a full email and it checks who really sent it, where replies go, its security checks, and risky attachments.</p>
-          </article>
-          <article class="feature fade">
-            <span class="f-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01" /></svg></span>
-            <h3>Names the scam</h3>
-            <p>Parcel fee, fake bank alert, "Hi Mum", task job, crypto, tech support… It tells you which trick it is and exactly what to do next.</p>
-          </article>
-          <article class="feature fade">
-            <span class="f-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg></span>
-            <h3>Sees through disguises</h3>
-            <p>Scammers write "FR33", "𝐅𝐑𝐄𝐄" or "F R E E" to dodge filters. SpamFinder undoes the trick, and flags the attempt.</p>
-          </article>
-          <article class="feature fade">
-            <span class="f-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="11" r="2" /><path d="m21 17-5-5-7 7" /></svg></span>
-            <h3>Reads screenshots</h3>
-            <p>Got a scam in a photo or a chat app? Paste the screenshot. The text is read right on your device.</p>
-          </article>
-          <article class="feature fade">
-            <span class="f-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg></span>
-            <h3>Speaks your language</h3>
-            <p>Understands scams in English, Hindi, Hinglish, Spanish, French, German and Portuguese.</p>
-          </article>
-          <article class="feature fade">
-            <span class="f-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></svg></span>
-            <h3>Warn your family</h3>
-            <p>Share a clear, ready-made warning with the people you care about, with the dangerous links made safe.</p>
-          </article>
-          <article class="feature fade">
-            <span class="f-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></svg></span>
-            <h3>Check many at once</h3>
-            <p>Upload a whole list and see the riskiest messages first, with the scam type for each one.</p>
-          </article>
-          <article class="feature fade">
-            <span class="f-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg></span>
-            <h3>Private and free</h3>
-            <p>No account, no subscription. Messages are checked and forgotten. Nothing is saved unless you choose to send feedback.</p>
-          </article>
-        </div>
+        <div class="stat reveal"><b data-metric="accuracy" data-count>99.3%</b><span>of unseen messages judged correctly</span></div>
+        <div class="stat reveal"><b data-metric="precision" data-count>100%</b><span>of flagged messages really were spam</span></div>
+        <div class="stat reveal"><b data-metric="n_messages" data-count>5,649</b><span>messages it learned from</span></div>
+        <div class="stat reveal"><b>&lt; 1s</b><span>to get your answer</span></div>
       </div>
     </section>
 
     <!-- ============================================================ common scams -->
     <section class="section" id="scams">
       <div class="container">
-        <div class="section-head fade">
-          <p class="kicker">Common scams</p>
-          <h2>The tricks it catches every day.</h2>
-          <p class="section-sub">Scammers reuse the same playbook. Here's what SpamFinder looks out for, so you can too.</p>
+        <div class="section-head">
+          <p class="kicker reveal">Common scams</p>
+          <h2 class="display reveal">The tricks it catches <span class="dim">every day.</span></h2>
+          <p class="section-sub reveal">Scammers reuse the same playbook. Here's what SpamFinder looks out for, so you can too.</p>
         </div>
         <div class="scams">
-          <article class="scam fade">
-            <div class="scam-top"><span class="scam-tag">Prize scam</span></div>
-            <p class="scam-quote">"Congratulations! You've won a £1,000 gift card. Reply now to claim."</p>
-            <p class="scam-why"><b>Red flag:</b> you can't win a contest you never entered.</p>
-          </article>
-          <article class="scam fade">
-            <div class="scam-top"><span class="scam-tag">Fake bank alert</span></div>
-            <p class="scam-quote">"Your account has been suspended. Call this number immediately to verify."</p>
-            <p class="scam-why"><b>Red flag:</b> banks never ask you to verify details through a text.</p>
-          </article>
-          <article class="scam fade">
-            <div class="scam-top"><span class="scam-tag">Pressure tactics</span></div>
-            <p class="scam-quote">"Final notice! Offer expires in 2 hours. Act now or lose it forever."</p>
-            <p class="scam-why"><b>Red flag:</b> rushing you is how scammers stop you thinking.</p>
-          </article>
-          <article class="scam fade">
-            <div class="scam-top"><span class="scam-tag">Premium-rate numbers</span></div>
-            <p class="scam-quote">"Call 09061 701461 to collect your free ringtone. Only 150p/min."</p>
-            <p class="scam-why"><b>Red flag:</b> "free" offers that cost you per minute.</p>
-          </article>
-          <article class="scam fade">
-            <div class="scam-top"><span class="scam-tag">Fake parcel fee</span></div>
+          <article class="scam glow-card reveal"><span class="scam-tag">Fake parcel fee</span>
             <p class="scam-quote">"Your package is on hold. Pay the $1.99 redelivery fee at usps-redeliver.top"</p>
-            <p class="scam-why"><b>Red flag:</b> couriers don't collect fees through text links.</p>
-          </article>
-          <article class="scam fade">
-            <div class="scam-top"><span class="scam-tag">"Hi Mum" scam</span></div>
+            <p class="scam-why"><b>Red flag:</b> couriers don't collect fees through text links.</p></article>
+          <article class="scam glow-card reveal"><span class="scam-tag">"Hi Mum" scam</span>
             <p class="scam-quote">"Hi Mum, I lost my phone, this is my new number. Can you send me £250? Don't tell Dad."</p>
-            <p class="scam-why"><b>Red flag:</b> a new number plus an urgent money request. Call their old number.</p>
-          </article>
-          <article class="scam fade">
-            <div class="scam-top"><span class="scam-tag">Look-alike website</span></div>
+            <p class="scam-why"><b>Red flag:</b> a new number plus an urgent money request.</p></article>
+          <article class="scam glow-card reveal"><span class="scam-tag">Look-alike website</span>
             <p class="scam-quote">"Your account is limited. Restore access at paypa1-secure.com/login"</p>
-            <p class="scam-why"><b>Red flag:</b> one swapped letter. "paypa1" is not "paypal".</p>
-          </article>
-          <article class="scam fade">
-            <div class="scam-top"><span class="scam-tag">Task-job scam</span></div>
+            <p class="scam-why"><b>Red flag:</b> one swapped letter. "paypa1" is not "paypal".</p></article>
+          <article class="scam glow-card reveal"><span class="scam-tag">Task-job scam</span>
             <p class="scam-quote">"Earn ₹5,000 daily just by liking YouTube videos. Join our Telegram group."</p>
-            <p class="scam-why"><b>Red flag:</b> easy money that later asks you to "invest" to get paid.</p>
-          </article>
+            <p class="scam-why"><b>Red flag:</b> easy money that later asks you to "invest".</p></article>
+          <article class="scam glow-card reveal"><span class="scam-tag">Fake bank alert</span>
+            <p class="scam-quote">"Your SBI account will be blocked today. Update your KYC immediately."</p>
+            <p class="scam-why"><b>Red flag:</b> banks never ask you to verify through a link.</p></article>
+          <article class="scam glow-card reveal"><span class="scam-tag">Prize scam</span>
+            <p class="scam-quote">"Congratulations! You've won a £1,000 gift card. Reply now to claim."</p>
+            <p class="scam-why"><b>Red flag:</b> you can't win a contest you never entered.</p></article>
         </div>
-
-        <div class="tips fade">
-          <div class="tips-head">
-            <span class="tips-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z" /></svg></span>
-            <h3>Quick safety tips</h3>
-          </div>
+        <div class="tips reveal">
+          <h3>Quick safety tips</h3>
           <ul>
             <li>Never share passwords, PINs or one-time codes, not even with "your bank".</li>
-            <li>Don't tap links in unexpected messages. Open the official app or website instead.</li>
-            <li>If a message claims to be from a company, call them on the number from their official site.</li>
+            <li>Don't tap links in unexpected messages. Open the official app instead.</li>
+            <li>Call companies back on the number from their official website.</li>
             <li>When in doubt, check it with SpamFinder before you reply.</li>
           </ul>
         </div>
@@ -260,21 +276,22 @@
     </section>
 
     <!-- ============================================================ live demo -->
-    <section class="section section-alt" id="demo">
+    <section class="section" id="demo">
       <div class="container demo-grid">
-        <div class="section-head fade">
-          <p class="kicker">Try it now</p>
-          <h2>Got a suspicious message? Check it right here.</h2>
-          <p class="section-sub">Paste it below, or tap an example to see SpamFinder in action. Your message isn't stored.</p>
-          <p class="field-label">Try an example</p>
-          <div class="samples" id="samples"></div>
+        <div class="section-head">
+          <p class="kicker reveal">Try it now</p>
+          <h2 class="display reveal">Got a suspicious message? <span class="dim">Check it here.</span></h2>
+          <p class="section-sub reveal">Paste it below, or tap an example. Your message isn't stored.</p>
+          <p class="field-label reveal">Try an example</p>
+          <div class="samples reveal" id="samples"></div>
         </div>
-        <div class="demo-card fade">
+        <div class="demo-card glow-card reveal">
           <form id="tryForm">
             <label for="tryText" class="field-label">Your message</label>
             <textarea id="tryText" rows="5" placeholder="Paste the email or text message here…"></textarea>
             <div class="demo-actions">
-              <button class="btn btn-primary" type="submit" id="tryBtn">Check this message</button>
+              <span class="hint">Ctrl + Enter</span>
+              <button class="btn btn-light" type="submit" id="tryBtn">Check this message</button>
             </div>
           </form>
           <div class="demo-result" aria-live="polite">
@@ -297,33 +314,32 @@
     <!-- ============================================================ FAQ -->
     <section class="section" id="faq">
       <div class="container faq-grid">
-        <div class="section-head fade">
-          <p class="kicker">FAQ</p>
-          <h2>Questions people ask.</h2>
-          <p class="section-sub">Everything you need to know before you check your first message.</p>
+        <div class="section-head">
+          <p class="kicker reveal">FAQ</p>
+          <h2 class="display reveal">Questions <span class="dim">people ask.</span></h2>
         </div>
         <div class="faq">
-          <details class="fade" open>
+          <details class="reveal" open>
             <summary>Is SpamFinder really free?</summary>
             <p>Yes. There's no trial, subscription or hidden cost, and you don't need to create an account.</p>
           </details>
-          <details class="fade">
+          <details class="reveal">
             <summary>Do you keep or read my messages?</summary>
             <p>No. Your message is checked the moment you press the button and then forgotten. Screenshots are read on your own device and never uploaded. The only time a message is saved is if you press 👎 to tell us a result was wrong, so we can improve.</p>
           </details>
-          <details class="fade">
+          <details class="reveal">
             <summary>How accurate is it?</summary>
             <p>In testing on over a thousand real messages it had never seen, it was right about <span data-metric="accuracy">99.3%</span> of the time, and when it says "spam" it's correct <span data-metric="precision">100%</span> of the time. No checker is perfect, so trust your instincts too.</p>
           </details>
-          <details class="fade">
+          <details class="reveal">
             <summary>What kinds of messages can I check?</summary>
             <p>Text messages, chat messages (WhatsApp, Telegram, Instagram), emails and screenshots. For the most thorough check of an email, open the saved email file (.eml) so SpamFinder can also inspect the sender and attachments. It understands English, Hindi, Hinglish, Spanish, French, German and Portuguese.</p>
           </details>
-          <details class="fade">
+          <details class="reveal">
             <summary>What does the "strictness" slider do?</summary>
             <p>It sets how sure SpamFinder must be before it calls something spam. Make it stricter to catch more scams, or relax it so fewer genuine messages get flagged.</p>
           </details>
-          <details class="fade">
+          <details class="reveal">
             <summary>What if it gets it wrong?</summary>
             <p>Treat the result as a helpful second opinion, not a guarantee. If a message asks for money, passwords or codes, be careful whatever the verdict says, and contact the sender through an official channel. Press 👎 on a result to tell us. Corrections are used to retrain SpamFinder.</p>
           </details>
@@ -331,18 +347,14 @@
       </div>
     </section>
 
-    <!-- ============================================================ final CTA -->
-    <section class="cta-band">
-      <div class="container cta-inner fade">
-        <div>
-          <h2>Don't guess. Check it first.</h2>
-          <p>The next time a message feels off, you'll know for sure in seconds.</p>
-        </div>
-        <div class="cta-actions">
-          <a class="btn btn-light btn-lg" href="/app/">Check a message</a>
-          <a class="btn btn-ghost-light btn-lg" href="#scams">Learn the warning signs</a>
-        </div>
+    <!-- ============================================================ closing CTA -->
+    <section class="closing">
+      <div class="container closing-inner">
+        <h2 class="closing-title reveal">Don't guess.<br /><span class="dim">Check it first.</span></h2>
+        <a class="btn btn-light btn-lg reveal" href="/app/">Check a message
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></a>
       </div>
+      <div class="wordmark" aria-hidden="true">SpamFinder</div>
     </section>
   </main>
 
@@ -354,19 +366,24 @@
           <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m3.5 7 8.5 6 8.5-6" /></svg></span>
           SpamFinder
         </a>
-        <p>A free, private way to check whether an email or text message is spam before you reply.</p>
+        <p>A free, private way to check whether an email or text message is a scam before you reply.</p>
       </div>
       <div class="footer-col">
         <h4>Use SpamFinder</h4>
         <a href="/app/">Check a message</a>
         <a href="#demo">Try an example</a>
-        <a href="#how">How it works</a>
+        <a href="#watch">How it works</a>
       </div>
       <div class="footer-col">
         <h4>Stay safe</h4>
         <a href="#scams">Common scams</a>
         <a href="#scams">Safety tips</a>
         <a href="#faq">FAQ</a>
+      </div>
+      <div class="footer-col">
+        <h4>Developers</h4>
+        <a href="/docs">API docs</a>
+        <a href="https://github.com/himanshugithub360/Email_spam_detector">Source code</a>
       </div>
     </div>
     <div class="container footer-bottom">
@@ -375,6 +392,7 @@
     </div>
   </footer>
 
-  <script src="landing.js?v=3" defer></script>
+  <script src="landing.js?v=6" defer></script>
+  <script type="module" src="hero3d.js?v=9"></script>
 </body>
 </html>
