@@ -1,13 +1,13 @@
 // 3D scene for the Spam Email Finder: a scanning "core" surrounded by floating envelopes.
 import * as THREE from "three";
 
-// Sunset palette (matches the landing page). The page's CSS gradient shows through the canvas.
-const HAZE = "#fde2d2"; // fog colour, blends distant envelopes into the sunset
+// Dark palette (matches the landing page). The card's dark gradient shows through the canvas.
+const HAZE = "#07070a"; // fog colour, fades distant envelopes into the dark
 const COLORS = {
-  idle: new THREE.Color("#5b1f5e"),     // plum
-  scanning: new THREE.Color("#f6a531"), // amber
-  spam: new THREE.Color("#e0503a"),     // coral postmark
-  safe: new THREE.Color("#4f7a4a"),     // sage
+  idle: new THREE.Color("#ff6a1f"),     // brand orange
+  scanning: new THREE.Color("#ffb347"), // bright amber
+  spam: new THREE.Color("#ff4d43"),     // alarm red
+  safe: new THREE.Color("#3ecf8e"),     // green
 };
 const SPIN = { idle: 0.25, scanning: 2.6, spam: 0.6, safe: 0.4 };
 
@@ -24,16 +24,16 @@ export function createScene(canvas) {
 
   const scene = new THREE.Scene();
   scene.background = null;
-  scene.fog = new THREE.FogExp2(HAZE, 0.028);
+  scene.fog = new THREE.FogExp2(HAZE, 0.045);
 
   const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 200);
   camera.position.set(0, 0, 14);
 
-  scene.add(new THREE.AmbientLight("#ffe6d2", 0.9));
-  const sun = new THREE.DirectionalLight("#ffd9b0", 2.5);
+  scene.add(new THREE.AmbientLight("#ffffff", 0.35));
+  const sun = new THREE.DirectionalLight("#ffffff", 1.4);
   sun.position.set(-5, 8, 7);
   scene.add(sun);
-  const keyLight = new THREE.PointLight("#ffffff", 40, 40);
+  const keyLight = new THREE.PointLight("#ffffff", 18, 40);
   keyLight.position.set(4, 6, 8);
   scene.add(keyLight);
   const coreLight = new THREE.PointLight(COLORS.idle.clone(), 12, 14);
@@ -90,7 +90,7 @@ export function createScene(canvas) {
   }
   const starGeo = new THREE.BufferGeometry();
   starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
-  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: "#c8346b", size: 0.06, transparent: true, opacity: 0.4 }));
+  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: "#ffffff", size: 0.05, transparent: true, opacity: 0.35 }));
   scene.add(stars);
 
   // ---------------------------------------------------------------- envelopes
@@ -101,7 +101,7 @@ export function createScene(canvas) {
     new THREE.Vector3(0, -0.06, 0.025), new THREE.Vector3(0.6, 0.4, 0.025),
   ]);
   const envBodyMat = new THREE.MeshStandardMaterial({
-    color: "#fffaf4", emissive: "#ffd9c2", emissiveIntensity: 0.45, roughness: 0.9, metalness: 0,
+    color: "#16161a", emissive: "#0c0c0f", emissiveIntensity: 0.6, roughness: 0.5, metalness: 0.4,
     transparent: true, opacity: 0.96, side: THREE.DoubleSide,
   });
 

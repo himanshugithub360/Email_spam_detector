@@ -388,7 +388,7 @@ $("#feedback").addEventListener("click", async (e) => {
 });
 
 // ------------------------------------------------------------ history (this browser only)
-const LEVEL_DOT = { danger: "var(--spam)", spam: "var(--spam)", caution: "var(--amber)", safe: "#34a663" };
+const LEVEL_DOT = { danger: "var(--spam)", spam: "var(--spam)", caution: "var(--warn)", safe: "var(--safe)" };
 let history = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]").filter((h) => h && h.text);
 function renderHistory() {
   $("#historyWrap").classList.toggle("hidden", history.length === 0 || activeTab !== "check");
@@ -631,3 +631,12 @@ async function runAction() {
 actionBtn.addEventListener("click", runAction);
 
 loadMetrics();
+
+// Orange glow that follows the cursor on buttons (same as the landing page).
+document.addEventListener("pointermove", (e) => {
+  const el = e.target.closest?.(".btn, .example, .tool, .seg, .fb");
+  if (!el) return;
+  const b = el.getBoundingClientRect();
+  el.style.setProperty("--bx", `${e.clientX - b.left}px`);
+  el.style.setProperty("--by", `${e.clientY - b.top}px`);
+}, { passive: true });

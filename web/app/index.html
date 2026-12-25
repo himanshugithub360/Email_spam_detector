@@ -8,8 +8,9 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23f6a531'/><stop offset='.5' stop-color='%23ef6b3a'/><stop offset='1' stop-color='%23c8346b'/></linearGradient></defs><rect width='32' height='32' rx='8' fill='url(%23g)'/><path d='M8 11h16v10H8z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/><path d='m8 12 8 5 8-5' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <meta name="theme-color" content="#050506" />
+  <link rel="stylesheet" href="style.css?v=5" />
   <script type="importmap">
     {
       "imports": {
@@ -31,7 +32,7 @@
       </a>
       <nav class="nav-links" aria-label="Primary">
         <a href="/">Home</a>
-        <a href="/#how">How it works</a>
+        <a href="/#watch">How it works</a>
         <a href="/#scams">Safety tips</a>
         <a href="/#faq">FAQ</a>
       </nav>
@@ -42,7 +43,8 @@
   <main class="container page">
     <div class="page-head">
       <div>
-        <h1>Check a message</h1>
+        <p class="kicker">Scanner</p>
+        <h1>Check a <span class="dim">message.</span></h1>
         <p class="sub">Paste a text, an email, or a screenshot you're unsure about. We'll check the words, the links and the sender, and tell you exactly why.</p>
       </div>
       <div class="segmented" role="tablist" aria-label="Mode">
@@ -244,6 +246,6 @@
 
   <div class="toast hidden" id="toast" role="alert"></div>
 
-  <script type="module" src="app.js?v=3"></script>
+  <script type="module" src="app.js?v=4"></script>
 </body>
 </html>
