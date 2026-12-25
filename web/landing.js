@@ -10,7 +10,7 @@
   $("#year").textContent = new Date().getFullYear();
 
   async function predict(text) {
-    const res = await fetch("/api/predict", {
+    const res = await fetch("/api/analyze", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text, threshold: 0.5 }),
@@ -25,12 +25,15 @@
       : `<span class="chip none">No warning signs found</span>`;
   }
 
+  const tone = (r) => (r.level === "safe" ? "safe" : r.level === "caution" ? "caution" : "spam");
+  const flags = (r) => (r.signals || []).filter((s) => s.weight > 0).map((s) => s.title);
+
   function verdict(badge, meter, probEl, r) {
-    badge.textContent = r.is_spam ? "Spam" : "Not spam";
-    badge.className = `verdict-badge ${r.is_spam ? "spam" : "safe"}`;
-    meter.className = `meter-fill ${r.is_spam ? "spam" : "safe"}`;
-    meter.style.width = `${Math.max(2, r.spam_probability * 100)}%`;
-    probEl.textContent = pct(r.spam_probability, 0);
+    badge.textContent = r.level_label;
+    badge.className = `verdict-badge ${r.level === "danger" ? "danger" : tone(r)}`;
+    meter.className = `meter-fill ${tone(r)}`;
+    meter.style.width = `${Math.max(2, r.risk_score * 100)}%`;
+    probEl.textContent = pct(r.risk_score, 0);
   }
 
   /* ---------------------------------------------------------- scroll reveal + nav */
@@ -61,7 +64,7 @@
       if (!res.ok) return;
       m = await res.json();
     } catch { return; }
-    const best = m.best || {};
+    const best = m.system || m.best || {};
     const values = {
       accuracy: best.accuracy != null ? pct(best.accuracy) : null,
       precision: best.precision != null ? pct(best.precision) : null,
@@ -77,7 +80,7 @@
   const PREVIEW = [
     "Congratulations! You've won a FREE iPhone. Click the link to claim your prize now.",
     "Hey, are we still on for lunch tomorrow at 1? Let me know if you want to change the place.",
-    "URGENT: your account has been suspended. Call 0800 123 456 immediately to verify.",
+    "USPS: Your package is on hold due to an unpaid fee of $1.99. Pay now: https://usps-redeliver.top/pay",
   ];
   const previewResults = [];
   let pvIndex = 0;
@@ -114,7 +117,9 @@
   /* ---------------------------------------------------------- live demo */
   const SAMPLES = {
     "Prize scam": "WINNER!! You have been selected to receive a £1000 cash prize. Call 09061701461 now to claim. Valid 12 hours only.",
-    "Fake bank": "URGENT: your account has been suspended. Call 0800 123 456 immediately to verify your details.",
+    "Fake bank": "URGENT: Your SBI account will be blocked today. Update your KYC immediately at http://sbi-kyc-update.xyz/login",
+    "Parcel fee": "Your parcel is on hold. Pay the $1.99 redelivery fee within 24 hours: https://usps-redeliver.top/pay",
+    "Hi Mum": "Hi Mum, I dropped my phone and this is my new number. Can you send me £250 for a bill? Don't tell dad.",
     "From a friend": "Hey, are we still on for lunch tomorrow at 1? Let me know if you want to change the place.",
     "From work": "Hi team, the quarterly review is moved to Thursday 3pm. Slides are in the shared folder.",
   };
@@ -150,12 +155,20 @@
       $("#demoBody").classList.remove("hidden");
       verdict($("#dBadge"), $("#dMeter"), $("#dProb"), r);
       const advice = $("#dAdvice");
-      advice.className = `demo-advice ${r.is_spam ? "spam" : "safe"}`;
-      advice.textContent = r.is_spam
-        ? "This looks like spam. Don't click any links, reply, or share personal details."
-        : "This looks like a normal message. Still, never share passwords or one-time codes.";
-      $("#dText").innerHTML = highlight(text, r.spam_words || []);
-      chips($("#dWords"), r.spam_words || []);
+      advice.className = `demo-advice ${tone(r)}`;
+      advice.textContent = r.advice.summary + (r.advice.steps[0] ? ` ${r.advice.steps[0]}` : "");
+      let typeEl = $("#dType");
+      if (!typeEl) {
+        typeEl = Object.assign(document.createElement("p"), { id: "dType", className: "demo-type" });
+        $("#dMeter").parentElement.after(typeEl);
+      }
+      typeEl.textContent = r.scam_type ? `⚠ ${r.scam_type.label}` : "";
+      typeEl.classList.toggle("hidden", !r.scam_type);
+      $("#dText").innerHTML = highlight(r.text, r.spam_words || []);
+      const f = flags(r);
+      $("#dWords").innerHTML = f.length
+        ? f.slice(0, 5).map((w) => `<span class="chip">${esc(w)}</span>`).join("")
+        : `<span class="chip none">No red flags found</span>`;
     } catch {
       $("#demoEmpty").classList.remove("hidden");
       $("#demoBody").classList.add("hidden");

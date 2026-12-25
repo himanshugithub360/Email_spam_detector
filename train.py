@@ -1,15 +1,24 @@
 """Train and compare spam classifiers, then save the best one.
 
+Training data:
+  * spam.csv                      – the SMS Spam Collection (5,169 unique messages)
+  * data/modern_messages.csv      – modern, email-style and multilingual scams + genuine messages
+  * feedback/feedback.jsonl       – optional, corrections sent from the app (--feedback)
+
+Features: word 1–2-grams (stemmed) + character 3–5-grams, built on de-obfuscated text
+(so "FR33", "𝐅𝐑𝐄𝐄" and "F R E E" all look like "FREE" to the model).
+
 Usage:
-    python train.py [--data spam.csv] [--max-features 3000] [--test-size 0.2]
+    python train.py [--feedback feedback/feedback.jsonl] [--test-size 0.2]
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
-import pickle
 from datetime import datetime, timezone
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -19,7 +28,8 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, precision_score, recall_score
 from sklearn.model_selection import train_test_split
-from sklearn.naive_bayes import MultinomialNB
+from sklearn.naive_bayes import ComplementNB
+from sklearn.pipeline import FeatureUnion
 from sklearn.svm import LinearSVC
 
 from spam_utils import (
@@ -28,28 +38,63 @@ from spam_utils import (
     MODEL_PATH,
     SPAM_TERMS_PATH,
     VECTORIZER_PATH,
-    transform_text,
+    save_pickle,
+    SpamDetector,
+    stem_tokens,
 )
+from text_normalize import model_text
 
 RANDOM_STATE = 2
+PLACEHOLDERS = {"urllink", "emailaddr", "moneyamt", "phonenum"}
 
 
-def load_dataset(path) -> pd.DataFrame:
-    df = pd.read_csv(path, encoding="latin-1")
-    df = df.iloc[:, :2]
+def load_sms(path) -> pd.DataFrame:
+    df = pd.read_csv(path, encoding="latin-1").iloc[:, :2]
     df.columns = ["label", "text"]
-    df["target"] = (df["label"].str.strip().str.lower() == "spam").astype(int)
-    df = df.dropna(subset=["text"]).drop_duplicates(subset=["text"], keep="first")
+    df["source"] = "sms"
+    return df
+
+
+def load_modern(path) -> pd.DataFrame:
+    df = pd.read_csv(path, encoding="utf-8")
+    df["source"] = "modern"
+    return df
+
+
+def load_feedback(path) -> pd.DataFrame:
+    rows = []
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        try:
+            item = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if item.get("correct_label") in ("spam", "ham") and item.get("text"):
+            rows.append({"label": item["correct_label"], "text": item["text"], "source": "feedback"})
+    return pd.DataFrame(rows, columns=["label", "text", "source"])
+
+
+def finish(df: pd.DataFrame) -> pd.DataFrame:
+    df["target"] = (df["label"].astype(str).str.strip().str.lower() == "spam").astype(int)
+    df = df.dropna(subset=["text"]).drop_duplicates(subset=["text"], keep="last")
     return df.reset_index(drop=True)
+
+
+def build_vectorizer() -> FeatureUnion:
+    return FeatureUnion([
+        ("word", TfidfVectorizer(tokenizer=stem_tokens, token_pattern=None, lowercase=False, ngram_range=(1, 2),
+                                 min_df=2, max_features=20000, sublinear_tf=True)),
+        ("char", TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), min_df=3, max_features=30000,
+                                 sublinear_tf=True)),
+    ])
 
 
 def candidate_models() -> dict:
     return {
-        "Multinomial NB": MultinomialNB(),
-        "Logistic Regression": LogisticRegression(max_iter=1000, class_weight="balanced"),
-        "Linear SVM": CalibratedClassifierCV(LinearSVC(class_weight="balanced"), cv=5),
-        "Random Forest": RandomForestClassifier(n_estimators=50, random_state=RANDOM_STATE, n_jobs=-1),
-        "Extra Trees": ExtraTreesClassifier(n_estimators=50, random_state=RANDOM_STATE, n_jobs=-1),
+        "Complement NB": ComplementNB(alpha=0.3),
+        "Logistic Regression": LogisticRegression(max_iter=2000, C=8, class_weight="balanced"),
+        "Linear SVM": CalibratedClassifierCV(LinearSVC(C=0.5, class_weight="balanced"), cv=5),
+        "Random Forest": RandomForestClassifier(n_estimators=150, random_state=RANDOM_STATE, n_jobs=-1),
+        "Extra Trees": ExtraTreesClassifier(n_estimators=150, random_state=RANDOM_STATE, n_jobs=-1),
     }
 
 
@@ -59,75 +104,124 @@ def evaluate(y_true, y_pred) -> dict:
         "precision": precision_score(y_true, y_pred, zero_division=0),
         "recall": recall_score(y_true, y_pred, zero_division=0),
         "f1": f1_score(y_true, y_pred, zero_division=0),
+        "confusion_matrix": confusion_matrix(y_true, y_pred, labels=[0, 1]).tolist(),
     }
 
 
-def spam_indicator_terms(vectorizer, X, y, top_n: int = 300) -> dict[str, float]:
-    """Words much more frequent (by TF-IDF weight) in spam than in ham."""
+def spam_indicator_terms(texts, y, top_n: int = 300) -> dict[str, float]:
+    """Words much more frequent (by TF-IDF weight) in spam than in ham, used for highlighting."""
+    vec = TfidfVectorizer(tokenizer=stem_tokens, token_pattern=None, lowercase=False, min_df=3)
+    X = vec.fit_transform(texts)
     spam_mean = np.asarray(X[y == 1].mean(axis=0)).ravel()
     ham_mean = np.asarray(X[y == 0].mean(axis=0)).ravel()
     ratio = np.log((spam_mean + 1e-3) / (ham_mean + 1e-3))
-    terms = vectorizer.get_feature_names_out()
-    top = np.argsort(ratio)[::-1][:top_n]
-    return {str(terms[i]): round(float(ratio[i]), 4) for i in top if ratio[i] > 0}
+    terms = vec.get_feature_names_out()
+    top = np.argsort(ratio)[::-1]
+    out: dict[str, float] = {}
+    for i in top:
+        if ratio[i] <= 0 or len(out) >= top_n:
+            break
+        if terms[i] not in PLACEHOLDERS and not terms[i].isdigit():
+            out[str(terms[i])] = round(float(ratio[i]), 4)
+    return out
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--data", default=str(BASE_DIR / "spam.csv"))
-    parser.add_argument("--max-features", type=int, default=3000)
+    parser.add_argument("--modern", default=str(BASE_DIR / "data" / "modern_messages.csv"))
+    parser.add_argument("--feedback", default=None, help="feedback.jsonl exported from the app")
     parser.add_argument("--test-size", type=float, default=0.2)
     args = parser.parse_args()
 
-    df = load_dataset(args.data)
-    print(f"Loaded {len(df)} unique messages ({df['target'].mean():.1%} spam)")
-    df["transformed"] = df["text"].apply(transform_text)
+    sms = finish(load_sms(args.data))
+    modern = finish(load_modern(args.modern))
+    print(f"SMS: {len(sms)} messages ({sms['target'].mean():.1%} spam) | "
+          f"modern: {len(modern)} messages ({modern['target'].mean():.1%} spam)")
 
-    train_df, test_df = train_test_split(
-        df, test_size=args.test_size, random_state=RANDOM_STATE, stratify=df["target"]
-    )
-    vectorizer = TfidfVectorizer(max_features=args.max_features)
-    X_train = vectorizer.fit_transform(train_df["transformed"])
-    X_test = vectorizer.transform(test_df["transformed"])
+    # SMS: stratified split. Modern: split by template group so no template leaks into both sides.
+    sms_train, sms_test = train_test_split(sms, test_size=args.test_size, random_state=RANDOM_STATE,
+                                           stratify=sms["target"])
+    # A template's group id is a hash of the template, so this split is stable as templates are added.
+    in_test = modern["group"].map(lambda g: int(hashlib.md5(str(g).encode()).hexdigest(), 16) % 4 == 0)
+    modern_train, modern_test = modern[~in_test], modern[in_test]
+
+    train_df = pd.concat([sms_train, modern_train], ignore_index=True)
+    if args.feedback and Path(args.feedback).exists():
+        fb = finish(load_feedback(args.feedback))
+        print(f"Feedback: {len(fb)} corrected messages added to training")
+        train_df = pd.concat([train_df, fb], ignore_index=True)
+    test_df = pd.concat([sms_test, modern_test], ignore_index=True)
+
+    train_df["model_text"] = train_df["text"].map(model_text)
+    test_df["model_text"] = test_df["text"].map(model_text)
+
+    vectorizer = build_vectorizer()
+    X_train = vectorizer.fit_transform(train_df["model_text"])
+    X_test = vectorizer.transform(test_df["model_text"])
     y_train, y_test = train_df["target"].values, test_df["target"].values
+    is_sms = (test_df["source"] == "sms").values
 
     results, fitted = {}, {}
     for name, model in candidate_models().items():
         model.fit(X_train, y_train)
         y_pred = model.predict(X_test)
-        results[name] = evaluate(y_test, y_pred)
-        results[name]["confusion_matrix"] = confusion_matrix(y_test, y_pred).tolist()
+        res = evaluate(y_test, y_pred)
+        res["sms"] = evaluate(y_test[is_sms], y_pred[is_sms])
+        res["modern"] = evaluate(y_test[~is_sms], y_pred[~is_sms])
+        # Rank by the average F1 of the two test sets, so modern scams count as much as old SMS.
+        res["score"] = (res["sms"]["f1"] + res["modern"]["f1"]) / 2
+        results[name] = res
         fitted[name] = model
 
-    table = pd.DataFrame(results).T[["accuracy", "precision", "recall", "f1"]].sort_values("f1", ascending=False)
+    table = pd.DataFrame({
+        name: {"accuracy": r["accuracy"], "precision": r["precision"], "recall": r["recall"], "f1": r["f1"],
+               "sms_f1": r["sms"]["f1"], "modern_f1": r["modern"]["f1"], "score": r["score"]}
+        for name, r in results.items()
+    }).T.sort_values("score", ascending=False)
     print("\nModel comparison (test set):")
     print(table.round(4).to_string())
 
     best_name = table.index[0]
-    best_model = fitted[best_name]
     print(f"\nBest model: {best_name}")
 
-    with open(VECTORIZER_PATH, "wb") as f:
-        pickle.dump(vectorizer, f)
-    with open(MODEL_PATH, "wb") as f:
-        pickle.dump(best_model, f)
+    # The app combines the model with rule-based checks (links, senders, red flags). Measure that too.
+    from analyzer import Analyzer
+
+    all_df = pd.concat([sms, modern], ignore_index=True)
+    terms = spam_indicator_terms(all_df["text"].map(model_text), all_df["target"].values)
+    analyzer = Analyzer(SpamDetector.from_objects(vectorizer, fitted[best_name], terms))
+    reports = analyzer.analyze_many(list(test_df["text"]), compact=True)
+    y_sys = np.array([int(r["is_spam"]) for r in reports])
+    system = evaluate(y_test, y_sys)
+    system["sms"] = evaluate(y_test[is_sms], y_sys[is_sms])
+    system["modern"] = evaluate(y_test[~is_sms], y_sys[~is_sms])
+    print(f"Full system (model + rules): F1 {system['f1']:.4f} | SMS F1 {system['sms']['f1']:.4f} | "
+          f"modern F1 {system['modern']['f1']:.4f} (model alone: {results[best_name]['modern']['f1']:.4f})")
+
+    save_pickle(vectorizer, VECTORIZER_PATH)
+    save_pickle(fitted[best_name], MODEL_PATH)
 
     metrics = {
         "best_model": best_name,
+        "model_version": 2,
         "trained_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "n_messages": int(len(df)),
-        "n_spam": int(df["target"].sum()),
+        "n_messages": int(len(all_df)),
+        "n_spam": int(all_df["target"].sum()),
+        "datasets": {
+            "sms": {"messages": int(len(sms)), "spam": int(sms["target"].sum()), "test": int(len(sms_test))},
+            "modern": {"messages": int(len(modern)), "spam": int(modern["target"].sum()),
+                       "test": int(len(modern_test))},
+        },
         "test_size": args.test_size,
-        "max_features": args.max_features,
+        "features": "word 1-2-grams (stemmed) + char 3-5-grams on de-obfuscated text",
         "best": results[best_name],
+        "system": system,
         "models": results,
     }
     METRICS_PATH.write_text(json.dumps(metrics, indent=2), encoding="utf-8")
 
-    X_all = vectorizer.transform(df["transformed"])
-    terms = spam_indicator_terms(vectorizer, X_all, df["target"].values)
     SPAM_TERMS_PATH.write_text(json.dumps(terms, indent=2), encoding="utf-8")
-
     print(f"Saved {MODEL_PATH.name}, {VECTORIZER_PATH.name}, {METRICS_PATH.name}, {SPAM_TERMS_PATH.name}")
 
 

@@ -2,10 +2,12 @@
 
 # 📧 SpamFinder: Email & SMS Spam Detector
 
-**Paste any email or text message and find out in seconds whether it's spam, and exactly why.**
+**Paste a text, an email or a screenshot and find out in seconds whether it's a scam, which scam it is,
+and exactly what to do next.**
 
-A machine-learning web app built with scikit-learn, NLTK and FastAPI, with a modern web interface,
-a 3D scanner animation, a REST API, a Streamlit app and a command-line tool.
+Not just a word-counting spam filter: SpamFinder combines a machine-learning model with a **link inspector**,
+**sender checks**, **de-obfuscation**, **multilingual red-flag rules** and **scam-type advice**, served through a
+modern web app, a REST API, a Streamlit app and a command-line tool.
 
 [**🌐 Live demo**](https://spamfinder-jeko.onrender.com) · [**🔍 Open the scanner**](https://spamfinder-jeko.onrender.com/app/) · [**📖 API docs**](https://spamfinder-jeko.onrender.com/docs)
 
@@ -14,8 +16,9 @@ a 3D scanner animation, a REST API, a Streamlit app and a command-line tool.
 ![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white)
 ![Three.js](https://img.shields.io/badge/Three.js-3D-000000?logo=threedotjs&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-14%20passing-brightgreen)
-![Accuracy](https://img.shields.io/badge/accuracy-98.7%25-success)
+![Tests](https://img.shields.io/badge/tests-64%20passing-brightgreen)
+![Accuracy](https://img.shields.io/badge/accuracy-99.3%25-success)
+![Languages](https://img.shields.io/badge/languages-7-blueviolet)
 
 <img src="docs/screenshots/landing-hero.jpg" alt="SpamFinder landing page" width="900" />
 
@@ -29,6 +32,7 @@ a 3D scanner animation, a REST API, a Streamlit app and a command-line tool.
 
 - [About the project](#-about-the-project)
 - [Screenshots](#-screenshots)
+- [What makes it different](#-what-makes-it-different)
 - [Features](#-features)
 - [How it works](#-how-it-works)
 - [Model performance](#-model-performance)
@@ -46,17 +50,38 @@ a 3D scanner animation, a REST API, a Streamlit app and a command-line tool.
 
 ## 💡 About the project
 
-Spam and scam messages, such as fake prizes, bogus bank alerts and "act now" pressure, are a daily nuisance and
-a real security risk. **SpamFinder** gives anyone a quick second opinion: paste a message and it tells you
-whether it looks like spam, how confident it is, and which words gave it away.
+Spam and scam messages, such as fake parcel fees, bogus bank alerts, "Hi Mum, this is my new number" and task-job
+offers, are a daily nuisance and a real security risk. **SpamFinder** gives anyone a quick, clear second opinion:
+paste a message and it tells you how risky it is, which kind of scam it looks like, *why*, and what to do next.
 
-The project covers the full machine-learning workflow:
+The project covers the full workflow, from data to product:
 
-1. **Data:** the public [SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/sms+spam+collection) dataset (5,572 labelled messages, 5,169 after removing duplicates).
-2. **Preprocessing:** NLP cleaning with NLTK (tokenizing, stop-word removal, stemming).
-3. **Modelling:** five classifiers are trained and compared, and the best one by F1 score is deployed.
-4. **Explainability:** every prediction lists the words that pushed it towards spam.
-5. **Product:** a user-friendly web app, a REST API and a CLI, packaged with Docker and deployed to the cloud.
+1. **Data:** the public [SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/sms+spam+collection)
+   (5,169 unique messages) plus **480 modern messages** generated from templates in `data/make_modern_dataset.py`:
+   parcel-fee, KYC, crypto, task-job, tech-support and "Hi Mum" scams, phishing emails, messages in Hindi, Hinglish,
+   Spanish, French, German and Portuguese, and genuine notifications such as OTPs and bank alerts.
+2. **Normalizing:** undoes the tricks scammers use to slip past filters (`FR33`, `𝐅𝐑𝐄𝐄`, `F R E E`, hidden characters,
+   Cyrillic look-alike letters).
+3. **Modelling:** five classifiers on word and character n-grams. The best one is chosen by its average F1 on old SMS
+   spam and on modern scams.
+4. **Rules and checks:** links, senders, attachments and multilingual red-flag phrases are scored alongside the model.
+5. **Explaining:** every result lists its red flags with evidence, names the scam type and gives step-by-step advice.
+6. **Product:** a web app, a REST API, a CLI and a Streamlit app, packaged with Docker and deployed to the cloud.
+
+---
+
+## 🌟 What makes it different
+
+| A typical spam detector | SpamFinder |
+|---|---|
+| Says "spam" or "not spam" | Gives a **risk level** (Looks safe · Be careful · Looks like spam · Likely a scam) and a **scam type** with step-by-step advice and where to report it |
+| Reads the words only | Also **inspects every link**: look-alike domains (`paypa1.com`, `arnazon.in`), raw IPs, `user@host` tricks, punycode, shorteners, risky TLDs, `.apk`/`.exe` downloads, and links whose text shows a different address than where they really go |
+| Ignores who sent it | Opens **full emails (.eml)**: display-name spoofing, look-alike sender domains, Reply-To mismatches, SPF/DKIM/DMARC failures and risky attachments |
+| Fooled by `FR33 C4SH` | **De-obfuscates** leetspeak, fancy Unicode letters, spaced-out letters, hidden characters and look-alike letters, and treats the attempt itself as a red flag |
+| English only | Understands **English, Hindi, Hinglish, Spanish, French, German and Portuguese**, and says how reliable the result is in other languages |
+| Text input only | Reads **screenshots** with on-device OCR, so the image never leaves your phone or computer |
+| Learns once | Collects opt-in **👎 feedback** that can be fed straight back into training |
+| Shows a probability | Lets you **share a ready-made warning** with family, with dangerous links defanged (`hxxp://evil[.]top`) |
 
 ---
 
@@ -70,9 +95,9 @@ The project covers the full machine-learning workflow:
 
 ### Scanner app
 
-| Spam detected | Safe message |
+| Full report: risk, scam type and advice | Red flags with evidence (links, sender, wording) |
 |---|---|
-| <img src="docs/screenshots/scanner-spam.jpg" alt="Scanner flagging a spam message" /> | <img src="docs/screenshots/scanner-safe.jpg" alt="Scanner showing a safe message" /> |
+| <img src="docs/screenshots/scanner-report.jpg" alt="Scanner report for a phishing email" /> | <img src="docs/screenshots/scanner-signals.jpg" alt="Red flags found in a phishing email" /> |
 
 | Checking many messages at once | Accuracy, explained in plain language |
 |---|---|
@@ -90,72 +115,100 @@ The project covers the full machine-learning workflow:
 
 | | Feature | What it does |
 |---|---|---|
-| ⚡ | **Instant verdict** | "Looks like spam" or "Looks safe" in under a second |
-| 📊 | **Spam chance** | Shows how likely the message is to be spam (0–100%), not just a label |
-| 🖍️ | **Warning signs** | Highlights the suspicious words (e.g. *prize*, *urgent*, *claim*) right inside your message |
-| 🛡️ | **Safety advice** | Tells you what to do next: don't click links, don't share codes, and so on |
+| 🚦 | **Four clear risk levels** | *Looks safe*, *Be careful*, *Looks like spam* or *Likely a scam*, with a 0–100% risk score |
+| 🏷️ | **Scam type** | 14 types, including parcel fee, bank/KYC, phishing, task job, investment/crypto, tech support, government/tax, "Hi Mum", gift card, romance and sextortion |
+| 🧭 | **What to do next** | Step-by-step advice for that scam type, plus where to report it (India 1930 / cybercrime.gov.in, US FTC, UK 7726) |
+| 🔗 | **Link inspector** | Every link with its real domain, a safe/caution/danger rating and the reasons; official brand links are recognized as safe |
+| ✉️ | **Email file check** | Open a `.eml` file to check the sender, Reply-To, SPF/DKIM/DMARC results and attachments |
+| 🖼️ | **Screenshot reading** | Paste, drop or pick a screenshot; the text is read on your device with Tesseract.js |
+| 🕵️ | **Disguise detection** | Sees through `FR33`, `𝐅𝐑𝐄𝐄`, `F R E E`, hidden characters and look-alike letters |
+| 🌍 | **7 languages** | English, Hindi, Hinglish, Spanish, French, German, Portuguese, with a note when the language is less well covered |
+| 🖍️ | **Highlighted message** | Red-flag phrases, risky links and spam words are marked inside your message |
+| 📤 | **Share a warning** | One tap to send a clear warning to family, with links made unclickable |
+| 👎 | **Feedback** | Tell SpamFinder when it got it wrong; corrections can be used to retrain |
 | 🎚️ | **Adjustable strictness** | One slider: *catch more spam* ↔ *fewer false alarms* |
-| 📁 | **Check many messages** | Upload a CSV or TXT file, see the riskiest messages first, download the results |
-| 🕘 | **Recent checks** | Your last checks, stored only in your own browser |
-| 🌌 | **3D scanner** | An animated Three.js core that glows amber while checking, then red for spam or green for safe |
-| 📱 | **Responsive** | Works on phones, tablets and desktops, and respects reduced-motion settings |
-| 🔒 | **Private** | Messages are checked and forgotten: nothing is saved on the server |
+| 📁 | **Check many messages** | Upload a CSV or TXT, see the riskiest first with their scam type, download the results |
+| 🕘 | **Recent checks** | Stored only in your own browser |
+| 🌌 | **3D scanner** | An animated Three.js core that reacts to the result |
+| 🔒 | **Private** | Messages are checked and forgotten; nothing is stored unless you send feedback |
 
 ### For developers
 
 | | Feature | What it does |
 |---|---|---|
-| 🔌 | **REST API** | `POST /api/predict`, `POST /api/batch`, `GET /api/metrics`, with interactive docs at `/docs` |
-| 💻 | **CLI** | `python predict.py "message"`, which also accepts files, stdin and JSON output |
-| 🔁 | **Reproducible training** | `python train.py` retrains all models and saves the best one with its metrics |
-| 🧪 | **Tests** | A 14-test `pytest` suite covering preprocessing, prediction and every API endpoint |
-| 🐳 | **Docker** | A lean image with pinned dependencies, ready for Render, Railway, Fly.io or any Docker host |
-| 📈 | **Streamlit app** | An alternative UI with a model dashboard and confusion matrix |
+| 🔌 | **REST API** | `/api/analyze` (full report), `/api/batch`, `/api/feedback`, `/api/predict` (model only), `/api/metrics`; docs at `/docs` |
+| 💻 | **CLI** | `python predict.py "message"` or `--email file.eml`, with readable or JSON output |
+| 🔁 | **Reproducible training** | `python train.py [--feedback feedback/feedback.jsonl]` retrains, compares and evaluates the full system |
+| 🧪 | **Tests** | 64 `pytest` tests: normalization, links, look-alikes, languages, email parsing, scam types, API |
+| 🐳 | **Docker** | Lean image with pinned dependencies, ready for Render, Railway, Fly.io or any Docker host |
+| 📈 | **Streamlit app** | Alternative UI with the full report and a model dashboard |
 
 ---
 
 ## 🧠 How it works
 
 ```
- Message ──► Clean text ──► TF-IDF vector ──► Classifier ──► Spam probability ──► Verdict + warning signs
-             (NLTK)         (3,000 terms)     (Extra Trees)    (0–1)               (threshold, default 0.5)
+                       ┌──────────────── ML model ────────────────┐
+ Text / email / ──► Normalize ──► word + char TF-IDF ──► Random Forest ──► spam probability ─┐
+ screenshot (OCR)   (undo tricks)  (links → "urllink",                                       │
+       │                            money → "moneyamt")                                      ├─► risk score ─► level + scam type
+       │                                                                                     │                 + advice + evidence
+       └──► Parse email ──► Link inspector ──► Sender checks ──► Red-flag rules ──► rule score ┘
+           (headers, HTML,   (look-alikes,      (spoofing,        (14 rule groups,
+            attachments)      IPs, TLDs…)        SPF/DKIM…)        7 languages)
 ```
 
-1. **Preprocessing** (`spam_utils.transform_text`)
-   - Convert to lowercase and split into tokens with NLTK.
-   - Keep only alphanumeric tokens, and drop English stop words ("the", "is", …) and punctuation.
-   - Reduce each word to its stem with the Porter stemmer ("winning" and "wins" become "win").
-2. **Vectorizing:** a TF-IDF vectorizer turns the cleaned text into weights for the **3,000** most frequent terms.
-3. **Classifying:** the trained model returns the probability that the message is spam. The message is
-   labelled spam when that probability is at or above the **threshold** (0.5 by default, adjustable by the user).
-4. **Explaining:** during training, every term gets a *spam score* (the log-ratio of its average TF-IDF weight in
-   spam versus normal messages). The 300 strongest are saved in `spam_terms.json`, and any that appear in your
-   message are listed and highlighted as warning signs.
+1. **Input.** Raw emails are detected and parsed with Python's `email` package: headers, the text and HTML body,
+   the real target of every HTML link, attachments and `Authentication-Results`. Screenshots are turned into text in
+   the browser.
+2. **Normalize** (`text_normalize.py`). Removes hidden characters, folds fancy Unicode letters (NFKC), swaps
+   Cyrillic/Greek look-alikes inside Latin words, and joins `F R E E` or fixes `FR33` only when the result is a known
+   spam word, so `4pm`, `mp3` and `U S A` stay untouched. Every trick it undoes is reported.
+3. **Model** (`train.py`, `spam_utils.py`). Word 1–2-grams (stemmed) and character 3–5-grams, on text where links,
+   emails, phone numbers and amounts are replaced with placeholder tokens. The model returns a spam probability.
+4. **Checks** (`scam_signals.py`, `analyzer.py`). Each red flag has a weight, combined as
+   `rules = 1 − Π(1 − wᵢ)`. Signs of a genuine message (an official link, "never share this code", passed SPF/DKIM)
+   give a small credit.
+5. **Combine.** `risk = (1 − (1 − p·lang) · (1 − rules)) · (1 − credit)`, where `lang` lowers the model's say for
+   languages it has seen less. Then:
+   - **Likely a scam** if risk ≥ 0.75
+   - **Looks like spam** if risk ≥ the threshold (0.5 by default)
+   - **Be careful** if risk ≥ 60% of the threshold
+   - **Looks safe** otherwise
+6. **Explain.** The strongest red flags (with evidence), every link's report, the sender report, the scam type with
+   its advice, and the spam words are returned and highlighted.
 
 ---
 
 ## 📊 Model performance
 
-Five models were trained on the same stratified 80/20 split and evaluated on **1,034 messages they had never seen**.
-The model with the best **F1 score** is deployed.
+The SMS data is split 80/20 (stratified). The modern data is split by template, so the test set has no near-copies
+of training messages. Everything below is measured on **1,117 test messages the system had never seen**:
+1,034 SMS and 83 modern.
 
-| Model | Accuracy | Precision | Recall | F1 score |
+**Full system (model + checks), as deployed**
+
+| Test set | Accuracy | Precision | Recall | F1 | Genuine messages wrongly flagged |
+|---|---:|---:|---:|---:|---:|
+| All | **99.3%** | **100%** | **95.4%** | **97.6%** | **0 of 944** |
+| Classic SMS spam | 99.2% | 100% | 93.9% | 96.9% | 0 of 903 |
+| Modern scams | 100% | 100% | 100% | 100% | 0 of 41 |
+
+**Model comparison (ML model alone)**
+
+| Model | Accuracy | Precision | Recall | F1 |
 |---|---:|---:|---:|---:|
-| 🏆 **Extra Trees** *(deployed)* | **98.7%** | **98.4%** | **91.6%** | **94.9%** |
-| Linear SVM | 98.5% | 94.6% | 93.9% | 94.3% |
-| Random Forest | 98.4% | 100.0% | 87.0% | 93.1% |
-| Multinomial Naive Bayes | 97.9% | 100.0% | 83.2% | 90.8% |
-| Logistic Regression | 97.3% | 86.0% | 93.9% | 89.8% |
+| 🏆 **Random Forest** *(deployed)* | **98.8%** | **99.4%** | **93.1%** | **96.1%** |
+| Extra Trees | 98.4% | 97.6% | 91.9% | 94.6% |
+| Logistic Regression | 98.0% | 91.7% | 96.0% | 93.8% |
+| Linear SVM | 97.9% | 90.3% | 97.1% | 93.6% |
+| Complement Naive Bayes | 96.2% | 83.6% | 94.2% | 88.6% |
 
-**Confusion matrix of the deployed model (test set)**
+**Before vs after on modern scams.** The original word-only model (v1) reached an F1 of only **82%** on modern
+scams (recall 77%). The new system catches **all of them** on the held-out modern test set, while still never
+flagging a genuine message.
 
-| | Predicted: not spam | Predicted: spam |
-|---|---:|---:|
-| **Actual: not spam** | 901 ✅ | 2 ❌ |
-| **Actual: spam** | 11 ❌ | 120 ✅ |
-
-In plain terms: only **2 of 903** genuine messages were wrongly flagged, and **120 of 131** spam messages were caught.
-High precision was a deliberate goal, because wrongly flagging a genuine message is worse for users than missing the occasional spam.
+> The modern test set is small (83 messages), so treat 100% as "very good on these patterns", not as a promise.
 
 ---
 
@@ -163,8 +216,10 @@ High precision was a deliberate goal, because wrongly flagging a genuine message
 
 | Layer | Technologies |
 |---|---|
-| Machine learning | scikit-learn (TF-IDF, Extra Trees, SVM, Naive Bayes, Logistic Regression, Random Forest), NumPy, pandas |
-| NLP | NLTK (tokenizer, stop words, Porter stemmer) |
+| Machine learning | scikit-learn (word + char TF-IDF, Random Forest, Extra Trees, SVM, Naive Bayes, Logistic Regression), NumPy, pandas |
+| NLP | NLTK (tokenizer, stop words, Porter stemmer), Unicode normalization, rule engine with multilingual patterns |
+| Email & links | Python `email` + `html.parser`, custom URL / domain analysis (look-alikes, Levenshtein distance) |
+| OCR | Tesseract.js (runs in the browser) |
 | Backend | FastAPI, Uvicorn, Pydantic |
 | Frontend | HTML, CSS and vanilla JavaScript; Three.js for the 3D scanner; Inter font |
 | Alternative UI | Streamlit |
@@ -178,33 +233,27 @@ High precision was a deliberate goal, because wrongly flagging a genuine message
 ```
 Email_spam_detector/
 ├── api.py                 # FastAPI app: REST API + serves the web frontend
-├── spam_utils.py          # Text preprocessing + SpamDetector class (shared by everything)
-├── train.py               # Trains and compares 5 models, saves the best one
-├── predict.py             # Command-line predictor
+├── analyzer.py            # Full analysis: model + links + sender + rules → risk, level, scam type, advice
+├── scam_signals.py        # Link inspector, brand look-alikes, language detection, red-flag rules, scam types
+├── email_tools.py         # Raw email (.eml) parsing: headers, HTML links, attachments, SPF/DKIM/DMARC
+├── text_normalize.py      # Undoes leetspeak, fancy letters, spacing, hidden and look-alike characters
+├── feedback.py            # Stores opt-in "this was wrong" feedback (JSON lines)
+├── spam_utils.py          # Preprocessing + SpamDetector (the ML model)
+├── train.py               # Trains and compares 5 models, evaluates the full system
+├── predict.py             # Command-line checker
 ├── app.py                 # Streamlit app (alternative UI)
+├── data/
+│   ├── make_modern_dataset.py  # Generates modern scam / genuine messages from templates
+│   └── modern_messages.csv     #   └ its output (480 messages)
 ├── web/
-│   ├── index.html         # Landing page
-│   ├── landing.css        #   └ styles
-│   ├── landing.js         #   └ live stats, example preview, try-it demo
-│   └── app/               # Scanner app
-│       ├── index.html     #   └ layout
-│       ├── style.css      #   └ styles
-│       ├── app.js         #   └ checking, batch upload, history, accuracy tab
-│       └── scene.js       #   └ Three.js 3D scanner animation
-├── tests/
-│   ├── test_spam_utils.py # Preprocessing and prediction tests
-│   └── test_api.py        # API and web page tests
+│   ├── index.html, landing.css, landing.js   # Landing page with live demo
+│   └── app/               # Scanner: index.html, style.css, app.js (OCR, email files, report), scene.js (3D)
+├── tests/                 # 64 pytest tests + sample emails in tests/fixtures/
 ├── docs/screenshots/      # Images used in this README
-├── Email_spam.ipynb       # Original data exploration notebook
-├── spam.csv               # Dataset (SMS Spam Collection)
-├── model.pkl              # Trained classifier         ┐
-├── vectorizer.pkl         # Fitted TF-IDF vectorizer   │ created by
-├── metrics.json           # Evaluation results         │ train.py
-├── spam_terms.json        # Spam-indicator words       ┘
-├── Dockerfile             # Production container
-├── render.yaml            # Render deployment blueprint
-├── requirements.txt       # Full dependencies (development)
-└── requirements-deploy.txt# Minimal pinned dependencies (production)
+├── spam.csv               # SMS Spam Collection dataset
+├── model.pkl, vectorizer.pkl, metrics.json, spam_terms.json   # Created by train.py (pickles are gzip-compressed)
+├── Dockerfile, render.yaml                                    # Deployment
+└── requirements.txt, requirements-deploy.txt                  # Dependencies (dev / production)
 ```
 
 ---
@@ -253,8 +302,14 @@ The repository already includes a trained model. Retrain it if you change the da
 python train.py
 ```
 
-This trains all five models, prints a comparison table, and saves the best one by F1 score together with
-`metrics.json` and `spam_terms.json`.
+It trains all five models on `spam.csv` + `data/modern_messages.csv`,
+prints a comparison table, evaluates the full system, and saves the best model with `metrics.json` and
+`spam_terms.json`.
+
+- **Add more modern examples:** edit the templates in `data/make_modern_dataset.py`, then run
+  `python data/make_modern_dataset.py` before training.
+- **Learn from user feedback:** 👎 corrections are saved to `feedback/feedback.jsonl` (or the path in
+  `SPAMFINDER_FEEDBACK`). Review them, then run `python train.py --feedback feedback/feedback.jsonl`.
 
 ---
 
@@ -263,62 +318,87 @@ This trains all five models, prints a comparison table, and saves the best one b
 ### Web app
 
 1. Open the scanner at `/app/`.
-2. Paste a message, or click one of the examples.
+2. Paste a message, click an example, use **Screenshot** (or paste or drop an image), or open an **Email file** (.eml).
 3. Optionally adjust **How strict should it be?**
-4. Click **Check message** to see the verdict, the spam chance, safety advice and the highlighted warning signs.
+4. Click **Check message** to see the risk level, the scam type with advice, the red flags with evidence, every link,
+   the sender check and the highlighted message. Use **Share warning** to warn others, or 👎 if it got it wrong.
 5. Use **Many messages** to upload a CSV (you pick the text column) or a TXT file (one message per line),
    then download the results as a CSV.
 
+> **Tip:** to get a `.eml` file, use *Download message* / *Show original* in Gmail, or drag an email out of Outlook or
+> Apple Mail. You can also paste the whole raw email into the box.
+
 ### REST API
 
-**Check one message**
+**Full analysis**
 
 ```bash
-curl -X POST https://spamfinder-jeko.onrender.com/api/predict \
+curl -X POST https://spamfinder-jeko.onrender.com/api/analyze \
      -H "Content-Type: application/json" \
-     -d '{"text": "WINNER! Claim your free prize now, call 09061701461", "threshold": 0.5}'
+     -d '{"text": "Your PayPal account is limited. Restore access at https://paypa1-secure.com/login"}'
 ```
 
-```json
+```jsonc
 {
-  "text": "WINNER! Claim your free prize now, call 09061701461",
-  "label": "Spam",
-  "is_spam": true,
-  "spam_probability": 0.84,
-  "spam_words": ["claim", "prize", "free", "winner", "call"]
+  "level": "danger",
+  "level_label": "Likely a scam",
+  "risk_score": 0.88,
+  "spam_probability": 0.57,      // ML model alone
+  "rule_score": 0.71,            // links, sender and red-flag rules
+  "scam_type": {"id": "phishing", "label": "Account phishing", "about": "..."},
+  "language": {"code": "en", "name": "English", "model_weight": 1.0},
+  "signals": [{"id": "dangerous_link", "title": "Contains a dangerous link", "weight": 0.55,
+               "evidence": ["hxxps://paypa1-secure[.]com/login"], "...": "..."}],
+  "links": [{"display": "hxxps://paypa1-secure[.]com/login", "domain": "paypa1-secure.com", "level": "danger",
+             "reasons": ["Looks like PayPal's website but isn't (paypa1-secure.com)", "..."]}],
+  "advice": {"summary": "...", "steps": ["..."], "report": [{"label": "...", "url": "..."}]},
+  "obfuscation": [], "email": null, "spam_words": ["access", "account", "restore", "limited", "paypal"]
 }
 ```
+
+The `text` field also accepts a complete raw email (headers and body, up to 2 MB). The report then includes an
+`email` section and sender checks.
 
 **All endpoints**
 
 | Method | Endpoint | Body | Returns |
 |---|---|---|---|
 | `GET` | `/api/health` | – | `{"status": "ok"}` |
-| `POST` | `/api/predict` | `{"text": str, "threshold": float = 0.5}` | A single prediction (see above) |
-| `POST` | `/api/batch` | `{"texts": [str], "threshold": float = 0.5}` (max 5,000) | `{"count", "spam", "results": [...]}` |
-| `GET` | `/api/metrics` | – | Scores for every model, the confusion matrix and the top spam terms |
+| `POST` | `/api/analyze` | `{"text": str, "threshold": float = 0.5}` | The full report (see above) |
+| `POST` | `/api/batch` | `{"texts": [str], "threshold": float = 0.5}` (max 5,000) | `{"count", "spam", "results": [...]}`, each with level, risk, scam type and the top reasons |
+| `POST` | `/api/feedback` | `{"text", "predicted_level", "correct_label": "spam" \| "ham", "note"}` | `{"saved": true, "total": n}` |
+| `POST` | `/api/predict` | `{"text": str, "threshold": float = 0.5}` | ML model only: `label`, `spam_probability`, `spam_words` |
+| `GET` | `/api/metrics` | – | Model comparison, full-system scores and top spam terms |
 
-An empty message, or a threshold outside 0–1, returns `422 Unprocessable Entity`.
+An empty message, an invalid threshold or a non-email text over 20,000 characters returns `422 Unprocessable Entity`.
 
 **Python example**
 
 ```python
 import requests
 
-res = requests.post(
-    "https://spamfinder-jeko.onrender.com/api/predict",
-    json={"text": "Are we still meeting for lunch tomorrow?"},
-)
-print(res.json()["label"])  # Not Spam
+report = requests.post(
+    "https://spamfinder-jeko.onrender.com/api/analyze",
+    json={"text": "Hi Mum, this is my new number. Can you send me £250 today?"},
+).json()
+print(report["level_label"], "·", report["scam_type"]["label"])  # Looks like spam · Family-emergency ('Hi Mum') scam
 ```
 
 ### Command line
 
 ```bash
-python predict.py "Congratulations! You've won a free iPhone. Click here to claim now"
-python predict.py "Are we still meeting for lunch tomorrow?" --threshold 0.6
-python predict.py --file messages.txt --json      # one message per line
-echo "see you at 5" | python predict.py -          # read from stdin
+python predict.py "USPS: your parcel is on hold, pay the \$1.99 fee at https://usps-redeliver.top"
+python predict.py --email suspicious.eml           # check a saved email
+python predict.py --file messages.txt --json        # one message per line, full JSON reports
+echo "see you at 5" | python predict.py -           # read from stdin
+```
+
+```
+⛔ Likely a scam    82.8%  Hi Mum, this is my new number. Send me £300 urgently please
+   type: Family-emergency ('Hi Mum') scam
+   - Claims to be family or a friend on a new number
+   - Asks you to pay a fee or send money
+✅ Looks safe        1.3%  see you at 5
 ```
 
 ### Streamlit app
@@ -359,27 +439,54 @@ or on 7860 by default, so it also works on Railway, Fly.io and Hugging Face Spac
 pytest
 ```
 
-The 14 tests cover text preprocessing, predictions and thresholds, every API endpoint (including validation
-errors), and serving of the landing page and scanner.
+The 64 tests cover:
+
+- de-obfuscation, including making sure normal text such as `4pm` and `mp3` is left alone
+- URL analysis and brand look-alikes
+- language detection and multilingual rules
+- `.eml` parsing, including SPF/DKIM/DMARC, attachments and disguised HTML links
+- end-to-end scam detection and scam types, and that genuine messages (OTPs, bank alerts, official links) stay safe
+- every API endpoint, including feedback and validation errors
 
 ---
 
 ## ⚠️ Limitations
 
-- **Trained on SMS-style English messages.** Long, heavily formatted emails or other languages may score less accurately.
-- **Word-based model.** It judges the words used, not links, senders or attachments, so a cleverly worded scam can
-  slip through. Some newer scam styles (e.g. fake parcel-fee texts) are under-represented in the 2012 dataset.
-- **A second opinion, not a guarantee.** Always be careful with messages that ask for money, passwords or one-time codes.
+**What the earlier version got wrong, and how this one fixes it:**
+
+| Earlier limitation | Now |
+|---|---|
+| Trained only on 2012-era SMS English | Adds 480 modern scam and genuine messages (emails, parcel/KYC/crypto/job scams, 6 more languages); model chosen on both old and modern F1 |
+| Words only: no links, senders or attachments | Link inspector, `.eml` sender and authentication checks, and risky-attachment detection |
+| Easily fooled by `FR33` or fancy letters | Normalization undoes the trick and flags it |
+| English only | 7 languages, with honest reliability notes |
+| A bare label | Risk level, scam type, evidence, advice and where to report it |
+| Learned once | Opt-in feedback loop for retraining |
+
+**What remains true:**
+
+- **A second opinion, not a guarantee.** New scam scripts appear every week. If a message asks for money,
+  passwords or one-time codes, be careful whatever the verdict says.
+- **The modern test set is small** (83 messages, generated from templates). Real-world accuracy on new scam styles
+  will be lower than the 100% measured there.
+- **Other languages** (e.g. Tamil, Arabic, Chinese) are only covered by link and number checks, and the result says so.
+- **Links are not visited.** SpamFinder judges a link by its address only, and does not open it or check live
+  blocklists. That keeps it fast and private, but a brand-new scam on an innocent-looking domain can pass.
+- **Screenshots** are read in English. A blurry image can hide words.
+- **Sender checks need the full email.** A pasted email body without headers can't be checked for spoofing.
 
 ---
 
 ## 🛣️ Roadmap
 
-- [ ] Transformer model (e.g. DistilBERT) for better recall on newer scam styles
-- [ ] Link and sender analysis alongside the text
+- [x] Link and sender analysis alongside the text
+- [x] Multilingual support (7 languages)
+- [x] User feedback to improve the model over time
+- [x] Screenshot (OCR) and email-file input
+- [ ] Optional live URL reputation (Google Safe Browsing / PhishTank) behind a privacy toggle
+- [ ] Transformer model (e.g. multilingual DistilBERT) for better recall on unseen scam styles
 - [ ] Browser extension and Gmail / Outlook add-on
-- [ ] Multilingual support
-- [ ] User feedback ("this was wrong") to improve the model over time
+- [ ] More languages (Tamil, Bengali, Arabic) and OCR in those scripts
 
 ---
 

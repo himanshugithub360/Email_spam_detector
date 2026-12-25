@@ -1,8 +1,9 @@
-"""Classify messages from the command line.
+"""Check messages from the command line.
 
 Examples:
     python predict.py "WINNER!! Claim your free prize now"
     python predict.py --file messages.txt --json
+    python predict.py --email suspicious.eml
     echo "see you at 5" | python predict.py -
 """
 
@@ -12,16 +13,20 @@ import argparse
 import json
 import sys
 
-from spam_utils import DEFAULT_THRESHOLD, SpamDetector
+from analyzer import Analyzer
+from spam_utils import DEFAULT_THRESHOLD
+
+ICONS = {"danger": "⛔", "spam": "🚫", "caution": "⚠️ ", "safe": "✅"}
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("messages", nargs="*", help="Message(s) to classify. Use '-' to read stdin.")
+    parser.add_argument("messages", nargs="*", help="Message(s) to check. Use '-' to read stdin.")
     parser.add_argument("-f", "--file", help="Text file with one message per line")
+    parser.add_argument("-e", "--email", action="append", default=[], help="An email saved as .eml (repeatable)")
     parser.add_argument("-t", "--threshold", type=float, default=DEFAULT_THRESHOLD,
-                        help=f"Spam probability threshold (default {DEFAULT_THRESHOLD})")
-    parser.add_argument("--json", action="store_true", help="Print results as JSON")
+                        help=f"Risk threshold for calling a message spam (default {DEFAULT_THRESHOLD})")
+    parser.add_argument("--json", action="store_true", help="Print full reports as JSON")
     args = parser.parse_args(argv)
 
     messages: list[str] = []
@@ -33,24 +38,31 @@ def main(argv: list[str] | None = None) -> int:
     if args.file:
         with open(args.file, encoding="utf-8") as f:
             messages.extend(line.strip() for line in f if line.strip())
+    for path in args.email:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            messages.append(f.read())
     if not messages:
-        parser.error("give at least one message, '-' for stdin, or --file")
+        parser.error("give at least one message, '-' for stdin, --file or --email")
 
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")  # emoji-safe output on Windows consoles
 
-    results = SpamDetector().predict_many(messages, threshold=args.threshold)
+    analyzer = Analyzer()
+    reports = [analyzer.analyze(m, threshold=args.threshold) for m in messages]
 
     if args.json:
-        print(json.dumps([r.to_dict() for r in results], indent=2))
-    else:
-        for r in results:
-            icon = "🚫" if r.is_spam else "✅"
-            preview = r.text if len(r.text) <= 70 else r.text[:67] + "..."
-            line = f"{icon} {r.label:<8} {r.spam_probability:6.1%}  {preview}"
-            if r.spam_words:
-                line += f"\n   spam words: {', '.join(r.spam_words)}"
-            print(line)
+        print(json.dumps(reports, indent=2, ensure_ascii=False))
+        return 0
+    for r in reports:
+        text = " ".join(r["text"].split())
+        preview = text if len(text) <= 70 else text[:67] + "..."
+        print(f"{ICONS[r['level']]} {r['level_label']:<15} {r['risk_score']:6.1%}  {preview}")
+        if r["scam_type"]:
+            print(f"   type: {r['scam_type']['label']}")
+        for s in [s for s in r["signals"] if s["weight"] > 0][:4]:
+            print(f"   - {s['title']}")
+        for link in [lk for lk in r["links"] if lk["level"] != "safe"][:3]:
+            print(f"   link {link['display']}: {link['reasons'][0] if link['reasons'] else link['level']}")
     return 0
 
 

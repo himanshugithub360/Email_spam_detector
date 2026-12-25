@@ -1,0 +1,16 @@
+From: Daniel Moore <daniel@acme-design.com>
+To: sarah@example.com
+Subject: Proposal comments
+Date: Tue, 22 Dec 2026 11:02:00 +0000
+Message-ID: <x1@acme-design.com>
+Authentication-Results: mx.example.com; spf=pass smtp.mailfrom=acme-design.com; dkim=pass header.d=acme-design.com; dmarc=pass
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hi Sarah,
+
+Thanks for sending over the proposal. We have a few small comments about the timeline in section 3.
+Could we set up a 30-minute call on Thursday? Here's the doc: https://docs.google.com/document/d/1aBcD
+
+Best,
+Daniel

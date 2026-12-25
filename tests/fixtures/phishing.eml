@@ -1,0 +1,21 @@
+From: "PayPal Security" <service@paypa1-support.com>
+Reply-To: help@secure-mail.ru
+To: you@example.com
+Subject: Your account has been limited
+Date: Mon, 21 Dec 2026 09:14:00 +0000
+Message-ID: <abc123@paypa1-support.com>
+Authentication-Results: mx.example.com; spf=fail smtp.mailfrom=paypa1-support.com; dkim=none; dmarc=fail
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="b1"
+
+--b1
+Content-Type: text/html; charset=utf-8
+
+<html><body><p>Dear Customer,</p><p>We noticed unusual activity on your account. Please verify your account within 24 hours or it will be suspended.</p>
+<p><a href="http://185.244.12.7/paypal/login">https://www.paypal.com/myaccount</a></p><p>PayPal Security Team</p></body></html>
+--b1
+Content-Type: application/octet-stream
+Content-Disposition: attachment; filename="invoice.html"
+
+PGh0bWw+PC9odG1sPg==
+--b1--

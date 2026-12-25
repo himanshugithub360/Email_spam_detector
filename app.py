@@ -11,6 +11,7 @@ import re
 import pandas as pd
 import streamlit as st
 
+from analyzer import Analyzer
 from spam_utils import DEFAULT_THRESHOLD, SpamDetector, load_metrics
 
 st.set_page_config(page_title="Spam Email Finder", page_icon="📧", layout="wide")
@@ -28,6 +29,11 @@ EXAMPLES = {
 @st.cache_resource(show_spinner="Loading model…")
 def get_detector() -> SpamDetector:
     return SpamDetector()
+
+
+@st.cache_resource
+def get_analyzer() -> Analyzer:
+    return Analyzer(get_detector())
 
 
 def highlight(text: str, words: list[str]) -> str:
@@ -99,24 +105,41 @@ with tab_single:
         if not message.strip():
             st.warning("Please enter a message first.")
         else:
-            result = detector.predict(message, threshold=threshold)
-            st.session_state.history.insert(0, result.to_dict())
+            report = get_analyzer().analyze(message, threshold=threshold)
+            st.session_state.history.insert(0, {"label": report["level_label"],
+                                                "spam_probability": report["risk_score"], "text": report["text"]})
 
-            if result.is_spam:
-                st.error(f"## 🚫 Spam\nSpam probability: **{result.spam_probability:.1%}**")
+            headline = f"## {report['level_label']}\nRisk: **{report['risk_score']:.1%}**"
+            if report["scam_type"]:
+                headline += f" · {report['scam_type']['label']}"
+            if report["level"] in ("danger", "spam"):
+                st.error(headline)
+            elif report["level"] == "caution":
+                st.warning(headline)
             else:
-                st.success(f"## ✅ Not Spam\nSpam probability: **{result.spam_probability:.1%}**")
-            st.progress(min(max(result.spam_probability, 0.0), 1.0))
+                st.success(headline)
+            st.progress(min(max(report["risk_score"], 0.0), 1.0))
+            st.info(report["advice"]["summary"] + "".join(f"\n- {step}" for step in report["advice"]["steps"]))
 
-            if result.spam_words:
-                st.markdown("**Spam-indicator words found:** " + ", ".join(f"`{w}`" for w in result.spam_words))
+            flags = [s for s in report["signals"] if s["weight"] > 0]
+            if flags:
+                st.markdown("**Why we think so**")
+                for sig in flags:
+                    st.markdown(f"- **{sig['title']}** – {sig['detail']}"
+                                + (f"  \n  `{'`, `'.join(sig['evidence'][:3])}`" if sig["evidence"] else ""))
+            bad_links = [lk for lk in report["links"] if lk["level"] != "safe"]
+            if bad_links:
+                st.markdown("**Risky links**")
+                for lk in bad_links:
+                    st.markdown(f"- `{lk['display']}`: " + "; ".join(lk["reasons"]))
+
+            if report["spam_words"]:
+                st.markdown("**Spam-indicator words found:** " + ", ".join(f"`{w}`" for w in report["spam_words"]))
                 st.markdown(
                     f'<div style="padding:0.8rem;border:1px solid #ddd;border-radius:6px;line-height:1.6">'
-                    f"{highlight(message, result.spam_words)}</div>",
+                    f"{highlight(report['text'], report['spam_words'])}</div>",
                     unsafe_allow_html=True,
                 )
-            else:
-                st.caption("No typical spam words found in this message.")
 
 # ---------------------------------------------------------------- batch
 with tab_batch:
@@ -167,8 +190,17 @@ with tab_model:
         st.write(
             f"Trained on **{metrics['n_messages']:,}** unique messages "
             f"({metrics['n_spam']:,} spam) · test split {metrics['test_size']:.0%} · "
-            f"TF-IDF features: {metrics['max_features']:,} · trained {metrics['trained_at']}"
+            f"features: {metrics.get('features', metrics.get('max_features', 'TF-IDF'))} · "
+            f"trained {metrics['trained_at']}"
         )
+        if "system" in metrics:
+            sysm = metrics["system"]
+            c1, c2, c3, c4 = st.columns(4)
+            c1.metric("Full system accuracy", f"{sysm['accuracy']:.1%}")
+            c2.metric("Precision", f"{sysm['precision']:.1%}")
+            c3.metric("Recall", f"{sysm['recall']:.1%}")
+            c4.metric("F1", f"{sysm['f1']:.1%}")
+            st.caption("Full system = ML model + link, sender and red-flag checks. The table below is the ML model alone.")
         table = (
             pd.DataFrame(metrics["models"]).T[["accuracy", "precision", "recall", "f1"]]
             .astype(float).sort_values("f1", ascending=False)

@@ -4,7 +4,8 @@ FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    NLTK_DATA=/opt/nltk_data
+    NLTK_DATA=/opt/nltk_data \
+    SPAMFINDER_FEEDBACK=/tmp/spamfinder/feedback.jsonl
 
 WORKDIR /app
 
@@ -14,7 +15,8 @@ RUN pip install --no-cache-dir -r requirements-deploy.txt
 # Bake the NLTK data into the image so the app never downloads at runtime.
 RUN python -c "import nltk; [nltk.download(n, download_dir='/opt/nltk_data', quiet=True) for n in ('punkt', 'punkt_tab', 'stopwords')]"
 
-COPY api.py spam_utils.py model.pkl vectorizer.pkl metrics.json spam_terms.json ./
+COPY api.py analyzer.py scam_signals.py email_tools.py text_normalize.py feedback.py spam_utils.py \
+     model.pkl vectorizer.pkl metrics.json spam_terms.json ./
 COPY web ./web
 
 # Run as a non-root user (required by Hugging Face Spaces, good practice elsewhere).

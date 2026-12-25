@@ -135,6 +135,11 @@ h1 {
 .verdict-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .verdict-badge.spam { color: var(--spam); background: var(--spam-bg); }
 .verdict-badge.safe { color: var(--safe); background: var(--safe-bg); }
+.verdict-badge.danger { color: #fff; background: var(--spam); }
+.verdict-badge.caution { color: #8a4b00; background: #fff1d6; }
+.meter-fill.caution { background: linear-gradient(90deg, #f6c15c, #f6a531); }
+.demo-advice.caution { color: #6b3d00; background: #fff6e3; }
+.demo-type { margin: 12px 0 0; font-size: 0.9rem; font-weight: 600; color: var(--spam); }
 .pv-prob { font-size: 0.9rem; color: var(--muted); }
 .pv-prob b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
 .meter { position: relative; height: 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); margin-bottom: 20px; }
@@ -197,6 +202,7 @@ h3 { font-size: 1.08rem; font-weight: 600; letter-spacing: -0.015em; margin: 0 0
 
 /* common scams */
 .scams { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.scams + .tips { margin-top: 28px; }
 .scam { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; transition: border-color .2s, box-shadow .2s, transform .2s; }
 .scam:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); transform: translateY(-2px); }
 .scam-top { margin-bottom: 16px; }
