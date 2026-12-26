@@ -36,6 +36,7 @@ function slim(r) {
   }));
   return {
     good,
+    promo: (r.signals || []).some((s) => s.id === "company_promotion"),
     level: String(r.level || "safe"),
     level_label: String(r.level_label || ""),
     risk: Math.round(Number(r.risk_score || 0) * 100),

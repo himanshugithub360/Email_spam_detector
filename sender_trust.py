@@ -45,6 +45,21 @@ _NEVER = re.compile(r"(?i)\b(never|not|won'?t|don'?t|n't|n’t)\b[^.\n]{0,25}$")
 _IMAGES = {"png", "jpg", "jpeg", "gif", "webp"}  # logos; images in the text aren't readable either way
 _FILE = re.compile(r"(?i)\b(attached|attachment|enclosed)\b")
 
+# A company's own link trackers. They hide the destination, so they never make an email "safe", only "not a scam".
+_TRACKERS = {"google": {"c.gle"}}
+# Advertising: at least two different kinds of these phrases...
+_PROMO = [re.compile(p, re.I) for p in (
+    r"\b(best|lowest|great|low|special) (prices?|fares?|deals?|rates?)\b", r"\b\d+ ?% (off|discount|cashback)",
+    r"\b(from|starting at|just|only|under) ?(₹|rs\.?|inr|\$|€|£) ?\d", r"\b(discounts?|coupons?|promo(tion|tional)?s?)\b",
+    r"\b(offers?|deals?|sale)\b", r"\b(limited time|today only|ends (tonight|today|soon))\b",
+    r"\b(shop|book|buy|order|explore) now\b", r"\b(price (drop|alert)s?|tracked (route|flight|price)s?)\b",
+    r"\b(unsubscribe|opt[- ]out|marketing emails?|newsletter)\b", r"\b(recommended|picked|just) for you\b")]
+# ...and nothing about the reader's own account, money or orders.
+_PERSONAL = re.compile(
+    r"(?i)\b(passwords?|passcode|otp|security|verify|verification|suspend\w*|locked|unusual"
+    r"|invoice|receipt|refund|payment|billing|past due|overdue|your (order|account|card|bank)|kyc|claim|winner|won(?!['’]t)"
+    r"|prize|gift ?cards?|bitcoin|crypto\w*)\b")
+
 
 def _company(host: str) -> str | None:
     """The company a host belongs to: a key of BRANDS, or a name from known_companies.py."""
@@ -99,6 +114,40 @@ def _own_page(link: LinkReport, brand: str) -> bool:
         if not _belongs(m.group(1).rsplit("@", 1)[-1].split(":")[0].lower(), brand):
             return False
     return True
+
+
+def company_promotion(mail: ParsedEmail | None, text: str, links: list[LinkReport],
+                      signals: list[Signal]) -> Signal | None:
+    """A "good" signal when the email is a known company's own advertising: unwanted perhaps, but not a scam."""
+    domain = mail.from_domain if mail else ""
+    if not domain or domain in FREE_MAIL or _STRANGER_SENDERS.search(mail.from_address) or mail.attachments:
+        return None
+    brand = _company(domain)
+    if brand is None or brand == "GitHub" \
+            or any(is_official(domain, b) for b in _CARRIES_STRANGERS_TEXT - {"gmail", "outlook"}):
+        return None
+    if any(s.weight > 0 and s.id not in {"urgency", "generic_greeting", "shouting", "brand_pressure"} for s in signals):
+        return None
+    if _PERSONAL.search(text) or _asks_to_call(text) or sum(bool(p.search(text)) for p in _PROMO) < 2:
+        return None
+    links = [lk for lk in links if not _sentence_break(lk)]
+    if not links or len(find_urls(text)) >= 25:
+        return None
+    shown = {(href or "").lower(): (label or "") for href, label in mail.html_links}
+
+    def tracker(lk: LinkReport) -> bool:
+        parts = split_url(lk.url)
+        return lk.level == "safe" and parts.scheme.lower() == "https" \
+            and parts.netloc.lower() in _TRACKERS.get(brand, ())
+
+    company = [_own_page(lk, brand) or tracker(lk) for lk in links]
+    if not any(company) or not all(ok or _footer_icon(lk, shown) or _gmail_map(lk, text)
+                                   for ok, lk in zip(company, links)):
+        return None
+    name = brand_label(brand) if brand in BRANDS else brand
+    return Signal("company_promotion", f"Advertising from {name}",
+                  f"Sent from {mail.from_address}, and the links go through {name}'s own website.", -0.2, "good",
+                  [mail.from_address])
 
 
 def _asks_to_call(text: str) -> bool:

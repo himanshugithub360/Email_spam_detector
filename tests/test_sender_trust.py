@@ -206,3 +206,54 @@ def test_a_map_link_does_not_help_a_fake(alert):
     footer = f'<p><a href="{MAP}">{ADDRESS}</a></p>'
     assert alert(sender='"Anthropic" <no-reply@anthropic-security.com>', more=footer)["is_spam"]
     assert alert(link="https://claude.ai.login-check.top/account", more=footer)["is_spam"]
+
+
+# ------------------------------------------------------------------ advertising: spam, not a scam
+CGLE = "https://c.gle/AOA7T2VvdXaIiaT7pusN1aQqqK9dEsNMptzpylBnA0KA2gSOsjuMhZyhQzk9Bj49WdQU8SgvP1KabT"
+FLIGHTS = ("<p>Hello,</p><p>We've found the best prices available for one way trips in March, from Imphal to Kolkata."
+           "</p><h2>One way trips in March</h2><p>One way · 1 adult · Economy</p><p>Nonstop</p><p>Mon, Mar 1</p>"
+           "<p>From ₹6,779</p>")
+
+
+@pytest.fixture(scope="module")
+def flights():
+    analyzer = Analyzer(SpamDetector(use_transformer=True))
+
+    def run(sender='"Google Flights" <noreply-travel@google.com>', link=CGLE, more="", body=FLIGHTS):
+        return analyzer.analyze(
+            f"From: {sender}\r\nSubject: Your tracked route: Imphal to Kolkata flights from ₹6,469\r\n"
+            "MIME-Version: 1.0\r\nContent-Type: text/html; charset=utf-8\r\n\r\n"
+            f'{body}<a href="{link}">View</a><a href="{link}2">View</a>{more}')
+    return run
+
+
+FOOTER = ("<p>Prices won't include bag fees. Sign in to manage your tracked flights.</p><p>Google LLC "
+          '<a href="https://www.google.com/maps/search/1600+Amphitheatre+Parkway,+Mountain+View?entry=gmail&amp;source=g">'
+          f'1600 Amphitheatre Parkway, Mountain View</a>, CA 94043</p><a href="{CGLE}3">Unsubscribe</a>')
+
+
+@pytest.mark.parametrize("more", ["", FOOTER])
+def test_company_advertising_is_spam_not_a_scam(flights, more):
+    r = flights(more=more)
+    assert r["level"] == "spam" and r["is_spam"] and r["risk_score"] < 0.75
+    assert r["scam_type"]["id"] == "marketing" and "not a scam" in r["advice"]["summary"]
+    assert "scam" not in r["level_label"].lower() and not r["advice"]["report"]
+
+
+@pytest.mark.parametrize("change", [
+    {"sender": '"Google Flights" <noreply@google-flights-deals.com>'},
+    {"link": "https://google-flights.top/pay"},
+    {"link": "https://c.gle.evil.net/AOA7T2"},
+    {"link": "https://evil@c.gle/AOA7T2"},
+    {"more": '<a href="https://cheap-trips.example/pay">Pay</a>'},
+    {"more": "<p>Sign in to verify your account to keep these prices</p>"},
+    {"more": "<p>Call us now on +1 (888) 555-0142</p>"},
+])
+def test_fake_advertising_is_not_called_a_promotion(flights, change):
+    r = flights(**change)
+    assert all(s["id"] != "company_promotion" for s in r["signals"]) and r["is_spam"]
+
+
+def test_a_tracking_link_alone_never_makes_an_email_safe(alert):
+    r = alert(sender='"Google" <no-reply@accounts.google.com>', link=CGLE)
+    assert "official_notice" not in r and r["is_spam"]

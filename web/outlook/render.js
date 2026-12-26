@@ -95,15 +95,16 @@
 
   function result(r) {
     const level = ["danger", "spam", "caution", "safe"].includes(r.level) ? r.level : "safe";
+    const tone = r.promo && level === "spam" ? "caution" : level; // advertising is unwanted, not dangerous
     const root = el("div");
     const head = el("div", "sf-verdict");
-    head.append(el("span", `sf-pill ${level}`, r.level_label || level));
+    head.append(el("span", `sf-pill ${tone}`, r.level_label || level));
     const risk = el("span", "sf-risk sf-muted");
     risk.append(el("b", "", `${Math.max(0, Math.min(100, r.risk))}%`), document.createTextNode(" risk"));
     head.append(risk);
     root.append(head);
     const bar = el("div", "sf-bar");
-    const fill = el("i", level === "safe" ? "safe" : level === "caution" ? "caution" : "");
+    const fill = el("i", tone === "safe" ? "safe" : tone === "caution" ? "caution" : "");
     fill.style.width = "0%";
     bar.append(fill);
     root.append(bar);
@@ -115,7 +116,7 @@
       root.append(box);
     }
     if (r.advice && r.advice.summary) {
-      const box = el("div", `sf-box sf-advice ${level}`);
+      const box = el("div", `sf-box sf-advice ${tone}`);
       box.append(el("b", "", r.advice.summary));
       if (r.advice.steps.length) {
         const ol = el("ol");
@@ -137,7 +138,7 @@
       });
       root.append(ul);
     };
-    const good = () => list("Good signs", r.good, "good");
+    const good = () => list(r.promo ? "Why it's not a scam" : "Good signs", r.good, "good");
     if (level === "safe") good();
     list(level === "safe" ? "Worth knowing" : "Why we think so", r.flags);
     if (level !== "safe") good();

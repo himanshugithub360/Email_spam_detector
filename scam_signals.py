@@ -817,6 +817,10 @@ def build_advice(level: str, scam_type: dict | None, signals: list[Signal], note
         return {"summary": "The sender's address and links belong to the real company. Addresses can be forged, "
                            "so to be sure, open the company's app or website yourself and check there.",
                 "steps": [], "report": []}
+    if any(s.id == "company_promotion" for s in signals):
+        return {"summary": "This looks like advertising from a real company, not a scam.",
+                "steps": ["Don't want these? Use the Unsubscribe option at the top or bottom of the email.",
+                          "To be sure an offer is real, open the company's app or website yourself."], "report": []}
     if level == "safe":
         return {"summary": "This looks like a normal message. Even so, never share passwords, PINs or "
                            "one-time codes.", "steps": [], "report": []}

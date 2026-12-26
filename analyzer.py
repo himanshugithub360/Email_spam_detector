@@ -44,7 +44,7 @@ from scam_signals import (
     text_signals,
     trust_credit,
 )
-from sender_trust import WORDING_ONLY, official_notice
+from sender_trust import WORDING_ONLY, company_promotion, official_notice
 from spam_utils import DEFAULT_THRESHOLD, SpamDetector
 from text_normalize import normalize_text
 
@@ -188,6 +188,13 @@ class Analyzer:
         if online_info and online_info.get("listed"):
             risk = max(risk, formula)  # a link on a live phishing list always counts in full
         notice, notice_note = official_notice(mail, clean, links, signals)
+        # A company's own advert that reads like spam is spam, not a scam, however sure the wording models are.
+        promo = company_promotion(mail, clean, links, signals) if risk >= threshold else None
+        if promo:
+            notice = None
+            risk = min(risk, max(threshold, 0.6))
+            signals = [s for s in signals if s.weight <= 0 and s.id != "official_links"] + [promo]
+            n_flags = 0
         if notice:
             # A company's own notice: alarming words ("suspended", "update your payment") are normal in these.
             risk = min(risk, 0.3 * threshold)
@@ -199,7 +206,7 @@ class Analyzer:
                 risk = max(risk, threshold)
             elif files & CAREFUL_EXT:
                 risk = max(risk, 0.7 * threshold)
-        level = risk_level(risk, threshold)
+        level = "spam" if promo else risk_level(risk, threshold)
         is_spam = risk >= threshold
 
         red_flags = [s for s in signals if s.weight > 0]
@@ -208,6 +215,10 @@ class Analyzer:
             scam_type = classify_scam(clean, signals)
         if level in ("danger", "spam") and scam_type is None:
             scam_type = {"id": "general", "label": "General spam", "about": "Unwanted or suspicious message."}
+
+        if promo:
+            scam_type = {"id": "marketing", "label": "Promotional email",
+                         "about": "Advertising from a real company. Maybe unwanted, but not a scam."}
 
         signals.sort(key=lambda s: (s.severity == "good", -s.weight))
         report = {

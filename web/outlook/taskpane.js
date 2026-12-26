@@ -58,6 +58,7 @@
     return {
       level: r.level, level_label: r.level_label, risk: Math.round((r.risk_score || 0) * 100),
       scam_type: r.scam_type ? { label: r.scam_type.label, about: r.scam_type.about } : null,
+      promo: (r.signals || []).some((s) => s.id === "company_promotion"),
       good: (r.signals || []).filter((s) => s.weight < 0).slice(0, 3).map((s) => ({ title: s.title, detail: s.detail })),
       flags: (r.signals || []).filter((s) => s.weight > 0).slice(0, 4).map((s) => ({ title: s.title, detail: s.detail, severity: s.severity })),
       advice: r.advice ? { summary: r.advice.summary, steps: (r.advice.steps || []).slice(0, 4) } : null,
