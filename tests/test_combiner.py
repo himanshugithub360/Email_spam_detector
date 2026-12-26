@@ -62,3 +62,14 @@ def test_analyze_many_matches_analyze():
     texts = ["See you at lunch tomorrow", "URGENT your KYC expired, update at http://sbi-kyc.top"]
     many = a.analyze_many(texts)
     assert [r["is_spam"] for r in many] == [a.analyze(t)["is_spam"] for t in texts]
+
+
+def test_training_only_templates_are_not_near_copies_of_test_messages():
+    import importlib.util
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parent.parent / "data" / "check_overlap.py"
+    spec = importlib.util.spec_from_file_location("check_overlap", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert module.overlaps().empty

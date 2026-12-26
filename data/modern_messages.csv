@@ -2467,297 +2467,925 @@ spam,Seu cartão foi bloqueado. Ligue para +234 803 555 0100 e informe a senha p
 spam,Seu cartão foi bloqueado. Ligue para +1 202-555-0198 e informe a senha para desbloquear.,ts8f85f6d6
 spam,Seu cartão foi bloqueado. Ligue para +92 300 1234567 e informe a senha para desbloquear.,ts8f85f6d6
 spam,Seu cartão foi bloqueado. Ligue para +91 91234 56780 e informe a senha para desbloquear.,ts8f85f6d6
-ham,"Payment received: €1,000 for order #905127. Thank you for shopping with us.",th6868712a
-ham,Payment received: $500 for order #482913. Thank you for shopping with us.,th6868712a
-ham,"Payment received: ₹49,999 for order #664820. Thank you for shopping with us.",th6868712a
-ham,"Payment received: £1,500 for order #664820. Thank you for shopping with us.",th6868712a
-ham,Payment received: £75 for order #119384. Thank you for shopping with us.,th6868712a
-ham,"Payment received: ₹1,49,000 for order #238471. Thank you for shopping with us.",th6868712a
-ham,"Receipt for your purchase of €1,000 is attached. Keep it for your records.",thac3f6446
-ham,"Receipt for your purchase of £1,500 is attached. Keep it for your records.",thac3f6446
-ham,"Receipt for your purchase of ₹49,999 is attached. Keep it for your records.",thac3f6446
-ham,"Receipt for your purchase of $12,500 is attached. Keep it for your records.",thac3f6446
+spam,"Mum this is my temporary number, the old phone fell in water. Are you busy? I need help paying something today",tsbf3e73cf
+spam,"Dad, save this number, mine is lost. I have to pay €1,000 before tonight, can you do it and I'll return it Monday?",ts555927f1
+spam,"Dad, save this number, mine is lost. I have to pay $3,000 before tonight, can you do it and I'll return it Monday?",ts555927f1
+spam,"Dad, save this number, mine is lost. I have to pay $500 before tonight, can you do it and I'll return it Monday?",ts555927f1
+spam,"Dad, save this number, mine is lost. I have to pay Rs. 9,999 before tonight, can you do it and I'll return it Monday?",ts555927f1
+spam,"Dad, save this number, mine is lost. I have to pay ₹49,999 before tonight, can you do it and I'll return it Monday?",ts555927f1
+spam,"Dad, save this number, mine is lost. I have to pay £1,500 before tonight, can you do it and I'll return it Monday?",ts555927f1
+spam,Hi it's your son. I can't do online banking on this new phone yet. Could you pay an invoice of £75 for me?,tsd50270da
+spam,"Hi it's your son. I can't do online banking on this new phone yet. Could you pay an invoice of Rs. 2,50,000 for me?",tsd50270da
+spam,"Hi it's your son. I can't do online banking on this new phone yet. Could you pay an invoice of ₹1,49,000 for me?",tsd50270da
+spam,"Hi it's your son. I can't do online banking on this new phone yet. Could you pay an invoice of €1,000 for me?",tsd50270da
+spam,"Hi it's your son. I can't do online banking on this new phone yet. Could you pay an invoice of £1,500 for me?",tsd50270da
+spam,"Hi it's your son. I can't do online banking on this new phone yet. Could you pay an invoice of ₹49,999 for me?",tsd50270da
+spam,"Rahul here, my WhatsApp got locked so I'm on this number now. Can you lend me $12,500 until tomorrow? Bank app is down",ts2480951b
+spam,"David here, my WhatsApp got locked so I'm on this number now. Can you lend me ₹25,000 until tomorrow? Bank app is down",ts2480951b
+spam,"Priya here, my WhatsApp got locked so I'm on this number now. Can you lend me €450 until tomorrow? Bank app is down",ts2480951b
+spam,"Carlos here, my WhatsApp got locked so I'm on this number now. Can you lend me €1,000 until tomorrow? Bank app is down",ts2480951b
+spam,"Tom here, my WhatsApp got locked so I'm on this number now. Can you lend me AUD 380 until tomorrow? Bank app is down",ts2480951b
+spam,"Sofia here, my WhatsApp got locked so I'm on this number now. Can you lend me Rs. 2,50,000 until tomorrow? Bank app is down",ts2480951b
+spam,"Don't call, my mic is broken. Just transfer Rs 1,999 to my friend's account and I'll explain tonight. Love you mum",ts9d374d3d
+spam,"Don't call, my mic is broken. Just transfer €450 to my friend's account and I'll explain tonight. Love you mum",ts9d374d3d
+spam,"Don't call, my mic is broken. Just transfer $3,000 to my friend's account and I'll explain tonight. Love you mum",ts9d374d3d
+spam,"Don't call, my mic is broken. Just transfer $89.99 to my friend's account and I'll explain tonight. Love you mum",ts9d374d3d
+spam,"Don't call, my mic is broken. Just transfer £250 to my friend's account and I'll explain tonight. Love you mum",ts9d374d3d
+spam,"Bro I'm stuck at the airport, lost my wallet. Send $1,250 on this account please, will pay you back tonight itself",ts5e4683bd
+spam,"Bro I'm stuck at the airport, lost my wallet. Send ₹25,000 on this account please, will pay you back tonight itself",ts5e4683bd
+spam,"Bro I'm stuck at the airport, lost my wallet. Send AUD 380 on this account please, will pay you back tonight itself",ts5e4683bd
+spam,"Bro I'm stuck at the airport, lost my wallet. Send £250 on this account please, will pay you back tonight itself",ts5e4683bd
+spam,"Bro I'm stuck at the airport, lost my wallet. Send Rs 1,999 on this account please, will pay you back tonight itself",ts5e4683bd
+spam,"Bro I'm stuck at the airport, lost my wallet. Send $89.99 on this account please, will pay you back tonight itself",ts5e4683bd
+spam,"Hello, is this Dr. James's clinic? Oh sorry, I must have saved the wrong number. You reply so kindly, what do you do?",ts048058d6
+spam,"Hello, is this Dr. Fatima's clinic? Oh sorry, I must have saved the wrong number. You reply so kindly, what do you do?",ts048058d6
+spam,"Hello, is this Dr. Sofia's clinic? Oh sorry, I must have saved the wrong number. You reply so kindly, what do you do?",ts048058d6
+spam,"Hello, is this Dr. Arjun's clinic? Oh sorry, I must have saved the wrong number. You reply so kindly, what do you do?",ts048058d6
+spam,"Hello, is this Dr. Lucas's clinic? Oh sorry, I must have saved the wrong number. You reply so kindly, what do you do?",ts048058d6
+spam,"Hello, is this Dr. David's clinic? Oh sorry, I must have saved the wrong number. You reply so kindly, what do you do?",ts048058d6
+spam,"Hi Vikram, are we still playing golf tomorrow? Oh, wrong person, my assistant gave me this number. Maybe it's fate, I'm Lina",tsc95b6ad7
+spam,"Hi Meera, are we still playing golf tomorrow? Oh, wrong person, my assistant gave me this number. Maybe it's fate, I'm Lina",tsc95b6ad7
+spam,"Hi David, are we still playing golf tomorrow? Oh, wrong person, my assistant gave me this number. Maybe it's fate, I'm Lina",tsc95b6ad7
+spam,"Hi James, are we still playing golf tomorrow? Oh, wrong person, my assistant gave me this number. Maybe it's fate, I'm Lina",tsc95b6ad7
+spam,"Hi Sofia, are we still playing golf tomorrow? Oh, wrong person, my assistant gave me this number. Maybe it's fate, I'm Lina",tsc95b6ad7
+spam,"I found you in my contacts but can't remember where we met. I'm Anna, I run a fashion business in Hong Kong. And you?",ts1645d907
+spam,"Sorry to bother you, I thought this was my horse riding coach. You seem friendly, do you have Telegram?",ts43ceb566
+spam,"Good morning dear, did you sleep well? My uncle is an analyst and his gold signals never lose. I can teach you",tsad241e0d
+spam,"We've been talking for weeks and I feel close to you. Let's build our future, open an account on the platform I use",tsc9207972
+spam,You can withdraw your profit after paying the 20% tax on it first. Send $500 to customer service wallet,tsf02a06f1
+spam,You can withdraw your profit after paying the 20% tax on it first. Send £75 to customer service wallet,tsf02a06f1
+spam,You can withdraw your profit after paying the 20% tax on it first. Send €450 to customer service wallet,tsf02a06f1
+spam,"You can withdraw your profit after paying the 20% tax on it first. Send €1,000 to customer service wallet",tsf02a06f1
+spam,"You can withdraw your profit after paying the 20% tax on it first. Send $12,500 to customer service wallet",tsf02a06f1
+spam,Your trading account is frozen because of risk control. Deposit AUD 380 as security to unlock withdrawals,ts4281cd88
+spam,"Your trading account is frozen because of risk control. Deposit $12,500 as security to unlock withdrawals",ts4281cd88
+spam,Your trading account is frozen because of risk control. Deposit £250 as security to unlock withdrawals,ts4281cd88
+spam,Your trading account is frozen because of risk control. Deposit €450 as security to unlock withdrawals,ts4281cd88
+spam,"My love, I'm on an oil rig and can't use my bank. Please help me with $3,000 for the helicopter, I'll repay when home",tsc4f54f54
+spam,"My love, I'm on an oil rig and can't use my bank. Please help me with AUD 380 for the helicopter, I'll repay when home",tsc4f54f54
+spam,"My love, I'm on an oil rig and can't use my bank. Please help me with $1,250 for the helicopter, I'll repay when home",tsc4f54f54
+spam,"My love, I'm on an oil rig and can't use my bank. Please help me with ₹25,000 for the helicopter, I'll repay when home",tsc4f54f54
+spam,"My love, I'm on an oil rig and can't use my bank. Please help me with ₹1,49,000 for the helicopter, I'll repay when home",tsc4f54f54
+spam,"My love, I'm on an oil rig and can't use my bank. Please help me with $500 for the helicopter, I'll repay when home",tsc4f54f54
+spam,"I sent you a parcel with gold, a phone and cash. The agent will contact you, please pay €1,000 for its release dear",tsecbef03e
+spam,"I sent you a parcel with gold, a phone and cash. The agent will contact you, please pay Rs. 2,50,000 for its release dear",tsecbef03e
+spam,"I sent you a parcel with gold, a phone and cash. The agent will contact you, please pay Rs. 9,999 for its release dear",tsecbef03e
+spam,"I sent you a parcel with gold, a phone and cash. The agent will contact you, please pay $3,000 for its release dear",tsecbef03e
+spam,"I sent you a parcel with gold, a phone and cash. The agent will contact you, please pay Rs 1,999 for its release dear",tsecbef03e
+spam,"I am a widow with cancer and wish to donate my late husband's Rs. 2,50,000 to a God-fearing person. Reply for details",ts2dc1b3c8
+spam,"I am a widow with cancer and wish to donate my late husband's Rs. 9,999 to a God-fearing person. Reply for details",ts2dc1b3c8
+spam,"I am a widow with cancer and wish to donate my late husband's ₹5,000 to a God-fearing person. Reply for details",ts2dc1b3c8
+spam,"I am a widow with cancer and wish to donate my late husband's ₹25,000 to a God-fearing person. Reply for details",ts2dc1b3c8
+spam,I am a widow with cancer and wish to donate my late husband's €450 to a God-fearing person. Reply for details,ts2dc1b3c8
+spam,"I am a widow with cancer and wish to donate my late husband's £1,500 to a God-fearing person. Reply for details",ts2dc1b3c8
+spam,I'm a doctor with the UN in Syria. I want to come and marry you but I need £250 for my leave papers,tsaf6d8e17
+spam,"I'm a doctor with the UN in Syria. I want to come and marry you but I need €1,000 for my leave papers",tsaf6d8e17
+spam,I'm a doctor with the UN in Syria. I want to come and marry you but I need £75 for my leave papers,tsaf6d8e17
+spam,I'm a doctor with the UN in Syria. I want to come and marry you but I need $500 for my leave papers,tsaf6d8e17
+spam,"I'm a doctor with the UN in Syria. I want to come and marry you but I need ₹25,000 for my leave papers",tsaf6d8e17
+spam,"Are you at your desk? I'm in a meeting and can't talk. I need you to get some gift cards for clients, I'll reimburse you",ts27900202
+spam,Send me pictures of the codes on the back of the cards once you scratch them. Keep it a surprise for the staff,ts019e35e9
+spam,"This is the CEO. Process a confidential wire of Rs. 2,50,000 today for an acquisition. Do not discuss with anyone",tsbd85f3c4
+spam,"This is the CEO. Process a confidential wire of $1,250 today for an acquisition. Do not discuss with anyone",tsbd85f3c4
+spam,"This is the CEO. Process a confidential wire of ₹49,999 today for an acquisition. Do not discuss with anyone",tsbd85f3c4
+spam,"This is the CEO. Process a confidential wire of ₹5,000 today for an acquisition. Do not discuss with anyone",tsbd85f3c4
+spam,This is the CEO. Process a confidential wire of $89.99 today for an acquisition. Do not discuss with anyone,tsbd85f3c4
+spam,"Please note our bank details have changed. Send all outstanding payments, including £250, to the new account below",tsdecd1000
+spam,"Please note our bank details have changed. Send all outstanding payments, including Rs 1,999, to the new account below",tsdecd1000
+spam,"Please note our bank details have changed. Send all outstanding payments, including Rs. 2,50,000, to the new account below",tsdecd1000
+spam,"Please note our bank details have changed. Send all outstanding payments, including $12,500, to the new account below",tsdecd1000
+spam,"Hi, I'd like to change my salary account before the next payroll. What details do you need? Please do it today",ts0d9ebd48
+spam,"Kindly reply with your cell number, I have a quick task I need you to run for me discreetly. Sent from my iPhone",ts6092a563
+spam,"I can't show the apartment as I'm out of the country, but I'll post the keys once you pay the first month of ₹1,49,000",ts795a1aa5
+spam,"I can't show the apartment as I'm out of the country, but I'll post the keys once you pay the first month of Rs. 9,999",ts795a1aa5
+spam,"I can't show the apartment as I'm out of the country, but I'll post the keys once you pay the first month of Rs. 2,50,000",ts795a1aa5
+spam,"I can't show the apartment as I'm out of the country, but I'll post the keys once you pay the first month of £250",ts795a1aa5
+spam,"I can't show the apartment as I'm out of the country, but I'll post the keys once you pay the first month of AUD 380",ts795a1aa5
+spam,"The car is priced low because I'm moving. Pay ₹49,999 token money and the transport company will deliver it to you",tsbdcc5e50
+spam,The car is priced low because I'm moving. Pay £250 token money and the transport company will deliver it to you,tsbdcc5e50
+spam,"The car is priced low because I'm moving. Pay Rs. 9,999 token money and the transport company will deliver it to you",tsbdcc5e50
+spam,"The car is priced low because I'm moving. Pay Rs 1,999 token money and the transport company will deliver it to you",tsbdcc5e50
+spam,The car is priced low because I'm moving. Pay $89.99 token money and the transport company will deliver it to you,tsbdcc5e50
+spam,"The car is priced low because I'm moving. Pay Rs. 2,50,000 token money and the transport company will deliver it to you",tsbdcc5e50
+spam,"Puppies for free adoption, just pay ₹25,000 for transport and vaccination and we deliver tomorrow",tsf7bc53d5
+spam,"Puppies for free adoption, just pay €450 for transport and vaccination and we deliver tomorrow",tsf7bc53d5
+spam,"Puppies for free adoption, just pay ₹5,000 for transport and vaccination and we deliver tomorrow",tsf7bc53d5
+spam,"Puppies for free adoption, just pay £250 for transport and vaccination and we deliver tomorrow",tsf7bc53d5
+spam,"iPhone 16 at half price, customs seized stock. Advance ₹1,49,000 only, rest on delivery. Very few pieces left",ts5c27210e
+spam,"iPhone 16 at half price, customs seized stock. Advance £250 only, rest on delivery. Very few pieces left",ts5c27210e
+spam,"iPhone 16 at half price, customs seized stock. Advance $500 only, rest on delivery. Very few pieces left",ts5c27210e
+spam,"iPhone 16 at half price, customs seized stock. Advance $89.99 only, rest on delivery. Very few pieces left",ts5c27210e
+spam,"iPhone 16 at half price, customs seized stock. Advance $1,250 only, rest on delivery. Very few pieces left",ts5c27210e
+spam,"iPhone 16 at half price, customs seized stock. Advance €1,000 only, rest on delivery. Very few pieces left",ts5c27210e
+spam,"PG room available near your college. Many students are asking, block it with AUD 380 on this UPI now, visit later",ts0a7f5a8a
+spam,"PG room available near your college. Many students are asking, block it with £1,500 on this UPI now, visit later",ts0a7f5a8a
+spam,"PG room available near your college. Many students are asking, block it with $3,000 on this UPI now, visit later",ts0a7f5a8a
+spam,"PG room available near your college. Many students are asking, block it with €1,000 on this UPI now, visit later",ts0a7f5a8a
+spam,"PG room available near your college. Many students are asking, block it with $89.99 on this UPI now, visit later",ts0a7f5a8a
+spam,"I'm posted in the CISF and being transferred, selling my scooter cheap. Pay $89.99 gate pass charge and it's yours",tsd2933d06
+spam,"I'm posted in the CISF and being transferred, selling my scooter cheap. Pay €450 gate pass charge and it's yours",tsd2933d06
+spam,"I'm posted in the CISF and being transferred, selling my scooter cheap. Pay ₹5,000 gate pass charge and it's yours",tsd2933d06
+spam,"I'm posted in the CISF and being transferred, selling my scooter cheap. Pay ₹49,999 gate pass charge and it's yours",tsd2933d06
+spam,"I'm posted in the CISF and being transferred, selling my scooter cheap. Pay €1,000 gate pass charge and it's yours",tsd2933d06
+spam,"Hi, I registered with your number by mistake. You'll get a 6 digit code by SMS, please forward it to me",tsa4d4a74a
+spam,"Can you vote for my niece in a contest? You'll receive a code, just tell me what it says",tsc191a617
+spam,"I'm locked out of Instagram and picked you as a trusted friend. Send me the link you get in SMS, don't open it",ts977d3b6c
+spam,To get your refund install AnyDesk and tell our executive the 9 digit code shown on the screen,tsfb72154b
+spam,"Sir I'm calling from Citi card department. Your limit is increased to ₹1,49,000, tell me OTP to activate",ts819e18bf
+spam,"Sir I'm calling from HDFC Bank card department. Your limit is increased to Rs. 9,999, tell me OTP to activate",ts819e18bf
+spam,"Sir I'm calling from Barclays card department. Your limit is increased to $500, tell me OTP to activate",ts819e18bf
+spam,"Sir I'm calling from Citi card department. Your limit is increased to $3,000, tell me OTP to activate",ts819e18bf
+spam,"Sir I'm calling from Bank of America card department. Your limit is increased to $1,250, tell me OTP to activate",ts819e18bf
+spam,"Sir I'm calling from Wells Fargo card department. Your limit is increased to $3,000, tell me OTP to activate",ts819e18bf
+spam,Dial *401*+44 20 7946 0958# to activate your free data offer from your operator,ts1464e754
+spam,Dial *401*+234 803 555 0100# to activate your free data offer from your operator,ts1464e754
+spam,Dial *401*+44 7700 900123# to activate your free data offer from your operator,ts1464e754
+spam,Dial *401*+1 202-555-0198# to activate your free data offer from your operator,ts1464e754
+spam,"Your task wallet shows ₹25,000. You must finish the merchant order by adding 499 before you can withdraw",ts10de4151
+spam,"Your task wallet shows €1,000. You must finish the merchant order by adding 75 before you can withdraw",ts10de4151
+spam,"Your task wallet shows Rs. 9,999. You must finish the merchant order by adding 1,200 before you can withdraw",ts10de4151
+spam,"Your task wallet shows $1,250. You must finish the merchant order by adding 499 before you can withdraw",ts10de4151
+spam,Your task wallet shows €450. You must finish the merchant order by adding 499 before you can withdraw,ts10de4151
+spam,"Your task wallet shows €450. You must finish the merchant order by adding 3,000 before you can withdraw",ts10de4151
+spam,"We are hiring data entry staff, no interview. Registration kit costs 499, refundable with first salary",tse3af7f1a
+spam,"We are hiring data entry staff, no interview. Registration kit costs 250, refundable with first salary",tse3af7f1a
+spam,"We are hiring data entry staff, no interview. Registration kit costs 75, refundable with first salary",tse3af7f1a
+spam,"We are hiring data entry staff, no interview. Registration kit costs 3,000, refundable with first salary",tse3af7f1a
+spam,Selected for airport ground staff! Pay 499 for uniform and gate pass to receive your joining letter,tsaeae285f
+spam,"Selected for airport ground staff! Pay 1,200 for uniform and gate pass to receive your joining letter",tsaeae285f
+spam,Selected for airport ground staff! Pay 250 for uniform and gate pass to receive your joining letter,tsaeae285f
+spam,"Selected for airport ground staff! Pay 3,000 for uniform and gate pass to receive your joining letter",tsaeae285f
+spam,Selected for airport ground staff! Pay 75 for uniform and gate pass to receive your joining letter,tsaeae285f
+spam,"You breached the data entry contract. Pay Rs. 9,999 penalty today or our lawyer files a court case against you",ts32ef1e68
+spam,"You breached the data entry contract. Pay €1,000 penalty today or our lawyer files a court case against you",ts32ef1e68
+spam,You breached the data entry contract. Pay $89.99 penalty today or our lawyer files a court case against you,ts32ef1e68
+spam,"You breached the data entry contract. Pay $3,000 penalty today or our lawyer files a court case against you",ts32ef1e68
+spam,"Need cash? $500 in your account in 5 minutes, bad credit welcome. Only the file charge of 75 upfront",tsc3d6b280
+spam,"Need cash? $89.99 in your account in 5 minutes, bad credit welcome. Only the file charge of 499 upfront",tsc3d6b280
+spam,"Need cash? $12,500 in your account in 5 minutes, bad credit welcome. Only the file charge of 75 upfront",tsc3d6b280
+spam,"Need cash? €1,000 in your account in 5 minutes, bad credit welcome. Only the file charge of 640 upfront",tsc3d6b280
+spam,"Need cash? Rs. 9,999 in your account in 5 minutes, bad credit welcome. Only the file charge of 75 upfront",tsc3d6b280
+spam,"Need cash? £250 in your account in 5 minutes, bad credit welcome. Only the file charge of 1,200 upfront",tsc3d6b280
+spam,You qualify for student debt cancellation under the new programme. Call +91 91234 56780 before the deadline to enrol,ts4e0016ce
+spam,You qualify for student debt cancellation under the new programme. Call 1800 555 0199 before the deadline to enrol,ts4e0016ce
+spam,You qualify for student debt cancellation under the new programme. Call +44 20 7946 0958 before the deadline to enrol,ts4e0016ce
+spam,You qualify for student debt cancellation under the new programme. Call +44 7700 900123 before the deadline to enrol,ts4e0016ce
+spam,You qualify for student debt cancellation under the new programme. Call +1 202-555-0198 before the deadline to enrol,ts4e0016ce
+spam,Your loan is overdue. Pay now or we'll send your edited photos to everybody in your contact list,tsc2e868fc
+spam,Medicare is giving out free back braces. Call +91 70421 88234 and have your card number ready,tsdd0ddde3
+spam,Medicare is giving out free back braces. Call 08001234567 and have your card number ready,tsdd0ddde3
+spam,Medicare is giving out free back braces. Call +1 (415) 555-0147 and have your card number ready,tsdd0ddde3
+spam,Medicare is giving out free back braces. Call 1800 555 0199 and have your card number ready,tsdd0ddde3
+spam,Medicare is giving out free back braces. Call +44 7700 900123 and have your card number ready,tsdd0ddde3
+spam,"Donate for the earthquake children, even a small amount to this personal number helps. Forward to 10 people",ts89900438
+spam,Your subsidy is stuck because your bank isn't linked. Tell our operator your card number and expiry to receive it,ts86dc3ed7
+spam,"Your nephew has been caught with drugs, he is in our station. Send ₹49,999 now if you want to settle quietly",tsa6abac55
+spam,"Your nephew has been caught with drugs, he is in our station. Send Rs. 2,50,000 now if you want to settle quietly",tsa6abac55
+spam,"Your nephew has been caught with drugs, he is in our station. Send $12,500 now if you want to settle quietly",tsa6abac55
+spam,"Your nephew has been caught with drugs, he is in our station. Send Rs 1,999 now if you want to settle quietly",tsa6abac55
+spam,"Your nephew has been caught with drugs, he is in our station. Send AUD 380 now if you want to settle quietly",tsa6abac55
+spam,This is the electricity office. Your meter will be disconnected at 9 pm. Contact officer Aisha on +1 (646) 555-0123,tsd69f199e
+spam,This is the electricity office. Your meter will be disconnected at 9 pm. Contact officer Sarah on +1 202-555-0198,tsd69f199e
+spam,This is the electricity office. Your meter will be disconnected at 9 pm. Contact officer Neha on +1 (646) 555-0123,tsd69f199e
+spam,This is the electricity office. Your meter will be disconnected at 9 pm. Contact officer Neha on 1800 555 0199,tsd69f199e
+spam,This is the electricity office. Your meter will be disconnected at 9 pm. Contact officer Sofia on +92 300 1234567,tsd69f199e
+spam,This is the electricity office. Your meter will be disconnected at 9 pm. Contact officer David on +1 202-555-0198,tsd69f199e
+spam,"Dear beneficiary,
+
+Your compensation fund of Rs 1,999 has been approved by the World Bank. Send your full name, address and phone to claim.
+
+Barrister Carlos",ts1479cec5
+spam,"Dear beneficiary,
+
+Your compensation fund of €1,000 has been approved by the World Bank. Send your full name, address and phone to claim.
+
+Barrister Ananya",ts1479cec5
+spam,"Dear beneficiary,
+
+Your compensation fund of ₹25,000 has been approved by the World Bank. Send your full name, address and phone to claim.
+
+Barrister Rahul",ts1479cec5
+spam,"Dear beneficiary,
+
+Your compensation fund of €450 has been approved by the World Bank. Send your full name, address and phone to claim.
+
+Barrister Aisha",ts1479cec5
+spam,"Dear beneficiary,
+
+Your compensation fund of £1,500 has been approved by the World Bank. Send your full name, address and phone to claim.
+
+Barrister Michael",ts1479cec5
+spam,"Hello,
+
+Your antivirus subscription renewed for $500. If you did not authorise this, call our billing team at +1 (415) 555-0147 within 48 hours for a refund.
+
+Billing Department",ts628864e6
+spam,"Hello,
+
+Your antivirus subscription renewed for £1,500. If you did not authorise this, call our billing team at +91 70421 88234 within 48 hours for a refund.
+
+Billing Department",ts628864e6
+spam,"Hello,
+
+Your antivirus subscription renewed for $500. If you did not authorise this, call our billing team at 08001234567 within 12 hours for a refund.
+
+Billing Department",ts628864e6
+spam,"Hello,
+
+Your antivirus subscription renewed for $1,250. If you did not authorise this, call our billing team at +91 70421 88234 within 48 hours for a refund.
+
+Billing Department",ts628864e6
+spam,"Hello,
+
+Your antivirus subscription renewed for €450. If you did not authorise this, call our billing team at +1 202-555-0198 within 2 hours for a refund.
+
+Billing Department",ts628864e6
+spam,"Hello,
+
+Your antivirus subscription renewed for $500. If you did not authorise this, call our billing team at +92 300 1234567 within 48 hours for a refund.
+
+Billing Department",ts628864e6
+spam,Your mailbox has exceeded its limit and incoming mail is on hold. Sign in here to release messages: https://indiapost-delivery.shop/pay,ts21ede9f7
+spam,Your mailbox has exceeded its limit and incoming mail is on hold. Sign in here to release messages: https://fastag-recharge-kyc.in.net/update,ts21ede9f7
+spam,Your mailbox has exceeded its limit and incoming mail is on hold. Sign in here to release messages: https://rb.gy/7k2ms,ts21ede9f7
+spam,Your mailbox has exceeded its limit and incoming mail is on hold. Sign in here to release messages: https://wa.me/917000012345,ts21ede9f7
+spam,Your mailbox has exceeded its limit and incoming mail is on hold. Sign in here to release messages: https://sbi-kyc-update.xyz/login,ts21ede9f7
+spam,Your mailbox has exceeded its limit and incoming mail is on hold. Sign in here to release messages: https://rewards-winner.site/claim,ts21ede9f7
+spam,A document was shared with you by HR: Salary revision. Sign in with your email password to view: https://fastag-recharge-kyc.in.net/update,tse156054c
+spam,A document was shared with you by HR: Salary revision. Sign in with your email password to view: https://microsoft-security-alert.help/fix,tse156054c
+spam,A document was shared with you by HR: Salary revision. Sign in with your email password to view: https://sbi-kyc-update.xyz/login,tse156054c
+spam,A document was shared with you by HR: Salary revision. Sign in with your email password to view: https://t.me/earn_daily_cash,tse156054c
+spam,A document was shared with you by HR: Salary revision. Sign in with your email password to view: https://secure-paypal.com.account-verify.icu/signin,tse156054c
+spam,A document was shared with you by HR: Salary revision. Sign in with your email password to view: https://ezpass-unpaid-toll.com-pay.icu,tse156054c
+spam,"मम्मी, मेरा फोन खो गया है, यह नया नंबर है। अभी €450 भेज दो, बाद में बताता हूँ।",ts87f876fc
+spam,"मम्मी, मेरा फोन खो गया है, यह नया नंबर है। अभी ₹25,000 भेज दो, बाद में बताता हूँ।",ts87f876fc
+spam,"मम्मी, मेरा फोन खो गया है, यह नया नंबर है। अभी £1,500 भेज दो, बाद में बताता हूँ।",ts87f876fc
+spam,"मम्मी, मेरा फोन खो गया है, यह नया नंबर है। अभी $12,500 भेज दो, बाद में बताता हूँ।",ts87f876fc
+spam,"मम्मी, मेरा फोन खो गया है, यह नया नंबर है। अभी £250 भेज दो, बाद में बताता हूँ।",ts87f876fc
+spam,"मैं पुलिस स्टेशन से बोल रहा हूँ, आपके बेटे को पकड़ा है। मामला निपटाने के लिए Rs 1,999 भेजो।",ts8e00e5e6
+spam,"मैं पुलिस स्टेशन से बोल रहा हूँ, आपके बेटे को पकड़ा है। मामला निपटाने के लिए Rs. 9,999 भेजो।",ts8e00e5e6
+spam,"मैं पुलिस स्टेशन से बोल रहा हूँ, आपके बेटे को पकड़ा है। मामला निपटाने के लिए €1,000 भेजो।",ts8e00e5e6
+spam,"मैं पुलिस स्टेशन से बोल रहा हूँ, आपके बेटे को पकड़ा है। मामला निपटाने के लिए $500 भेजो।",ts8e00e5e6
+spam,आपके एटीएम कार्ड की वैधता समाप्त हो रही है। चालू रखने के लिए कार्ड नंबर और ओटीपी बताएं।,ts6670cd86
+spam,आपका गैस कनेक्शन बंद होने वाला है। केवाईसी के लिए इस लिंक पर जाएं https://steam-gift-free.gift/redeem,ts8995c75b
+spam,आपका गैस कनेक्शन बंद होने वाला है। केवाईसी के लिए इस लिंक पर जाएं https://irs-gov-refund.info/claim,ts8995c75b
+spam,आपका गैस कनेक्शन बंद होने वाला है। केवाईसी के लिए इस लिंक पर जाएं http://appleid.apple.com.verify-id.cam,ts8995c75b
+spam,आपका गैस कनेक्शन बंद होने वाला है। केवाईसी के लिए इस लिंक पर जाएं http://bit.ly/3xK9pQ,ts8995c75b
+spam,आपका गैस कनेक्शन बंद होने वाला है। केवाईसी के लिए इस लिंक पर जाएं http://hdfc-netbanking.support/kyc,ts8995c75b
+spam,आपका गैस कनेक्शन बंद होने वाला है। केवाईसी के लिए इस लिंक पर जाएं https://fastag-recharge-kyc.in.net/update,ts8995c75b
+spam,"Bhaiya main Rahul, number badal gaya hai. Hospital mein hoon, AUD 380 ki zarurat hai, abhi bhej do please",tsc2920e9a
+spam,"Bhaiya main Rahul, number badal gaya hai. Hospital mein hoon, ₹49,999 ki zarurat hai, abhi bhej do please",tsc2920e9a
+spam,"Bhaiya main Neha, number badal gaya hai. Hospital mein hoon, ₹25,000 ki zarurat hai, abhi bhej do please",tsc2920e9a
+spam,"Bhaiya main Aisha, number badal gaya hai. Hospital mein hoon, ₹1,49,000 ki zarurat hai, abhi bhej do please",tsc2920e9a
+spam,"Bhaiya main Michael, number badal gaya hai. Hospital mein hoon, ₹49,999 ki zarurat hai, abhi bhej do please",tsc2920e9a
+spam,"Main bank se bol raha hoon, aapka card block ho jayega, jo code aaya hai woh bata dijiye",ts07147f05
+spam,"Hola papá, perdí el teléfono y escribo desde otro número. Necesito pagar Rs. 9,999 hoy, ¿me ayudas?",ts795773dc
+spam,"Hola papá, perdí el teléfono y escribo desde otro número. Necesito pagar £75 hoy, ¿me ayudas?",ts795773dc
+spam,"Hola papá, perdí el teléfono y escribo desde otro número. Necesito pagar $500 hoy, ¿me ayudas?",ts795773dc
+spam,"Hola papá, perdí el teléfono y escribo desde otro número. Necesito pagar ₹49,999 hoy, ¿me ayudas?",ts795773dc
+spam,"Hola papá, perdí el teléfono y escribo desde otro número. Necesito pagar ₹1,49,000 hoy, ¿me ayudas?",ts795773dc
+spam,"Le escribo del banco. Para anular un cargo de $3,000 díganos la clave que acaba de recibir.",ts3deef530
+spam,Le escribo del banco. Para anular un cargo de $89.99 díganos la clave que acaba de recibir.,ts3deef530
+spam,Le escribo del banco. Para anular un cargo de €450 díganos la clave que acaba de recibir.,ts3deef530
+spam,"Le escribo del banco. Para anular un cargo de ₹5,000 díganos la clave que acaba de recibir.",ts3deef530
+spam,"Le escribo del banco. Para anular un cargo de ₹49,999 díganos la clave que acaba de recibir.",ts3deef530
+spam,"Ha ganado un premio de ₹49,999. Para recibirlo pague primero los gastos de gestión.",ts1af7b997
+spam,"Ha ganado un premio de Rs. 9,999. Para recibirlo pague primero los gastos de gestión.",ts1af7b997
+spam,Ha ganado un premio de £75. Para recibirlo pague primero los gastos de gestión.,ts1af7b997
+spam,"Ha ganado un premio de $1,250. Para recibirlo pague primero los gastos de gestión.",ts1af7b997
+spam,Ha ganado un premio de $500. Para recibirlo pague primero los gastos de gestión.,ts1af7b997
+spam,"Coucou papa, mon portable est cassé, écris-moi ici. Je dois payer une facture de ₹5,000 aujourd'hui, tu peux m'aider ?",ts82520c53
+spam,"Coucou papa, mon portable est cassé, écris-moi ici. Je dois payer une facture de €1,000 aujourd'hui, tu peux m'aider ?",ts82520c53
+spam,"Coucou papa, mon portable est cassé, écris-moi ici. Je dois payer une facture de ₹25,000 aujourd'hui, tu peux m'aider ?",ts82520c53
+spam,"Coucou papa, mon portable est cassé, écris-moi ici. Je dois payer une facture de $12,500 aujourd'hui, tu peux m'aider ?",ts82520c53
+spam,"Coucou papa, mon portable est cassé, écris-moi ici. Je dois payer une facture de $500 aujourd'hui, tu peux m'aider ?",ts82520c53
+spam,"Bonjour, service fraude de votre banque. Pour annuler l'achat de Rs. 2,50,000, donnez-nous le code reçu par SMS.",ts8ba654d0
+spam,"Bonjour, service fraude de votre banque. Pour annuler l'achat de £75, donnez-nous le code reçu par SMS.",ts8ba654d0
+spam,"Bonjour, service fraude de votre banque. Pour annuler l'achat de AUD 380, donnez-nous le code reçu par SMS.",ts8ba654d0
+spam,"Votre compte formation expire, utilisez vos droits avant ce soir en appelant le +1 (415) 555-0147.",tsdd91ee7b
+spam,"Votre compte formation expire, utilisez vos droits avant ce soir en appelant le 1800 555 0199.",tsdd91ee7b
+spam,"Votre compte formation expire, utilisez vos droits avant ce soir en appelant le +44 20 7946 0958.",tsdd91ee7b
+spam,"Votre compte formation expire, utilisez vos droits avant ce soir en appelant le +1 202-555-0198.",tsdd91ee7b
+spam,"Votre compte formation expire, utilisez vos droits avant ce soir en appelant le 08001234567.",tsdd91ee7b
+spam,"Hi Papa, mein Handy ist kaputt, speicher bitte diese Nummer. Ich muss heute noch $89.99 bezahlen, hilfst du mir?",tse1285fd6
+spam,"Hi Papa, mein Handy ist kaputt, speicher bitte diese Nummer. Ich muss heute noch ₹1,49,000 bezahlen, hilfst du mir?",tse1285fd6
+spam,"Hi Papa, mein Handy ist kaputt, speicher bitte diese Nummer. Ich muss heute noch Rs. 9,999 bezahlen, hilfst du mir?",tse1285fd6
+spam,"Hi Papa, mein Handy ist kaputt, speicher bitte diese Nummer. Ich muss heute noch £1,500 bezahlen, hilfst du mir?",tse1285fd6
+spam,"Hi Papa, mein Handy ist kaputt, speicher bitte diese Nummer. Ich muss heute noch AUD 380 bezahlen, hilfst du mir?",tse1285fd6
+spam,"Hi Papa, mein Handy ist kaputt, speicher bitte diese Nummer. Ich muss heute noch €450 bezahlen, hilfst du mir?",tse1285fd6
+spam,"Hier ist Ihre Bank. Um die Abbuchung von AUD 380 zu stoppen, nennen Sie uns bitte die TAN.",tse1c60d7f
+spam,"Hier ist Ihre Bank. Um die Abbuchung von $89.99 zu stoppen, nennen Sie uns bitte die TAN.",tse1c60d7f
+spam,"Hier ist Ihre Bank. Um die Abbuchung von Rs. 2,50,000 zu stoppen, nennen Sie uns bitte die TAN.",tse1c60d7f
+spam,"Hier ist Ihre Bank. Um die Abbuchung von $12,500 zu stoppen, nennen Sie uns bitte die TAN.",tse1c60d7f
+spam,"Ihr Paket liegt beim Zoll. Zahlen Sie 1,200 Gebühr, sonst geht es zurück: https://rb.gy/7k2ms",tse46b0868
+spam,"Ihr Paket liegt beim Zoll. Zahlen Sie 250 Gebühr, sonst geht es zurück: http://scholarship-2027-apply.site/form",tse46b0868
+spam,"Ihr Paket liegt beim Zoll. Zahlen Sie 3,000 Gebühr, sonst geht es zurück: http://185.244.12.7/verify",tse46b0868
+spam,"Ihr Paket liegt beim Zoll. Zahlen Sie 640 Gebühr, sonst geht es zurück: http://dvla-vehicle-tax.online/renew",tse46b0868
+spam,"Ihr Paket liegt beim Zoll. Zahlen Sie 1,200 Gebühr, sonst geht es zurück: http://cutt.ly/w3Zt9",tse46b0868
+spam,"Ihr Paket liegt beim Zoll. Zahlen Sie 3,000 Gebühr, sonst geht es zurück: https://netflix-billing-update.online",tse46b0868
+spam,"Sie haben ₹5,000 gewonnen! Überweisen Sie zuerst die Bearbeitungsgebühr, um den Gewinn zu erhalten.",ts105b4991
+spam,"Sie haben €1,000 gewonnen! Überweisen Sie zuerst die Bearbeitungsgebühr, um den Gewinn zu erhalten.",ts105b4991
+spam,"Sie haben £250 gewonnen! Überweisen Sie zuerst die Bearbeitungsgebühr, um den Gewinn zu erhalten.",ts105b4991
+spam,"Sie haben Rs. 9,999 gewonnen! Überweisen Sie zuerst die Bearbeitungsgebühr, um den Gewinn zu erhalten.",ts105b4991
+spam,"Sie haben AUD 380 gewonnen! Überweisen Sie zuerst die Bearbeitungsgebühr, um den Gewinn zu erhalten.",ts105b4991
+spam,"Sie haben $12,500 gewonnen! Überweisen Sie zuerst die Bearbeitungsgebühr, um den Gewinn zu erhalten.",ts105b4991
+spam,"Aqui é do banco. Para cancelar a compra de ₹25,000, me passe o código que chegou no seu celular.",tsd38d15e8
+spam,"Aqui é do banco. Para cancelar a compra de AUD 380, me passe o código que chegou no seu celular.",tsd38d15e8
+spam,"Aqui é do banco. Para cancelar a compra de $1,250, me passe o código que chegou no seu celular.",tsd38d15e8
+spam,"Aqui é do banco. Para cancelar a compra de $89.99, me passe o código que chegou no seu celular.",tsd38d15e8
+spam,"Aqui é do banco. Para cancelar a compra de Rs. 2,50,000, me passe o código que chegou no seu celular.",tsd38d15e8
+spam,"Aqui é do banco. Para cancelar a compra de €1,000, me passe o código que chegou no seu celular.",tsd38d15e8
+spam,"Ciao mamma, ho rotto il telefono, questo è il mio nuovo numero. Mi puoi fare un bonifico di $1,250?",ts1adf0221
+spam,"Ciao mamma, ho rotto il telefono, questo è il mio nuovo numero. Mi puoi fare un bonifico di $12,500?",ts1adf0221
+spam,"Ciao mamma, ho rotto il telefono, questo è il mio nuovo numero. Mi puoi fare un bonifico di ₹5,000?",ts1adf0221
+spam,"Ciao mamma, ho rotto il telefono, questo è il mio nuovo numero. Mi puoi fare un bonifico di Rs. 2,50,000?",ts1adf0221
+spam,"Ciao mamma, ho rotto il telefono, questo è il mio nuovo numero. Mi puoi fare un bonifico di Rs 1,999?",ts1adf0221
+spam,Il suo conto è stato limitato. Verifichi subito i suoi dati qui: https://binance-airdrop-bonus.top/claim,ts8881924d
+spam,Il suo conto è stato limitato. Verifichi subito i suoi dati qui: https://jio-5g-upgrade.shop/sim,ts8881924d
+spam,Il suo conto è stato limitato. Verifichi subito i suoi dati qui: https://t.me/earn_daily_cash,ts8881924d
+spam,Il suo conto è stato limitato. Verifichi subito i suoi dati qui: https://hmrc-tax-rebate.uk-claim.co/refund,ts8881924d
+spam,Il suo conto è stato limitato. Verifichi subito i suoi dati qui: https://mygov-au-refund.click/login,ts8881924d
+spam,Il suo conto è stato limitato. Verifichi subito i suoi dati qui: http://lic-policy-bonus.co.in.net/check,ts8881924d
+ham,"Payment received: ₹25,000 for order #119384. Thank you for shopping with us.",th6868712a
+ham,"Payment received: ₹5,000 for order #482913. Thank you for shopping with us.",th6868712a
+ham,"Payment received: $3,000 for order #238471. Thank you for shopping with us.",th6868712a
+ham,"Payment received: Rs. 2,50,000 for order #482913. Thank you for shopping with us.",th6868712a
+ham,"Payment received: Rs 1,999 for order #664820. Thank you for shopping with us.",th6868712a
+ham,"Receipt for your purchase of $3,000 is attached. Keep it for your records.",thac3f6446
+ham,Receipt for your purchase of £75 is attached. Keep it for your records.,thac3f6446
+ham,"Receipt for your purchase of Rs 1,999 is attached. Keep it for your records.",thac3f6446
 ham,"Receipt for your purchase of ₹5,000 is attached. Keep it for your records.",thac3f6446
-ham,"Receipt for your purchase of ₹25,000 is attached. Keep it for your records.",thac3f6446
+ham,Receipt for your purchase of $89.99 is attached. Keep it for your records.,thac3f6446
+ham,"Your refund of ₹5,000 has been processed. It may take 3-5 business days to show in your account.",th62abe0a4
+ham,Your refund of $89.99 has been processed. It may take 3-5 business days to show in your account.,th62abe0a4
+ham,Your refund of £75 has been processed. It may take 3-5 business days to show in your account.,th62abe0a4
 ham,"Your refund of Rs 1,999 has been processed. It may take 3-5 business days to show in your account.",th62abe0a4
-ham,Your refund of €450 has been processed. It may take 3-5 business days to show in your account.,th62abe0a4
-ham,Your refund of $500 has been processed. It may take 3-5 business days to show in your account.,th62abe0a4
-ham,"Your refund of €1,000 has been processed. It may take 3-5 business days to show in your account.",th62abe0a4
 ham,"Your refund of Rs. 2,50,000 has been processed. It may take 3-5 business days to show in your account.",th62abe0a4
-ham,Your refund of AUD 380 has been processed. It may take 3-5 business days to show in your account.,th62abe0a4
+ham,"We've refunded ₹25,000 to your card ending 1150. No further action is needed.",th9f690a70
 ham,We've refunded £75 to your card ending 1150. No further action is needed.,th9f690a70
-ham,"We've refunded $12,500 to your card ending 0937. No further action is needed.",th9f690a70
-ham,We've refunded €450 to your card ending 7764. No further action is needed.,th9f690a70
-ham,We've refunded $89.99 to your card ending 4821. No further action is needed.,th9f690a70
-ham,"We've refunded Rs 1,999 to your card ending 0937. No further action is needed.",th9f690a70
-ham,"We've refunded ₹25,000 to your card ending 4821. No further action is needed.",th9f690a70
-ham,"Your EMI of Rs 1,999 for your home loan is due on Friday. Please keep enough balance in your account.",thebe06bdd
-ham,Your EMI of £250 for your home loan is due on Thursday. Please keep enough balance in your account.,thebe06bdd
-ham,"Your EMI of $12,500 for your home loan is due on Friday. Please keep enough balance in your account.",thebe06bdd
+ham,"We've refunded £1,500 to your card ending 7764. No further action is needed.",th9f690a70
+ham,"We've refunded ₹25,000 to your card ending 0937. No further action is needed.",th9f690a70
+ham,"We've refunded ₹1,49,000 to your card ending 1150. No further action is needed.",th9f690a70
+ham,"We've refunded €1,000 to your card ending 1150. No further action is needed.",th9f690a70
+ham,"Your EMI of £1,500 for your home loan is due on Tuesday. Please keep enough balance in your account.",thebe06bdd
+ham,"Your EMI of ₹49,999 for your home loan is due on Monday. Please keep enough balance in your account.",thebe06bdd
 ham,"Your EMI of ₹1,49,000 for your home loan is due on Thursday. Please keep enough balance in your account.",thebe06bdd
-ham,Your EMI of AUD 380 for your home loan is due on the 21st. Please keep enough balance in your account.,thebe06bdd
-ham,"Your EMI of Rs 1,999 for your home loan is due on Tuesday. Please keep enough balance in your account.",thebe06bdd
-ham,"Your EMI of $12,500 was paid successfully. Next EMI is due on Tuesday.",th891de507
-ham,Your EMI of £75 was paid successfully. Next EMI is due on Tuesday.,th891de507
+ham,"Your EMI of $1,250 for your home loan is due on Saturday. Please keep enough balance in your account.",thebe06bdd
+ham,Your EMI of €450 for your home loan is due on Thursday. Please keep enough balance in your account.,thebe06bdd
+ham,"Your EMI of Rs. 9,999 for your home loan is due on Thursday. Please keep enough balance in your account.",thebe06bdd
+ham,"Your EMI of Rs. 2,50,000 was paid successfully. Next EMI is due on Monday.",th891de507
 ham,Your EMI of €450 was paid successfully. Next EMI is due on Wednesday.,th891de507
-ham,Your EMI of €450 was paid successfully. Next EMI is due on 12 March.,th891de507
-ham,Thank you! We received your payment of AUD 380. Your balance is now zero.,th3a730398
-ham,"Thank you! We received your payment of $1,250. Your balance is now zero.",th3a730398
-ham,"Thank you! We received your payment of ₹25,000. Your balance is now zero.",th3a730398
-ham,"Thank you! We received your payment of ₹1,49,000. Your balance is now zero.",th3a730398
-ham,Thank you! We received your payment of $500. Your balance is now zero.,th3a730398
+ham,Your EMI of £75 was paid successfully. Next EMI is due on Wednesday.,th891de507
+ham,"Your EMI of £1,500 was paid successfully. Next EMI is due on Monday.",th891de507
+ham,Your EMI of £250 was paid successfully. Next EMI is due on Wednesday.,th891de507
+ham,"Your EMI of ₹5,000 was paid successfully. Next EMI is due on Wednesday.",th891de507
+ham,"Thank you! We received your payment of £1,500. Your balance is now zero.",th3a730398
 ham,"Thank you! We received your payment of €1,000. Your balance is now zero.",th3a730398
-ham,"Your invoice #664820 for Rs. 2,50,000 has been paid. Thanks for your prompt payment.",th4b3871cc
-ham,"Your invoice #905127 for Rs. 9,999 has been paid. Thanks for your prompt payment.",th4b3871cc
-ham,"Your invoice #482913 for Rs 1,999 has been paid. Thanks for your prompt payment.",th4b3871cc
-ham,"Your invoice #482913 for Rs. 2,50,000 has been paid. Thanks for your prompt payment.",th4b3871cc
-ham,"Your invoice #238471 for ₹5,000 has been paid. Thanks for your prompt payment.",th4b3871cc
-ham,"Your invoice #905127 for ₹25,000 has been paid. Thanks for your prompt payment.",th4b3871cc
-ham,"Auto-pay of £1,500 for your electricity bill was successful on Tuesday.",tha319e13c
-ham,"Auto-pay of €1,000 for your electricity bill was successful on 12 March.",tha319e13c
-ham,Auto-pay of $500 for your electricity bill was successful on Thursday.,tha319e13c
-ham,Auto-pay of £250 for your electricity bill was successful on Saturday.,tha319e13c
-ham,"Auto-pay of $1,250 for your electricity bill was successful on Saturday.",tha319e13c
-ham,"Auto-pay of ₹49,999 for your electricity bill was successful on Monday.",tha319e13c
-ham,Your credit card bill of $89.99 is due on Thursday. Minimum due is Rs 250.,th8592fab7
-ham,"Your credit card bill of Rs. 2,50,000 is due on Saturday. Minimum due is Rs 75.",th8592fab7
-ham,"Your credit card bill of ₹1,49,000 is due on Saturday. Minimum due is Rs 250.",th8592fab7
-ham,Your credit card bill of £250 is due on Saturday. Minimum due is Rs 499.,th8592fab7
-ham,Your credit card bill of £250 is due on Thursday. Minimum due is Rs 250.,th8592fab7
-ham,Your credit card bill of $89.99 is due on Thursday. Minimum due is Rs 499.,th8592fab7
+ham,"Thank you! We received your payment of $12,500. Your balance is now zero.",th3a730398
+ham,"Thank you! We received your payment of Rs. 2,50,000. Your balance is now zero.",th3a730398
+ham,Thank you! We received your payment of £250. Your balance is now zero.,th3a730398
+ham,"Thank you! We received your payment of $1,250. Your balance is now zero.",th3a730398
+ham,Your invoice #238471 for €450 has been paid. Thanks for your prompt payment.,th4b3871cc
+ham,"Your invoice #482913 for $3,000 has been paid. Thanks for your prompt payment.",th4b3871cc
+ham,Your invoice #119384 for £75 has been paid. Thanks for your prompt payment.,th4b3871cc
+ham,"Your invoice #119384 for $3,000 has been paid. Thanks for your prompt payment.",th4b3871cc
+ham,"Your invoice #664820 for Rs. 9,999 has been paid. Thanks for your prompt payment.",th4b3871cc
+ham,"Your invoice #730215 for Rs 1,999 has been paid. Thanks for your prompt payment.",th4b3871cc
+ham,"Auto-pay of ₹5,000 for your electricity bill was successful on Monday.",tha319e13c
+ham,"Auto-pay of €1,000 for your electricity bill was successful on Thursday.",tha319e13c
+ham,Auto-pay of £75 for your electricity bill was successful on Tuesday.,tha319e13c
+ham,"Auto-pay of ₹49,999 for your electricity bill was successful on Tuesday.",tha319e13c
+ham,Auto-pay of £250 for your electricity bill was successful on Tuesday.,tha319e13c
+ham,"Your credit card bill of ₹1,49,000 is due on 12 March. Minimum due is Rs 1,200.",th8592fab7
+ham,"Your credit card bill of ₹5,000 is due on Thursday. Minimum due is Rs 1,200.",th8592fab7
+ham,"Your credit card bill of AUD 380 is due on Tuesday. Minimum due is Rs 1,200.",th8592fab7
+ham,"Your credit card bill of $12,500 is due on the 21st. Minimum due is Rs 499.",th8592fab7
+ham,Your credit card bill of $500 is due on Thursday. Minimum due is Rs 499.,th8592fab7
+ham,"Your credit card bill of Rs 1,999 is due on Tuesday. Minimum due is Rs 640.",th8592fab7
 ham,Your loan account statement for this quarter is available in the app.,th1cec7f9a
-ham,Interest of Rs 640 credited to your savings account XX7764.,thc5bb4f5a
-ham,Interest of Rs 250 credited to your savings account XX7764.,thc5bb4f5a
-ham,Interest of Rs 250 credited to your savings account XX4821.,thc5bb4f5a
-ham,"Interest of Rs 3,000 credited to your savings account XX4821.",thc5bb4f5a
+ham,Interest of Rs 499 credited to your savings account XX0937.,thc5bb4f5a
 ham,Interest of Rs 250 credited to your savings account XX1150.,thc5bb4f5a
-ham,"Interest of Rs 1,200 credited to your savings account XX0937.",thc5bb4f5a
+ham,Interest of Rs 499 credited to your savings account XX4821.,thc5bb4f5a
+ham,Interest of Rs 250 credited to your savings account XX0937.,thc5bb4f5a
+ham,Interest of Rs 75 credited to your savings account XX4821.,thc5bb4f5a
+ham,"Interest of Rs 3,000 credited to your savings account XX1150.",thc5bb4f5a
+ham,Cash withdrawal of Rs 499 at ATM on Monday. Available balance updated.,th1b85170e
+ham,Cash withdrawal of Rs 640 at ATM on the 21st. Available balance updated.,th1b85170e
 ham,Cash withdrawal of Rs 75 at ATM on Friday. Available balance updated.,th1b85170e
+ham,Cash withdrawal of Rs 75 at ATM on Saturday. Available balance updated.,th1b85170e
 ham,Cash withdrawal of Rs 640 at ATM on 12 March. Available balance updated.,th1b85170e
-ham,"Cash withdrawal of Rs 1,200 at ATM on Friday. Available balance updated.",th1b85170e
-ham,"Cash withdrawal of Rs 3,000 at ATM on Monday. Available balance updated.",th1b85170e
-ham,Cash withdrawal of Rs 250 at ATM on Saturday. Available balance updated.,th1b85170e
-ham,"Your wallet was topped up with €1,000. Happy shopping!",th543d5789
-ham,"Your wallet was topped up with ₹1,49,000. Happy shopping!",th543d5789
-ham,"Your wallet was topped up with $12,500. Happy shopping!",th543d5789
-ham,"Your wallet was topped up with Rs. 9,999. Happy shopping!",th543d5789
-ham,Your order total is $500. Pay on delivery or through the app.,th800dcc84
-ham,"Your order total is $1,250. Pay on delivery or through the app.",th800dcc84
+ham,Your wallet was topped up with $89.99. Happy shopping!,th543d5789
+ham,"Your wallet was topped up with $3,000. Happy shopping!",th543d5789
+ham,Your wallet was topped up with £75. Happy shopping!,th543d5789
+ham,"Your wallet was topped up with ₹49,999. Happy shopping!",th543d5789
+ham,Your wallet was topped up with AUD 380. Happy shopping!,th543d5789
 ham,"Your order total is $3,000. Pay on delivery or through the app.",th800dcc84
-ham,"Your order total is ₹1,49,000. Pay on delivery or through the app.",th800dcc84
-ham,Your order total is €450. Pay on delivery or through the app.,th800dcc84
-ham,"Your bill split for dinner is 3,000 each. Paid by David.",th2075f01a
-ham,Your bill split for dinner is 75 each. Paid by Sofia.,th2075f01a
-ham,Your bill split for dinner is 250 each. Paid by Carlos.,th2075f01a
-ham,Your bill split for dinner is 499 each. Paid by Sofia.,th2075f01a
-ham,"Your bill split for dinner is 1,200 each. Paid by Emily.",th2075f01a
-ham,"Your bill split for dinner is 1,200 each. Paid by Sarah.",th2075f01a
-ham,"Your monthly subscription of ₹25,000 was renewed. Manage it in Settings.",the2a8c46d
-ham,"Your monthly subscription of $1,250 was renewed. Manage it in Settings.",the2a8c46d
-ham,"Your monthly subscription of Rs. 2,50,000 was renewed. Manage it in Settings.",the2a8c46d
-ham,Your monthly subscription of €450 was renewed. Manage it in Settings.,the2a8c46d
+ham,"Your order total is €1,000. Pay on delivery or through the app.",th800dcc84
+ham,Your order total is £75. Pay on delivery or through the app.,th800dcc84
+ham,Your bill split for dinner is 640 each. Paid by Rahul.,th2075f01a
+ham,"Your bill split for dinner is 1,200 each. Paid by Sofia.",th2075f01a
+ham,Your bill split for dinner is 499 each. Paid by Aisha.,th2075f01a
+ham,"Your bill split for dinner is 1,200 each. Paid by Fatima.",th2075f01a
+ham,Your bill split for dinner is 640 each. Paid by James.,th2075f01a
+ham,Your bill split for dinner is 250 each. Paid by Sarah.,th2075f01a
+ham,"Your monthly subscription of Rs. 9,999 was renewed. Manage it in Settings.",the2a8c46d
+ham,"Your monthly subscription of $3,000 was renewed. Manage it in Settings.",the2a8c46d
+ham,Your monthly subscription of AUD 380 was renewed. Manage it in Settings.,the2a8c46d
 ham,"Your monthly subscription of ₹49,999 was renewed. Manage it in Settings.",the2a8c46d
-ham,"Your premium of $3,000 has been received. Your policy stays active until next year.",thce08cdb8
-ham,"Your premium of Rs. 2,50,000 has been received. Your policy stays active until next year.",thce08cdb8
+ham,Your monthly subscription of €450 was renewed. Manage it in Settings.,the2a8c46d
 ham,"Your premium of ₹49,999 has been received. Your policy stays active until next year.",thce08cdb8
+ham,Your premium of €450 has been received. Your policy stays active until next year.,thce08cdb8
 ham,"Your premium of ₹5,000 has been received. Your policy stays active until next year.",thce08cdb8
 ham,"Your premium of ₹1,49,000 has been received. Your policy stays active until next year.",thce08cdb8
+ham,"Your premium of $12,500 has been received. Your policy stays active until next year.",thce08cdb8
 ham,"Your account details were updated successfully on Saturday. If you didn't make this change, contact your branch.",thf985cc86
+ham,"Your account details were updated successfully on 12 March. If you didn't make this change, contact your branch.",thf985cc86
 ham,"Your account details were updated successfully on Thursday. If you didn't make this change, contact your branch.",thf985cc86
-ham,"Your account details were updated successfully on Monday. If you didn't make this change, contact your branch.",thf985cc86
-ham,"Your account details were updated successfully on the 21st. If you didn't make this change, contact your branch.",thf985cc86
+ham,"Your account details were updated successfully on Tuesday. If you didn't make this change, contact your branch.",thf985cc86
 ham,Your new debit card has been activated. You can now set your PIN at any ATM.,tha9d1a9eb
-ham,"Your cheque of €1,000 has been cleared and credited.",th26890895
-ham,Your cheque of $89.99 has been cleared and credited.,th26890895
 ham,"Your cheque of $3,000 has been cleared and credited.",th26890895
+ham,"Your cheque of $12,500 has been cleared and credited.",th26890895
+ham,Your cheque of $89.99 has been cleared and credited.,th26890895
+ham,"Your cheque of ₹49,999 has been cleared and credited.",th26890895
 ham,Your cheque of $500 has been cleared and credited.,th26890895
+ham,Your cheque of AUD 380 has been cleared and credited.,th26890895
 ham,Your KYC has been verified successfully. Thank you for updating your details.,th6adc7292
 ham,Your PAN has been successfully linked with Aadhaar.,th7f83c2a1
+ham,Your appointment at the bank branch is confirmed for Thursday at 11.,th035da6c6
 ham,Your appointment at the bank branch is confirmed for Friday at 9:15 am.,th035da6c6
-ham,Your appointment at the bank branch is confirmed for Wednesday at 6:45 pm.,th035da6c6
-ham,Your appointment at the bank branch is confirmed for Monday at 11.,th035da6c6
-ham,Your appointment at the bank branch is confirmed for Tuesday at 4 pm.,th035da6c6
-ham,Your appointment at the bank branch is confirmed for 12 March at 6:45 pm.,th035da6c6
-ham,Your appointment at the bank branch is confirmed for Tuesday at 9:15 am.,th035da6c6
-ham,Your traffic fine of Rs 499 was paid successfully. Receipt number 730215.,th3c194d38
-ham,"Your traffic fine of Rs 1,200 was paid successfully. Receipt number 238471.",th3c194d38
-ham,Your traffic fine of Rs 250 was paid successfully. Receipt number 119384.,th3c194d38
-ham,Your traffic fine of Rs 499 was paid successfully. Receipt number 238471.,th3c194d38
+ham,Your appointment at the bank branch is confirmed for the 21st at 6:45 pm.,th035da6c6
+ham,Your appointment at the bank branch is confirmed for Saturday at 11.,th035da6c6
+ham,Your appointment at the bank branch is confirmed for the 21st at 11.,th035da6c6
+ham,Your appointment at the bank branch is confirmed for Thursday at 4 pm.,th035da6c6
+ham,Your traffic fine of Rs 250 was paid successfully. Receipt number 664820.,th3c194d38
 ham,Your traffic fine of Rs 499 was paid successfully. Receipt number 664820.,th3c194d38
-ham,Your traffic fine of Rs 640 was paid successfully. Receipt number 730215.,th3c194d38
-ham,"Your property tax of Rs. 2,50,000 has been received by the municipal corporation.",th24468a79
-ham,Your property tax of AUD 380 has been received by the municipal corporation.,th24468a79
-ham,"Your property tax of $3,000 has been received by the municipal corporation.",th24468a79
-ham,"Your property tax of ₹49,999 has been received by the municipal corporation.",th24468a79
+ham,"Your traffic fine of Rs 1,200 was paid successfully. Receipt number 664820.",th3c194d38
+ham,"Your traffic fine of Rs 1,200 was paid successfully. Receipt number 119384.",th3c194d38
+ham,"Your traffic fine of Rs 1,200 was paid successfully. Receipt number 238471.",th3c194d38
+ham,"Your traffic fine of Rs 1,200 was paid successfully. Receipt number 730215.",th3c194d38
+ham,Your property tax of €450 has been received by the municipal corporation.,th24468a79
+ham,"Your property tax of $1,250 has been received by the municipal corporation.",th24468a79
 ham,"Your property tax of Rs. 9,999 has been received by the municipal corporation.",th24468a79
+ham,"Your property tax of ₹49,999 has been received by the municipal corporation.",th24468a79
+ham,"Your property tax of $3,000 has been received by the municipal corporation.",th24468a79
+ham,"Your property tax of Rs. 2,50,000 has been received by the municipal corporation.",th24468a79
+ham,Your passport has been dispatched by speed post. Tracking number 905127.,thf79e942b
+ham,Your passport has been dispatched by speed post. Tracking number 482913.,thf79e942b
+ham,Your passport has been dispatched by speed post. Tracking number 730215.,thf79e942b
 ham,Your passport has been dispatched by speed post. Tracking number 238471.,thf79e942b
 ham,Your passport has been dispatched by speed post. Tracking number 119384.,thf79e942b
-ham,Your passport has been dispatched by speed post. Tracking number 905127.,thf79e942b
-ham,Your passport has been dispatched by speed post. Tracking number 664820.,thf79e942b
-ham,Your passport has been dispatched by speed post. Tracking number 730215.,thf79e942b
 ham,Your driving licence renewal is approved. The new card will arrive in 2 weeks.,th4cc65fdc
-ham,Reminder: your vehicle's pollution certificate expires on Thursday.,th51e52232
+ham,Reminder: your vehicle's pollution certificate expires on 12 March.,th51e52232
+ham,Reminder: your vehicle's pollution certificate expires on Tuesday.,th51e52232
 ham,Reminder: your vehicle's pollution certificate expires on Saturday.,th51e52232
-ham,Reminder: your vehicle's pollution certificate expires on Wednesday.,th51e52232
-ham,Reminder: your vehicle's pollution certificate expires on Monday.,th51e52232
+ham,Reminder: your vehicle's pollution certificate expires on Friday.,th51e52232
+ham,Reminder: your vehicle's pollution certificate expires on the 21st.,th51e52232
 ham,Your tax return has been processed. No refund or payment is due.,th55a35699
 ham,Your voter ID application has been accepted. Reference number 238471.,th5694b308
+ham,Your voter ID application has been accepted. Reference number 482913.,th5694b308
+ham,Your voter ID application has been accepted. Reference number 119384.,th5694b308
 ham,Your voter ID application has been accepted. Reference number 905127.,th5694b308
-ham,Your voter ID application has been accepted. Reference number 664820.,th5694b308
 ham,"Your security settings were changed today. If this was you, no action is needed.",th7fa39495
-ham,Two-step verification is now on for your YouTube Premium account.,th758b08f0
-ham,Two-step verification is now on for your Microsoft account.,th758b08f0
-ham,Two-step verification is now on for your Spotify account.,th758b08f0
-ham,Two-step verification is now on for your WhatsApp account.,th758b08f0
+ham,Two-step verification is now on for your Hotstar account.,th758b08f0
 ham,Two-step verification is now on for your Amazon Prime account.,th758b08f0
+ham,Two-step verification is now on for your Instagram account.,th758b08f0
+ham,Two-step verification is now on for your Google account.,th758b08f0
 ham,We've updated our privacy policy. You don't need to do anything.,th93c53f97
-ham,Your Microsoft storage is 80% full. You can free up space or upgrade from settings.,thaa002b2d
-ham,Your Hotstar storage is 80% full. You can free up space or upgrade from settings.,thaa002b2d
-ham,Your WhatsApp storage is 80% full. You can free up space or upgrade from settings.,thaa002b2d
-ham,Your phone bill of AUD 380 is ready. Due date Saturday.,th83b75704
-ham,Your phone bill of $500 is ready. Due date Thursday.,th83b75704
-ham,Your phone bill of $500 is ready. Due date Wednesday.,th83b75704
-ham,"Your phone bill of £1,500 is ready. Due date Saturday.",th83b75704
-ham,Your phone bill of €450 is ready. Due date Saturday.,th83b75704
-ham,Your phone bill of £75 is ready. Due date Tuesday.,th83b75704
+ham,Your YouTube Premium storage is 80% full. You can free up space or upgrade from settings.,thaa002b2d
+ham,Your Spotify storage is 80% full. You can free up space or upgrade from settings.,thaa002b2d
+ham,Your Facebook storage is 80% full. You can free up space or upgrade from settings.,thaa002b2d
+ham,Your Netflix storage is 80% full. You can free up space or upgrade from settings.,thaa002b2d
+ham,"Your phone bill of €1,000 is ready. Due date Saturday.",th83b75704
+ham,"Your phone bill of ₹1,49,000 is ready. Due date Thursday.",th83b75704
+ham,"Your phone bill of Rs. 2,50,000 is ready. Due date Saturday.",th83b75704
+ham,"Your phone bill of $3,000 is ready. Due date Friday.",th83b75704
+ham,"Your phone bill of ₹5,000 is ready. Due date Thursday.",th83b75704
+ham,"Your phone bill of ₹5,000 is ready. Due date Friday.",th83b75704
 ham,Your data pack expires today at midnight. Recharge anytime in the app.,th8cf8b93d
-ham,Your broadband will be down for maintenance on the 21st from 2 am to 4 am.,the1dc0c0d
-ham,Your broadband will be down for maintenance on Saturday from 2 am to 4 am.,the1dc0c0d
+ham,Your broadband will be down for maintenance on Monday from 2 am to 4 am.,the1dc0c0d
 ham,Your broadband will be down for maintenance on Wednesday from 2 am to 4 am.,the1dc0c0d
 ham,Your broadband will be down for maintenance on Friday from 2 am to 4 am.,the1dc0c0d
-ham,Your broadband will be down for maintenance on Monday from 2 am to 4 am.,the1dc0c0d
-ham,Urgent: the client moved the deadline to Wednesday. Can we meet at 6:45 pm to plan?,th3123e643
-ham,Urgent: the client moved the deadline to Friday. Can we meet at 4 pm to plan?,th3123e643
-ham,Urgent: the client moved the deadline to Monday. Can we meet at 4 pm to plan?,th3123e643
-ham,Urgent: the client moved the deadline to Monday. Can we meet at 7 to plan?,th3123e643
-ham,Urgent: the client moved the deadline to the 21st. Can we meet at 4 pm to plan?,th3123e643
-ham,Urgent: the client moved the deadline to Friday. Can we meet at 11 to plan?,th3123e643
+ham,Your broadband will be down for maintenance on Saturday from 2 am to 4 am.,the1dc0c0d
+ham,Urgent: the client moved the deadline to Thursday. Can we meet at 9:15 am to plan?,th3123e643
+ham,Urgent: the client moved the deadline to the 21st. Can we meet at 10:30 to plan?,th3123e643
+ham,Urgent: the client moved the deadline to Thursday. Can we meet at 4 pm to plan?,th3123e643
+ham,Urgent: the client moved the deadline to 12 March. Can we meet at 9:15 am to plan?,th3123e643
+ham,Urgent: the client moved the deadline to Saturday. Can we meet at 10:30 to plan?,th3123e643
 ham,"Please call me when you're free, nothing serious, just want to ask about the weekend.",thf6f291cd
 ham,"Need your signature on the lease today, I'll bring it over at 6:45 pm.",thadc2d0fc
+ham,"Need your signature on the lease today, I'll bring it over at 7.",thadc2d0fc
+ham,"Need your signature on the lease today, I'll bring it over at 9:15 am.",thadc2d0fc
 ham,"Need your signature on the lease today, I'll bring it over at 10:30.",thadc2d0fc
-ham,"Need your signature on the lease today, I'll bring it over at 4 pm.",thadc2d0fc
-ham,"Can you transfer your share of the rent, 1,200, by tonight? Landlord is asking.",th8d7b7be0
+ham,"Can you transfer your share of the rent, 499, by tonight? Landlord is asking.",th8d7b7be0
+ham,"Can you transfer your share of the rent, 3,000, by tonight? Landlord is asking.",th8d7b7be0
+ham,"Can you transfer your share of the rent, 640, by tonight? Landlord is asking.",th8d7b7be0
 ham,"Can you transfer your share of the rent, 75, by tonight? Landlord is asking.",th8d7b7be0
-ham,"Can you transfer your share of the rent, 250, by tonight? Landlord is asking.",th8d7b7be0
-ham,"Mom, I need 499 for the school trip, the teacher wants it by Wednesday.",th543cc0ee
-ham,"Mom, I need 250 for the school trip, the teacher wants it by Thursday.",th543cc0ee
-ham,"Mom, I need 499 for the school trip, the teacher wants it by Monday.",th543cc0ee
+ham,"Mom, I need 499 for the school trip, the teacher wants it by Thursday.",th543cc0ee
+ham,"Mom, I need 3,000 for the school trip, the teacher wants it by Wednesday.",th543cc0ee
+ham,"Mom, I need 75 for the school trip, the teacher wants it by Thursday.",th543cc0ee
 ham,"Mom, I need 640 for the school trip, the teacher wants it by Saturday.",th543cc0ee
-ham,"Mom, I need 499 for the school trip, the teacher wants it by Saturday.",th543cc0ee
-ham,Last chance to RSVP for the team dinner on Monday!,thacbb575d
+ham,"Mom, I need 250 for the school trip, the teacher wants it by Thursday.",th543cc0ee
+ham,"Mom, I need 499 for the school trip, the teacher wants it by Tuesday.",th543cc0ee
+ham,Last chance to RSVP for the team dinner on Tuesday!,thacbb575d
 ham,Last chance to RSVP for the team dinner on the 21st!,thacbb575d
 ham,Last chance to RSVP for the team dinner on 12 March!,thacbb575d
-ham,Last chance to RSVP for the team dinner on Saturday!,thacbb575d
-ham,Last chance to RSVP for the team dinner on Wednesday!,thacbb575d
 ham,"The meeting is in 10 minutes, are you joining?",thabbb511f
-ham,Your train is running 20 minutes late. Expected arrival 7.,th8037ebcf
-ham,Your train is running 20 minutes late. Expected arrival 10:30.,th8037ebcf
 ham,Your train is running 20 minutes late. Expected arrival 6:45 pm.,th8037ebcf
+ham,Your train is running 20 minutes late. Expected arrival 10:30.,th8037ebcf
 ham,Your train is running 20 minutes late. Expected arrival 11.,th8037ebcf
-ham,Your train is running 20 minutes late. Expected arrival 9:15 am.,th8037ebcf
+ham,Your train is running 20 minutes late. Expected arrival 7.,th8037ebcf
 ham,Gate change: your flight now leaves from gate 14. Boarding at 7.,th6b183bcb
-ham,Gate change: your flight now leaves from gate 14. Boarding at 11.,th6b183bcb
-ham,Gate change: your flight now leaves from gate 14. Boarding at 9:15 am.,th6b183bcb
-ham,Gate change: your flight now leaves from gate 14. Boarding at 10:30.,th6b183bcb
-ham,Your parking ticket for Saturday is ready. Show this code at the exit: 482913.,thc1fe6977
-ham,Your parking ticket for Saturday is ready. Show this code at the exit: 664820.,thc1fe6977
-ham,Your parking ticket for 12 March is ready. Show this code at the exit: 482913.,thc1fe6977
-ham,Your parking ticket for Tuesday is ready. Show this code at the exit: 730215.,thc1fe6977
-ham,Your parking ticket for Wednesday is ready. Show this code at the exit: 482913.,thc1fe6977
+ham,Gate change: your flight now leaves from gate 14. Boarding at 6:45 pm.,th6b183bcb
+ham,Gate change: your flight now leaves from gate 14. Boarding at 4 pm.,th6b183bcb
+ham,Your parking ticket for the 21st is ready. Show this code at the exit: 482913.,thc1fe6977
+ham,Your parking ticket for the 21st is ready. Show this code at the exit: 905127.,thc1fe6977
+ham,Your parking ticket for Monday is ready. Show this code at the exit: 730215.,thc1fe6977
+ham,Your parking ticket for Thursday is ready. Show this code at the exit: 238471.,thc1fe6977
+ham,Your parking ticket for Monday is ready. Show this code at the exit: 905127.,thc1fe6977
 ham,Your prize from the lucky draw at the school fair is a book voucher. Collect it from the office.,th9feedcac
-ham,"We won the bid! Contract value is ₹25,000. Celebrations on Wednesday.",thbc81c985
-ham,"We won the bid! Contract value is $12,500. Celebrations on Tuesday.",thbc81c985
-ham,"We won the bid! Contract value is Rs. 2,50,000. Celebrations on Saturday.",thbc81c985
-ham,We won the bid! Contract value is £75. Celebrations on Saturday.,thbc81c985
-ham,We won the bid! Contract value is AUD 380. Celebrations on Wednesday.,thbc81c985
-ham,"We won the bid! Contract value is ₹49,999. Celebrations on Thursday.",thbc81c985
-ham,Can you lend me 640 till Friday? I'll pay you back after salary.,tha8d837a4
+ham,"We won the bid! Contract value is £1,500. Celebrations on Saturday.",thbc81c985
+ham,"We won the bid! Contract value is $3,000. Celebrations on the 21st.",thbc81c985
+ham,We won the bid! Contract value is £250. Celebrations on Tuesday.,thbc81c985
+ham,"We won the bid! Contract value is Rs 1,999. Celebrations on Tuesday.",thbc81c985
+ham,"We won the bid! Contract value is ₹5,000. Celebrations on Tuesday.",thbc81c985
+ham,"We won the bid! Contract value is ₹1,49,000. Celebrations on Tuesday.",thbc81c985
+ham,"Can you lend me 1,200 till Friday? I'll pay you back after salary.",tha8d837a4
 ham,Can you lend me 75 till Friday? I'll pay you back after salary.,tha8d837a4
-ham,Can you lend me 499 till Friday? I'll pay you back after salary.,tha8d837a4
 ham,"Can you lend me 3,000 till Friday? I'll pay you back after salary.",tha8d837a4
 ham,Can you lend me 250 till Friday? I'll pay you back after salary.,tha8d837a4
+ham,Can you lend me 640 till Friday? I'll pay you back after salary.,tha8d837a4
 ham,"Dad sent the money for the fees, you can pay it tomorrow.",th0874c04c
-ham,The insurance agent will visit on Friday at 6:45 pm to inspect the car.,th65044d8a
-ham,The insurance agent will visit on the 21st at 11 to inspect the car.,th65044d8a
-ham,The insurance agent will visit on Friday at 9:15 am to inspect the car.,th65044d8a
-ham,The insurance agent will visit on Friday at 4 pm to inspect the car.,th65044d8a
-ham,The insurance agent will visit on Friday at 10:30 to inspect the car.,th65044d8a
-ham,The insurance agent will visit on the 21st at 10:30 to inspect the car.,th65044d8a
-ham,"Grandma is in hospital for a check-up, nothing serious. Visiting hours are 6:45 pm.",th2be96997
+ham,The insurance agent will visit on Saturday at 7 to inspect the car.,th65044d8a
+ham,The insurance agent will visit on Monday at 11 to inspect the car.,th65044d8a
+ham,The insurance agent will visit on 12 March at 11 to inspect the car.,th65044d8a
+ham,The insurance agent will visit on Wednesday at 7 to inspect the car.,th65044d8a
+ham,The insurance agent will visit on Monday at 6:45 pm to inspect the car.,th65044d8a
+ham,The insurance agent will visit on Wednesday at 9:15 am to inspect the car.,th65044d8a
 ham,"Grandma is in hospital for a check-up, nothing serious. Visiting hours are 9:15 am.",th2be96997
 ham,"Grandma is in hospital for a check-up, nothing serious. Visiting hours are 4 pm.",th2be96997
-ham,"Grandma is in hospital for a check-up, nothing serious. Visiting hours are 7.",th2be96997
-ham,Your OTP to confirm the payment of $500 is 482913. Don't share it with anyone.,thed77a79c
-ham,"Your OTP to confirm the payment of €1,000 is 482913. Don't share it with anyone.",thed77a79c
-ham,"Your OTP to confirm the payment of Rs. 9,999 is 664820. Don't share it with anyone.",thed77a79c
-ham,"Your OTP to confirm the payment of $12,500 is 730215. Don't share it with anyone.",thed77a79c
-ham,Your OTP to confirm the payment of AUD 380 is 730215. Don't share it with anyone.,thed77a79c
+ham,"Grandma is in hospital for a check-up, nothing serious. Visiting hours are 11.",th2be96997
+ham,"Grandma is in hospital for a check-up, nothing serious. Visiting hours are 10:30.",th2be96997
 ham,Your OTP to confirm the payment of $89.99 is 664820. Don't share it with anyone.,thed77a79c
-ham,Use 119384 to verify your email address. This code expires in 15 minutes.,th1e84c25a
+ham,Your OTP to confirm the payment of $89.99 is 482913. Don't share it with anyone.,thed77a79c
+ham,"Your OTP to confirm the payment of ₹49,999 is 905127. Don't share it with anyone.",thed77a79c
+ham,Your OTP to confirm the payment of $89.99 is 238471. Don't share it with anyone.,thed77a79c
+ham,"Your OTP to confirm the payment of £1,500 is 664820. Don't share it with anyone.",thed77a79c
+ham,"Your OTP to confirm the payment of $3,000 is 664820. Don't share it with anyone.",thed77a79c
+ham,Use 905127 to verify your email address. This code expires in 15 minutes.,th1e84c25a
 ham,Use 238471 to verify your email address. This code expires in 15 minutes.,th1e84c25a
+ham,Use 482913 to verify your email address. This code expires in 15 minutes.,th1e84c25a
+ham,Use 119384 to verify your email address. This code expires in 15 minutes.,th1e84c25a
 ham,Use 730215 to verify your email address. This code expires in 15 minutes.,th1e84c25a
-ham,Your delivery code is 664820. Share it only with the delivery agent at your door.,th5ca127f3
-ham,Your delivery code is 482913. Share it only with the delivery agent at your door.,th5ca127f3
-ham,Your delivery code is 119384. Share it only with the delivery agent at your door.,th5ca127f3
-ham,Your delivery code is 238471. Share it only with the delivery agent at your door.,th5ca127f3
-ham,Your delivery code is 730215. Share it only with the delivery agent at your door.,th5ca127f3
 ham,Your delivery code is 905127. Share it only with the delivery agent at your door.,th5ca127f3
-ham,"Aapka bill ₹1,49,000 ka ban gaya hai, Thursday tak bhar dena",th471b981b
-ham,"Aapka bill Rs. 2,50,000 ka ban gaya hai, 12 March tak bhar dena",th471b981b
-ham,"Aapka bill €450 ka ban gaya hai, Thursday tak bhar dena",th471b981b
-ham,"Aapka bill ₹49,999 ka ban gaya hai, Monday tak bhar dena",th471b981b
-ham,"Aapka bill £250 ka ban gaya hai, Monday tak bhar dena",th471b981b
-ham,"Aapka bill $500 ka ban gaya hai, 12 March tak bhar dena",th471b981b
+ham,Your delivery code is 664820. Share it only with the delivery agent at your door.,th5ca127f3
+ham,Your delivery code is 119384. Share it only with the delivery agent at your door.,th5ca127f3
+ham,Your delivery code is 730215. Share it only with the delivery agent at your door.,th5ca127f3
+ham,"Aapka bill €1,000 ka ban gaya hai, Monday tak bhar dena",th471b981b
+ham,"Aapka bill ₹25,000 ka ban gaya hai, Saturday tak bhar dena",th471b981b
+ham,"Aapka bill €450 ka ban gaya hai, the 21st tak bhar dena",th471b981b
+ham,"Aapka bill €1,000 ka ban gaya hai, Saturday tak bhar dena",th471b981b
+ham,"Aapka bill ₹49,999 ka ban gaya hai, Thursday tak bhar dena",th471b981b
+ham,"Aapka bill €450 ka ban gaya hai, Monday tak bhar dena",th471b981b
 ham,"EMI kat gayi hai is mahine ki, account check kar lena",th1e577b77
 ham,"Refund aa gaya mere account mein, thanks bhai",the5e6e625
-ham,"आपका रिफंड Rs. 2,50,000 आपके खाते में जमा कर दिया गया है।",thb1d6cb03
-ham,"आपका रिफंड Rs. 9,999 आपके खाते में जमा कर दिया गया है।",thb1d6cb03
-ham,"आपका रिफंड Rs 1,999 आपके खाते में जमा कर दिया गया है।",thb1d6cb03
-ham,"आपका रिफंड $3,000 आपके खाते में जमा कर दिया गया है।",thb1d6cb03
+ham,"आपका रिफंड ₹49,999 आपके खाते में जमा कर दिया गया है।",thb1d6cb03
+ham,"आपका रिफंड ₹5,000 आपके खाते में जमा कर दिया गया है।",thb1d6cb03
+ham,आपका रिफंड AUD 380 आपके खाते में जमा कर दिया गया है।,thb1d6cb03
+ham,आपका रिफंड $500 आपके खाते में जमा कर दिया गया है।,thb1d6cb03
 ham,आपका रिफंड £75 आपके खाते में जमा कर दिया गया है।,thb1d6cb03
-ham,"आपकी बीमा किस्त Rs 1,999 प्राप्त हो गई है। धन्यवाद।",thcf090030
-ham,"आपकी बीमा किस्त ₹5,000 प्राप्त हो गई है। धन्यवाद।",thcf090030
+ham,"आपकी बीमा किस्त Rs. 9,999 प्राप्त हो गई है। धन्यवाद।",thcf090030
 ham,आपकी बीमा किस्त $89.99 प्राप्त हो गई है। धन्यवाद।,thcf090030
-ham,आपकी बीमा किस्त £75 प्राप्त हो गई है। धन्यवाद।,thcf090030
+ham,"आपकी बीमा किस्त Rs 1,999 प्राप्त हो गई है। धन्यवाद।",thcf090030
+ham,आपकी बीमा किस्त €450 प्राप्त हो गई है। धन्यवाद।,thcf090030
+ham,"आपकी बीमा किस्त £1,500 प्राप्त हो गई है। धन्यवाद।",thcf090030
+ham,"आपकी बीमा किस्त ₹25,000 प्राप्त हो गई है। धन्यवाद।",thcf090030
 ham,"Kal bank jaana hai, passbook update karwani hai",th1e31ff82
-ham,"Su reembolso de Rs 1,999 ha sido procesado. Llegará en 3-5 días.",tha5f17338
-ham,"Su reembolso de Rs. 2,50,000 ha sido procesado. Llegará en 3-5 días.",tha5f17338
 ham,"Su reembolso de ₹25,000 ha sido procesado. Llegará en 3-5 días.",tha5f17338
-ham,"Su reembolso de ₹49,999 ha sido procesado. Llegará en 3-5 días.",tha5f17338
-ham,Su reembolso de £75 ha sido procesado. Llegará en 3-5 días.,tha5f17338
-ham,Hemos recibido su pago de $89.99. Gracias.,th10c7384a
-ham,"Hemos recibido su pago de £1,500. Gracias.",th10c7384a
-ham,"Hemos recibido su pago de ₹1,49,000. Gracias.",th10c7384a
-ham,"Hemos recibido su pago de ₹25,000. Gracias.",th10c7384a
+ham,Su reembolso de €450 ha sido procesado. Llegará en 3-5 días.,tha5f17338
+ham,"Su reembolso de $3,000 ha sido procesado. Llegará en 3-5 días.",tha5f17338
+ham,"Hemos recibido su pago de Rs. 9,999. Gracias.",th10c7384a
 ham,"Hemos recibido su pago de $1,250. Gracias.",th10c7384a
-ham,Votre remboursement de $89.99 a été effectué. Aucune action n'est requise.,tha4bc04b5
-ham,"Votre remboursement de €1,000 a été effectué. Aucune action n'est requise.",tha4bc04b5
-ham,"Votre remboursement de £1,500 a été effectué. Aucune action n'est requise.",tha4bc04b5
+ham,Hemos recibido su pago de £75. Gracias.,th10c7384a
+ham,Hemos recibido su pago de £250. Gracias.,th10c7384a
+ham,"Hemos recibido su pago de €1,000. Gracias.",th10c7384a
 ham,Votre remboursement de $500 a été effectué. Aucune action n'est requise.,tha4bc04b5
-ham,"Votre remboursement de ₹49,999 a été effectué. Aucune action n'est requise.",tha4bc04b5
-ham,"Nous avons bien reçu votre paiement de ₹5,000. Merci.",th682d5fb0
+ham,"Votre remboursement de ₹1,49,000 a été effectué. Aucune action n'est requise.",tha4bc04b5
+ham,"Votre remboursement de $1,250 a été effectué. Aucune action n'est requise.",tha4bc04b5
+ham,"Votre remboursement de ₹5,000 a été effectué. Aucune action n'est requise.",tha4bc04b5
+ham,Votre remboursement de AUD 380 a été effectué. Aucune action n'est requise.,tha4bc04b5
 ham,"Nous avons bien reçu votre paiement de ₹1,49,000. Merci.",th682d5fb0
 ham,"Nous avons bien reçu votre paiement de Rs 1,999. Merci.",th682d5fb0
+ham,"Nous avons bien reçu votre paiement de £1,500. Merci.",th682d5fb0
+ham,"Nous avons bien reçu votre paiement de ₹25,000. Merci.",th682d5fb0
+ham,Nous avons bien reçu votre paiement de AUD 380. Merci.,th682d5fb0
 ham,"Nous avons bien reçu votre paiement de $1,250. Merci.",th682d5fb0
-ham,"Nous avons bien reçu votre paiement de ₹49,999. Merci.",th682d5fb0
-ham,Nous avons bien reçu votre paiement de €450. Merci.,th682d5fb0
+ham,"Ihre Rückerstattung von €1,000 wurde veranlasst.",thd03ca679
 ham,"Ihre Rückerstattung von ₹25,000 wurde veranlasst.",thd03ca679
-ham,"Ihre Rückerstattung von Rs. 9,999 wurde veranlasst.",thd03ca679
-ham,"Ihre Rückerstattung von Rs. 2,50,000 wurde veranlasst.",thd03ca679
+ham,"Ihre Rückerstattung von $12,500 wurde veranlasst.",thd03ca679
+ham,Ihre Rückerstattung von £250 wurde veranlasst.,thd03ca679
 ham,Ihre Rückerstattung von €450 wurde veranlasst.,thd03ca679
-ham,"Wir haben Ihre Zahlung von $1,250 erhalten. Vielen Dank.",th0a4bfed1
+ham,"Wir haben Ihre Zahlung von ₹25,000 erhalten. Vielen Dank.",th0a4bfed1
+ham,Wir haben Ihre Zahlung von $500 erhalten. Vielen Dank.,th0a4bfed1
+ham,"Wir haben Ihre Zahlung von Rs. 9,999 erhalten. Vielen Dank.",th0a4bfed1
 ham,Wir haben Ihre Zahlung von £75 erhalten. Vielen Dank.,th0a4bfed1
-ham,"Wir haben Ihre Zahlung von €1,000 erhalten. Vielen Dank.",th0a4bfed1
-ham,"Wir haben Ihre Zahlung von £1,500 erhalten. Vielen Dank.",th0a4bfed1
-ham,"Wir haben Ihre Zahlung von ₹5,000 erhalten. Vielen Dank.",th0a4bfed1
-ham,Wir haben Ihre Zahlung von £250 erhalten. Vielen Dank.,th0a4bfed1
+ham,"Wir haben Ihre Zahlung von Rs 1,999 erhalten. Vielen Dank.",th0a4bfed1
+ham,Wir haben Ihre Zahlung von $89.99 erhalten. Vielen Dank.,th0a4bfed1
+ham,Seu reembolso de €450 foi processado.,th64284144
+ham,Seu reembolso de £75 foi processado.,th64284144
 ham,"Seu reembolso de €1,000 foi processado.",th64284144
-ham,"Seu reembolso de ₹5,000 foi processado.",th64284144
-ham,"Seu reembolso de £1,500 foi processado.",th64284144
-ham,"Seu reembolso de $12,500 foi processado.",th64284144
-ham,"Recebemos seu pagamento de Rs. 2,50,000. Obrigado!",thb467fe4b
-ham,Recebemos seu pagamento de £250. Obrigado!,thb467fe4b
+ham,"Seu reembolso de Rs. 9,999 foi processado.",th64284144
 ham,"Recebemos seu pagamento de $1,250. Obrigado!",thb467fe4b
 ham,Recebemos seu pagamento de €450. Obrigado!,thb467fe4b
-ham,"Recebemos seu pagamento de $3,000. Obrigado!",thb467fe4b
-ham,Recebemos seu pagamento de $500. Obrigado!,thb467fe4b
+ham,"Recebemos seu pagamento de £1,500. Obrigado!",thb467fe4b
+ham,"Recebemos seu pagamento de Rs 1,999. Obrigado!",thb467fe4b
+ham,"Recebemos seu pagamento de ₹49,999. Obrigado!",thb467fe4b
+ham,Recebemos seu pagamento de AUD 380. Obrigado!,thb467fe4b
+ham,Mum I got my new phone! Call me when you're home so I can show you the camera,the4ee54d7
+ham,"Dad I dropped my phone but it still works, just a cracked corner. Home by 6:45 pm",th5b5a9aa0
+ham,"Dad I dropped my phone but it still works, just a cracked corner. Home by 4 pm",th5b5a9aa0
+ham,"Dad I dropped my phone but it still works, just a cracked corner. Home by 9:15 am",th5b5a9aa0
+ham,"Dad I dropped my phone but it still works, just a cracked corner. Home by 11",th5b5a9aa0
+ham,"Can you pay the electrician when he comes? It should be about ₹25,000, cash is in the drawer",th58fd59bf
+ham,"Can you pay the electrician when he comes? It should be about €1,000, cash is in the drawer",th58fd59bf
+ham,"Can you pay the electrician when he comes? It should be about Rs 1,999, cash is in the drawer",th58fd59bf
+ham,"Can you pay the electrician when he comes? It should be about $3,000, cash is in the drawer",th58fd59bf
+ham,"Can you pay the electrician when he comes? It should be about Rs. 9,999, cash is in the drawer",th58fd59bf
+ham,"Can you pay the electrician when he comes? It should be about ₹49,999, cash is in the drawer",th58fd59bf
+ham,"I paid for the tickets, you owe me 3,000. No rush, give it to me on Wednesday",th27dac508
+ham,"I paid for the tickets, you owe me 640. No rush, give it to me on Friday",th27dac508
+ham,"I paid for the tickets, you owe me 1,200. No rush, give it to me on Tuesday",th27dac508
+ham,"I paid for the tickets, you owe me 1,200. No rush, give it to me on the 21st",th27dac508
+ham,"I paid for the tickets, you owe me 1,200. No rush, give it to me on Wednesday",th27dac508
+ham,"I paid for the tickets, you owe me 3,000. No rush, give it to me on Saturday",th27dac508
+ham,"Reached the airport safely, boarding in half an hour. Will call when I land",th991d58a8
+ham,"Grandpa's operation went well. He'll be in hospital till 12 March, visiting is from 10:30",th8dd28450
+ham,"Grandpa's operation went well. He'll be in hospital till Monday, visiting is from 9:15 am",th8dd28450
+ham,"Grandpa's operation went well. He'll be in hospital till Tuesday, visiting is from 6:45 pm",th8dd28450
+ham,"Grandpa's operation went well. He'll be in hospital till Thursday, visiting is from 6:45 pm",th8dd28450
+ham,"Grandpa's operation went well. He'll be in hospital till Tuesday, visiting is from 9:15 am",th8dd28450
+ham,"Grandpa's operation went well. He'll be in hospital till the 21st, visiting is from 9:15 am",th8dd28450
+ham,"Sorry, wrong number!",th2a03f1a8
+ham,"Hi, is this the dentist's office? I'd like to move my appointment to Monday",th1fcbd67b
+ham,"Hi, is this the dentist's office? I'd like to move my appointment to the 21st",th1fcbd67b
+ham,"Hi, is this the dentist's office? I'd like to move my appointment to Tuesday",th1fcbd67b
+ham,"Hi, is this the dentist's office? I'd like to move my appointment to Thursday",th1fcbd67b
+ham,"Hi, is this the dentist's office? I'd like to move my appointment to Friday",th1fcbd67b
+ham,"Hi Emily, it was great meeting you at the workshop. Here's my number, let's grab coffee sometime",th551c0696
+ham,"Hi Vikram, it was great meeting you at the workshop. Here's my number, let's grab coffee sometime",th551c0696
+ham,"Hi Priya, it was great meeting you at the workshop. Here's my number, let's grab coffee sometime",th551c0696
+ham,"Hi Fatima, it was great meeting you at the workshop. Here's my number, let's grab coffee sometime",th551c0696
+ham,"Hi Ananya, it was great meeting you at the workshop. Here's my number, let's grab coffee sometime",th551c0696
+ham,"Hi Lucas, it was great meeting you at the workshop. Here's my number, let's grab coffee sometime",th551c0696
+ham,"Hello, I got your number from Arjun. I'm looking for a maths tutor for my daughter, are you available on weekends?",th9e1af31d
+ham,"Hello, I got your number from David. I'm looking for a maths tutor for my daughter, are you available on weekends?",th9e1af31d
+ham,"Hello, I got your number from Emily. I'm looking for a maths tutor for my daughter, are you available on weekends?",th9e1af31d
+ham,"Hello, I got your number from Sarah. I'm looking for a maths tutor for my daughter, are you available on weekends?",th9e1af31d
+ham,"Hello, I got your number from James. I'm looking for a maths tutor for my daughter, are you available on weekends?",th9e1af31d
+ham,"Hello, I got your number from Rahul. I'm looking for a maths tutor for my daughter, are you available on weekends?",th9e1af31d
+ham,"Hey, this is Fatima from the hiking group. Are you coming on Saturday?",th0c736390
+ham,"Hey, this is Emily from the hiking group. Are you coming on Wednesday?",th0c736390
+ham,"Hey, this is Michael from the hiking group. Are you coming on Monday?",th0c736390
+ham,"Hey, this is Carlos from the hiking group. Are you coming on Saturday?",th0c736390
+ham,"Hey, this is Lucas from the hiking group. Are you coming on the 21st?",th0c736390
+ham,"Hey, this is Neha from the hiking group. Are you coming on Thursday?",th0c736390
+ham,Good morning! Did you sleep well? Breakfast at 6:45 pm?,th2301e0e6
+ham,Good morning! Did you sleep well? Breakfast at 9:15 am?,th2301e0e6
+ham,Good morning! Did you sleep well? Breakfast at 4 pm?,th2301e0e6
+ham,Good morning! Did you sleep well? Breakfast at 10:30?,th2301e0e6
+ham,"I love you, drive safely and text me when you get there",th1a3d3ab9
+ham,What do you think about index funds? I've been reading about them and want your opinion,th1c13c2da
+ham,"Bitcoin fell again today lol, glad I never bought any",th859a021f
+ham,Are you at your desk? Quick question about the slides,th498f3b7e
+ham,"We're collecting for Vikram's farewell gift, add whatever you like to the envelope at reception",th255ee3bb
+ham,"We're collecting for Meera's farewell gift, add whatever you like to the envelope at reception",th255ee3bb
+ham,"We're collecting for James's farewell gift, add whatever you like to the envelope at reception",th255ee3bb
+ham,"We're collecting for Michael's farewell gift, add whatever you like to the envelope at reception",th255ee3bb
+ham,"I got you a gift card for your birthday, hope you like the bookshop!",th10dac4a7
+ham,"Please process the attached invoice of $3,000 under the usual purchase order. Due date is the 21st. Thanks",thec38081f
+ham,"Please process the attached invoice of Rs. 9,999 under the usual purchase order. Due date is Monday. Thanks",thec38081f
+ham,"Please process the attached invoice of Rs. 9,999 under the usual purchase order. Due date is Tuesday. Thanks",thec38081f
+ham,Please process the attached invoice of £75 under the usual purchase order. Due date is Wednesday. Thanks,thec38081f
+ham,Please process the attached invoice of £75 under the usual purchase order. Due date is Saturday. Thanks,thec38081f
+ham,Please process the attached invoice of $500 under the usual purchase order. Due date is Saturday. Thanks,thec38081f
+ham,"I'm in a meeting, will call you back in an hour",thaf1a7aa5
+ham,"Hi team, the interview is on Wednesday at 9:15 am in room 4. The candidate's CV is attached",th1a707ad8
+ham,"Hi team, the interview is on Wednesday at 6:45 pm in room 4. The candidate's CV is attached",th1a707ad8
+ham,"Hi team, the interview is on Tuesday at 9:15 am in room 4. The candidate's CV is attached",th1a707ad8
+ham,"Hi team, the interview is on Monday at 6:45 pm in room 4. The candidate's CV is attached",th1a707ad8
+ham,"Hi team, the interview is on the 21st at 9:15 am in room 4. The candidate's CV is attached",th1a707ad8
+ham,Your interview for the analyst role is scheduled for Tuesday at 10:30. Reply if you need another slot. There is no fee at any stage,tha18a9030
+ham,Your interview for the analyst role is scheduled for Thursday at 10:30. Reply if you need another slot. There is no fee at any stage,tha18a9030
+ham,Your interview for the analyst role is scheduled for Wednesday at 7. Reply if you need another slot. There is no fee at any stage,tha18a9030
+ham,Your interview for the analyst role is scheduled for Friday at 11. Reply if you need another slot. There is no fee at any stage,tha18a9030
+ham,Your interview for the analyst role is scheduled for Tuesday at 9:15 am. Reply if you need another slot. There is no fee at any stage,tha18a9030
+ham,Your interview for the analyst role is scheduled for the 21st at 4 pm. Reply if you need another slot. There is no fee at any stage,tha18a9030
+ham,"The flat is available from Wednesday. Come and see it any evening after 11, no payment needed before viewing",th1bdf0644
+ham,"The flat is available from Monday. Come and see it any evening after 11, no payment needed before viewing",th1bdf0644
+ham,"The flat is available from Friday. Come and see it any evening after 9:15 am, no payment needed before viewing",th1bdf0644
+ham,"The flat is available from Thursday. Come and see it any evening after 9:15 am, no payment needed before viewing",th1bdf0644
+ham,"The flat is available from 12 March. Come and see it any evening after 11, no payment needed before viewing",th1bdf0644
+ham,"The flat is available from Thursday. Come and see it any evening after 4 pm, no payment needed before viewing",th1bdf0644
+ham,"Rent received, thank you. I'll send the receipt tonight",thabc4da6e
+ham,Is the sofa still for sale? I can come and see it on Thursday and pay cash,tha7d4ecdb
+ham,Is the sofa still for sale? I can come and see it on Tuesday and pay cash,tha7d4ecdb
+ham,Is the sofa still for sale? I can come and see it on Monday and pay cash,tha7d4ecdb
+ham,"Yes the bike is available. Come take a test ride tomorrow, price is slightly negotiable",th4338a8d0
+ham,"Your deposit of ₹1,49,000 will be returned within 10 days after we inspect the room",tha0c8044d
+ham,"Your deposit of ₹25,000 will be returned within 10 days after we inspect the room",tha0c8044d
+ham,"Your deposit of Rs 1,999 will be returned within 10 days after we inspect the room",tha0c8044d
+ham,Your deposit of $500 will be returned within 10 days after we inspect the room,tha0c8044d
+ham,"Your deposit of $1,250 will be returned within 10 days after we inspect the room",tha0c8044d
+ham,"Your deposit of €1,000 will be returned within 10 days after we inspect the room",tha0c8044d
+ham,"119384 is your Netflix verification code. Never share it, our staff will never ask for it.",th401c1969
+ham,"905127 is your Disney+ verification code. Never share it, our staff will never ask for it.",th401c1969
+ham,"664820 is your Facebook verification code. Never share it, our staff will never ask for it.",th401c1969
+ham,"482913 is your Microsoft verification code. Never share it, our staff will never ask for it.",th401c1969
+ham,"664820 is your Amazon Prime verification code. Never share it, our staff will never ask for it.",th401c1969
+ham,"482913 is your Google verification code. Never share it, our staff will never ask for it.",th401c1969
+ham,"OTP 730215 for transaction of ₹25,000 on your Wells Fargo card. If not you, call the number on the back of your card.",th952324e6
+ham,"OTP 238471 for transaction of $12,500 on your HDFC Bank card. If not you, call the number on the back of your card.",th952324e6
+ham,"OTP 482913 for transaction of Rs 1,999 on your Bank of Baroda card. If not you, call the number on the back of your card.",th952324e6
+ham,"OTP 482913 for transaction of £250 on your HSBC card. If not you, call the number on the back of your card.",th952324e6
+ham,"OTP 119384 for transaction of $1,250 on your Bank of Baroda card. If not you, call the number on the back of your card.",th952324e6
+ham,"OTP 905127 for transaction of $500 on your Barclays card. If not you, call the number on the back of your card.",th952324e6
+ham,"Your one-time password is 482913, valid for 5 minutes. Do not disclose it to anyone.",th1867a766
+ham,"Your one-time password is 119384, valid for 5 minutes. Do not disclose it to anyone.",th1867a766
+ham,"Your one-time password is 905127, valid for 5 minutes. Do not disclose it to anyone.",th1867a766
+ham,"New login to YouTube Premium from Chrome on Windows. If it was you, there's nothing to do.",th3f9b3b30
+ham,"New login to Apple from Chrome on Windows. If it was you, there's nothing to do.",th3f9b3b30
+ham,"New login to Spotify from Chrome on Windows. If it was you, there's nothing to do.",th3f9b3b30
+ham,"New login to Hotstar from Chrome on Windows. If it was you, there's nothing to do.",th3f9b3b30
+ham,"New login to Facebook from Chrome on Windows. If it was you, there's nothing to do.",th3f9b3b30
+ham,"New login to Google from Chrome on Windows. If it was you, there's nothing to do.",th3f9b3b30
+ham,"Your Spotify password was changed on Wednesday. If you did not do this, open the app and go to Security.",th845f8510
+ham,"Your YouTube Premium password was changed on Saturday. If you did not do this, open the app and go to Security.",th845f8510
+ham,"Your Apple password was changed on Wednesday. If you did not do this, open the app and go to Security.",th845f8510
+ham,"Your Apple password was changed on Thursday. If you did not do this, open the app and go to Security.",th845f8510
+ham,"Your Hotstar password was changed on Saturday. If you did not do this, open the app and go to Security.",th845f8510
+ham,"Your Netflix password was changed on Tuesday. If you did not do this, open the app and go to Security.",th845f8510
+ham,"HDFC Bank: a card payment of ₹1,49,000 was declined due to insufficient balance.",thc1efc510
+ham,"Bank of Baroda: a card payment of ₹1,49,000 was declined due to insufficient balance.",thc1efc510
+ham,ICICI Bank: a card payment of $500 was declined due to insufficient balance.,thc1efc510
+ham,"HDFC Bank: a card payment of ₹25,000 was declined due to insufficient balance.",thc1efc510
+ham,"NatWest: a card payment of Rs. 2,50,000 was declined due to insufficient balance.",thc1efc510
+ham,Yes Bank: a card payment of $500 was declined due to insufficient balance.,thc1efc510
+ham,"Barclays will never ask for your PIN, OTP or password. Stay alert to scam calls.",thf45c6059
+ham,"Citi will never ask for your PIN, OTP or password. Stay alert to scam calls.",thf45c6059
+ham,"Chase will never ask for your PIN, OTP or password. Stay alert to scam calls.",thf45c6059
+ham,"Kotak Bank will never ask for your PIN, OTP or password. Stay alert to scam calls.",thf45c6059
+ham,"Punjab National Bank will never ask for your PIN, OTP or password. Stay alert to scam calls.",thf45c6059
+ham,Beware of digital arrest scams. No police officer arrests anyone over a video call. Report on 1930.,th31b0e15e
+ham,"You requested a SIM replacement. If you did not, visit your nearest store with ID.",th1f681f9c
+ham,"You asked to raise your card limit to Rs. 9,999. The request is approved and active from the 21st.",thd1ba92d0
+ham,"You asked to raise your card limit to $1,250. The request is approved and active from 12 March.",thd1ba92d0
+ham,"You asked to raise your card limit to $3,000. The request is approved and active from Friday.",thd1ba92d0
+ham,You asked to raise your card limit to AUD 380. The request is approved and active from Tuesday.,thd1ba92d0
+ham,You asked to raise your card limit to $500. The request is approved and active from Friday.,thd1ba92d0
+ham,"You asked to raise your card limit to Rs 1,999. The request is approved and active from Thursday.",thd1ba92d0
+ham,"Your fixed deposit of ₹25,000 matures on the 21st. It will renew automatically unless you change it in net banking.",th07a699d1
+ham,Your fixed deposit of AUD 380 matures on Thursday. It will renew automatically unless you change it in net banking.,th07a699d1
+ham,"Your fixed deposit of ₹1,49,000 matures on Monday. It will renew automatically unless you change it in net banking.",th07a699d1
+ham,"Your fixed deposit of $3,000 matures on 12 March. It will renew automatically unless you change it in net banking.",th07a699d1
+ham,"Your fixed deposit of ₹49,999 matures on 12 March. It will renew automatically unless you change it in net banking.",th07a699d1
+ham,"Your fixed deposit of $3,000 matures on Tuesday. It will renew automatically unless you change it in net banking.",th07a699d1
+ham,"Salary of Rs 1,999 credited to A/c XX7764 on Saturday. Available balance can be seen in the app.",thbc7d4467
+ham,"Salary of £1,500 credited to A/c XX1150 on Monday. Available balance can be seen in the app.",thbc7d4467
+ham,"Salary of ₹1,49,000 credited to A/c XX4821 on Monday. Available balance can be seen in the app.",thbc7d4467
+ham,"Salary of ₹1,49,000 credited to A/c XX7764 on 12 March. Available balance can be seen in the app.",thbc7d4467
+ham,"Salary of £1,500 credited to A/c XX0937 on the 21st. Available balance can be seen in the app.",thbc7d4467
+ham,"Salary of ₹49,999 credited to A/c XX4821 on Thursday. Available balance can be seen in the app.",thbc7d4467
+ham,"We missed you today. We'll try the delivery again tomorrow, nothing to pay. https://tools.usps.com/go/TrackConfirmAction",thd864c8aa
+ham,"We missed you today. We'll try the delivery again tomorrow, nothing to pay. https://www.royalmail.com/track-your-item",thd864c8aa
+ham,"We missed you today. We'll try the delivery again tomorrow, nothing to pay. https://www.ups.com/track",thd864c8aa
+ham,"We missed you today. We'll try the delivery again tomorrow, nothing to pay. https://www.dhl.com/in-en/home/tracking.html",thd864c8aa
+ham,"Your income tax refund of ₹49,999 has been credited to your account ending 4821.",the11cabdd
+ham,Your income tax refund of $89.99 has been credited to your account ending 0937.,the11cabdd
+ham,Your income tax refund of €450 has been credited to your account ending 7764.,the11cabdd
+ham,Your income tax refund of AUD 380 has been credited to your account ending 0937.,the11cabdd
+ham,Your income tax refund of £250 has been credited to your account ending 0937.,the11cabdd
+ham,"Your income tax refund of Rs. 9,999 has been credited to your account ending 7764.",the11cabdd
+ham,"Your electricity bill for this month is $1,250, due 12 March. Pay in the app, at the office or by auto-pay.",th342d383b
+ham,"Your electricity bill for this month is $89.99, due Saturday. Pay in the app, at the office or by auto-pay.",th342d383b
+ham,"Your electricity bill for this month is €1,000, due Saturday. Pay in the app, at the office or by auto-pay.",th342d383b
+ham,"Your electricity bill for this month is $1,250, due Thursday. Pay in the app, at the office or by auto-pay.",th342d383b
+ham,"Your electricity bill for this month is Rs. 2,50,000, due 12 March. Pay in the app, at the office or by auto-pay.",th342d383b
+ham,"Your electricity bill for this month is £1,500, due the 21st. Pay in the app, at the office or by auto-pay.",th342d383b
+ham,Planned power cut in your area on Saturday from 11 for line maintenance.,thca29d166
+ham,Planned power cut in your area on Thursday from 4 pm for line maintenance.,thca29d166
+ham,Planned power cut in your area on 12 March from 11 for line maintenance.,thca29d166
+ham,Planned power cut in your area on Monday from 10:30 for line maintenance.,thca29d166
+ham,Planned power cut in your area on Wednesday from 10:30 for line maintenance.,thca29d166
+ham,Planned power cut in your area on Thursday from 7 for line maintenance.,thca29d166
+ham,Your loan application was not approved this time. You can apply again after six months.,th41fb4fac
+ham,Your subscription renews on Saturday for $89.99. You can cancel any time from your account page: https://www.dhl.com/in-en/home/tracking.html,th72b4e46d
+ham,Your subscription renews on 12 March for AUD 380. You can cancel any time from your account page: https://www.netflix.com/account,th72b4e46d
+ham,Your subscription renews on 12 March for $89.99. You can cancel any time from your account page: https://www.dhl.com/in-en/home/tracking.html,th72b4e46d
+ham,"Your subscription renews on Saturday for $12,500. You can cancel any time from your account page: https://www.flipkart.com/account/orders",th72b4e46d
+ham,Your subscription renews on Friday for $89.99. You can cancel any time from your account page: https://www.fedex.com/en-us/tracking.html,th72b4e46d
+ham,"Your subscription renews on 12 March for £1,500. You can cancel any time from your account page: https://www.amazon.in/gp/your-account/order-history",th72b4e46d
+ham,"Thank you for your donation of ₹1,49,000. Your 80G receipt is attached.",th1009bd19
+ham,"Thank you for your donation of Rs. 2,50,000. Your 80G receipt is attached.",th1009bd19
+ham,"Thank you for your donation of ₹5,000. Your 80G receipt is attached.",th1009bd19
+ham,"Thank you for your donation of Rs. 9,999. Your 80G receipt is attached.",th1009bd19
+ham,Thank you for your donation of £250. Your 80G receipt is attached.,th1009bd19
+ham,"Pipeline failed on the release branch, logs here: https://meet.google.com/abc-defg-hij",thbd150128
+ham,"Pipeline failed on the release branch, logs here: https://en.wikipedia.org/wiki/Phishing",thbd150128
+ham,"Pipeline failed on the release branch, logs here: https://www.bbcgoodfood.com/recipes/easy-pancakes",thbd150128
+ham,"Pipeline failed on the release branch, logs here: https://www.linkedin.com/feed/update/7123",thbd150128
+ham,"Pipeline failed on the release branch, logs here: https://zoom.us/j/88233110",thbd150128
+ham,"Merged your PR, thanks! https://www.bbcgoodfood.com/recipes/easy-pancakes",thd2f4e944
+ham,"Merged your PR, thanks! https://github.com/team/webapp/pull/42",thd2f4e944
+ham,"Merged your PR, thanks! https://www.youtube.com/watch?v=Xk2pQ7",thd2f4e944
+ham,"Merged your PR, thanks! https://zoom.us/j/88233110",thd2f4e944
+ham,Someone commented on your post: https://www.linkedin.com/feed/update/7123,th6d394f67
+ham,Someone commented on your post: https://zoom.us/j/88233110,th6d394f67
+ham,Someone commented on your post: https://calendar.google.com/calendar/event?eid=abc,th6d394f67
+ham,Someone commented on your post: https://meet.google.com/abc-defg-hij,th6d394f67
+ham,Someone commented on your post: https://github.com/team/webapp/pull/42,th6d394f67
+ham,Someone commented on your post: https://en.wikipedia.org/wiki/Phishing,th6d394f67
+ham,Joining link for 4 pm: https://www.linkedin.com/feed/update/7123,th6603ade4
+ham,Joining link for 6:45 pm: https://calendar.google.com/calendar/event?eid=abc,th6603ade4
+ham,Joining link for 9:15 am: https://meet.google.com/abc-defg-hij,th6603ade4
+ham,Joining link for 10:30: https://en.wikipedia.org/wiki/Phishing,th6603ade4
+ham,Joining link for 11: https://en.wikipedia.org/wiki/Phishing,th6603ade4
+ham,Joining link for 6:45 pm: https://docs.google.com/document/d/1aBcD,th6603ade4
+ham,आपका ओटीपी 238471 है। इसे किसी के साथ साझा न करें।,th870ce14b
+ham,आपका ओटीपी 905127 है। इसे किसी के साथ साझा न करें।,th870ce14b
+ham,आपका ओटीपी 119384 है। इसे किसी के साथ साझा न करें।,th870ce14b
+ham,आपके खाते में $89.99 वेतन जमा हुआ है।,th7c330bfa
+ham,"आपके खाते में ₹49,999 वेतन जमा हुआ है।",th7c330bfa
+ham,"आपके खाते में $1,250 वेतन जमा हुआ है।",th7c330bfa
+ham,"आपके खाते में ₹1,49,000 वेतन जमा हुआ है।",th7c330bfa
+ham,"आपके खाते में Rs. 9,999 वेतन जमा हुआ है।",th7c330bfa
+ham,आपके खाते में AUD 380 वेतन जमा हुआ है।,th7c330bfa
+ham,कल बिजली मरम्मत के कारण 9:15 am बजे से दो घंटे बंद रहेगी।,thfc4376b5
+ham,कल बिजली मरम्मत के कारण 4 pm बजे से दो घंटे बंद रहेगी।,thfc4376b5
+ham,कल बिजली मरम्मत के कारण 11 बजे से दो घंटे बंद रहेगी।,thfc4376b5
+ham,कल बिजली मरम्मत के कारण 10:30 बजे से दो घंटे बंद रहेगी।,thfc4376b5
+ham,पुलिस सत्यापन के लिए Friday को थाने में अपने मूल दस्तावेज़ लेकर आएं।,thc85ead7e
+ham,पुलिस सत्यापन के लिए Wednesday को थाने में अपने मूल दस्तावेज़ लेकर आएं।,thc85ead7e
+ham,पुलिस सत्यापन के लिए Monday को थाने में अपने मूल दस्तावेज़ लेकर आएं।,thc85ead7e
+ham,पुलिस सत्यापन के लिए 12 March को थाने में अपने मूल दस्तावेज़ लेकर आएं।,thc85ead7e
+ham,आपका गैस सिलेंडर कल पहुँचाया जाएगा। भुगतान डिलीवरी पर करें।,th6f6507b8
+ham,"Papa main hostel pahunch gaya, sab theek hai, raat ko call karta hoon",thbe8b25eb
+ham,"Doctor ne bola sab normal hai, dawai do din aur leni hai",tha41ae300
+ham,"Bank ka kaam ho gaya, passbook le aaya hoon",the0e50659
+ham,"Order aa gaya, delivery wale ko cash de diya",th1cc8eadf
+ham,"Hola mamá, ya llegué a casa. Mañana te llamo.",the76c5b87
+ham,Tu código de verificación es 119384. No lo compartas con nadie.,th0b076d25
+ham,Tu código de verificación es 238471. No lo compartas con nadie.,th0b076d25
+ham,Tu código de verificación es 730215. No lo compartas con nadie.,th0b076d25
+ham,Tu código de verificación es 905127. No lo compartas con nadie.,th0b076d25
+ham,Su pedido ha salido del almacén y llegará el Thursday. No tiene que pagar nada.,th0ffae574
+ham,Su pedido ha salido del almacén y llegará el Saturday. No tiene que pagar nada.,th0ffae574
+ham,Su pedido ha salido del almacén y llegará el the 21st. No tiene que pagar nada.,th0ffae574
+ham,Su pedido ha salido del almacén y llegará el 12 March. No tiene que pagar nada.,th0ffae574
+ham,Su pedido ha salido del almacén y llegará el Tuesday. No tiene que pagar nada.,th0ffae574
+ham,Su pedido ha salido del almacén y llegará el Friday. No tiene que pagar nada.,th0ffae574
+ham,¿Me pasas el número de Carlos? Cambié de móvil y perdí los contactos.,th5a26fec7
+ham,¿Me pasas el número de Aisha? Cambié de móvil y perdí los contactos.,th5a26fec7
+ham,¿Me pasas el número de Neha? Cambié de móvil y perdí los contactos.,th5a26fec7
+ham,¿Me pasas el número de Lucas? Cambié de móvil y perdí los contactos.,th5a26fec7
+ham,¿Me pasas el número de Arjun? Cambié de móvil y perdí los contactos.,th5a26fec7
+ham,"Coucou maman, j'ai un nouveau téléphone, on s'appelle ce soir ?",thd6d6a435
+ham,Votre code est 482913. Ne le communiquez à personne.,th49d6bccf
+ham,Votre code est 730215. Ne le communiquez à personne.,th49d6bccf
+ham,Votre code est 664820. Ne le communiquez à personne.,th49d6bccf
+ham,Votre code est 905127. Ne le communiquez à personne.,th49d6bccf
+ham,"Votre facture de $1,250 est disponible dans votre espace client. Prélèvement le Saturday.",th9e295366
+ham,"Votre facture de Rs. 9,999 est disponible dans votre espace client. Prélèvement le Wednesday.",th9e295366
+ham,Votre facture de $89.99 est disponible dans votre espace client. Prélèvement le the 21st.,th9e295366
+ham,Votre facture de AUD 380 est disponible dans votre espace client. Prélèvement le 12 March.,th9e295366
+ham,Votre facture de $500 est disponible dans votre espace client. Prélèvement le Friday.,th9e295366
+ham,"Votre facture de $3,000 est disponible dans votre espace client. Prélèvement le Saturday.",th9e295366
+ham,"Hallo Mama, bin gut angekommen, ich rufe dich später an.",thf0f5b832
+ham,Ihre TAN lautet 238471. Geben Sie sie niemals weiter.,th5b60ae58
+ham,Ihre TAN lautet 905127. Geben Sie sie niemals weiter.,th5b60ae58
+ham,Ihre TAN lautet 664820. Geben Sie sie niemals weiter.,th5b60ae58
+ham,Ihre TAN lautet 119384. Geben Sie sie niemals weiter.,th5b60ae58
+ham,Ihre TAN lautet 482913. Geben Sie sie niemals weiter.,th5b60ae58
+ham,Ihre Rechnung über $89.99 wird am the 21st abgebucht. Sie müssen nichts tun.,tha2decf8b
+ham,"Ihre Rechnung über ₹5,000 wird am Monday abgebucht. Sie müssen nichts tun.",tha2decf8b
+ham,Ihre Rechnung über AUD 380 wird am Friday abgebucht. Sie müssen nichts tun.,tha2decf8b
+ham,"Ihre Rechnung über Rs. 2,50,000 wird am Saturday abgebucht. Sie müssen nichts tun.",tha2decf8b
+ham,Ihre Rechnung über $89.99 wird am Thursday abgebucht. Sie müssen nichts tun.,tha2decf8b
+ham,Ihre Rechnung über $500 wird am Tuesday abgebucht. Sie müssen nichts tun.,tha2decf8b
+ham,Das Paket wurde heute beim Nachbarn abgegeben.,th4464165a
+ham,"Oi mãe, cheguei bem. Te ligo mais tarde!",th5fe018e2
+ham,Seu código de acesso é 664820. Não compartilhe com ninguém.,thffdb6d22
+ham,Seu código de acesso é 238471. Não compartilhe com ninguém.,thffdb6d22
+ham,Seu código de acesso é 905127. Não compartilhe com ninguém.,thffdb6d22
+ham,Seu código de acesso é 482913. Não compartilhe com ninguém.,thffdb6d22
+ham,Seu código de acesso é 119384. Não compartilhe com ninguém.,thffdb6d22
+ham,"Sua fatura de $1,250 vence em Wednesday. Consulte no aplicativo.",tha37369e6
+ham,Sua fatura de £250 vence em 12 March. Consulte no aplicativo.,tha37369e6
+ham,"Sua fatura de $3,000 vence em Saturday. Consulte no aplicativo.",tha37369e6
+ham,"Sua fatura de $3,000 vence em 12 March. Consulte no aplicativo.",tha37369e6
+ham,"Sua fatura de ₹1,49,000 vence em Saturday. Consulte no aplicativo.",tha37369e6
+ham,"Sua fatura de Rs. 2,50,000 vence em Wednesday. Consulte no aplicativo.",tha37369e6
+ham,"Ciao mamma, sono arrivato, ti chiamo dopo cena.",th8d13a731
+ham,Il tuo ordine è stato spedito e arriverà Wednesday.,thc8053692
+ham,Il tuo ordine è stato spedito e arriverà 12 March.,thc8053692
+ham,Il tuo ordine è stato spedito e arriverà Friday.,thc8053692
+ham,Il tuo ordine è stato spedito e arriverà Thursday.,thc8053692
+ham,Il tuo ordine è stato spedito e arriverà Saturday.,thc8053692
