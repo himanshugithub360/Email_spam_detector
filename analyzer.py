@@ -23,7 +23,9 @@ from __future__ import annotations
 
 from email_tools import ParsedEmail, looks_like_email, parse_email
 from scam_signals import (
+    CAREFUL_EXT,
     FREE_MAIL,
+    PROGRAM_EXT,
     RISKY_FILE_EXT,
     Signal,
     analyze_url,
@@ -191,6 +193,12 @@ class Analyzer:
             risk = min(risk, 0.3 * threshold)
             signals = [s for s in signals if s.id not in WORDING_ONLY and s.id != "official_links"] + [notice]
             n_flags = 0
+        if mail:
+            files = {a.extension for a in mail.attachments}
+            if files & PROGRAM_EXT:
+                risk = max(risk, threshold)
+            elif files & CAREFUL_EXT:
+                risk = max(risk, 0.7 * threshold)
         level = risk_level(risk, threshold)
         is_spam = risk >= threshold
 

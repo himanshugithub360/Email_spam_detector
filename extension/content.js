@@ -1,7 +1,7 @@
 // Gmail + Outlook web: a "Check this email" button. Nothing is read or sent until it's clicked.
 (() => {
   if (window.top !== window || document.getElementById("spamfinder-host")) return;
-  const { CSS, LOGO, el, state, result } = globalThis.SFRender;
+  const { CSS, LOGO, el, state, result, buildEmail } = globalThis.SFRender;
   const isGmail = location.hostname === "mail.google.com";
   const MAX_HTML = 150000;
 
@@ -63,7 +63,17 @@
       fromAddr: from ? from.getAttribute("email") : "",
       subject: subject ? subject.textContent : "",
       body,
+      files: gmailFiles(body.closest("div.adn") || body.parentElement),
     };
+  }
+
+  // Attachment names only. Gmail marks each one as download_url="type:name:address".
+  function gmailFiles(msg) {
+    const names = [...msg.querySelectorAll("[download_url]")].map((n) => {
+      const name = (n.getAttribute("download_url") || "").split(":")[1] || "file";
+      try { return decodeURIComponent(name); } catch { return name; }
+    });
+    return [...new Set(names)];
   }
 
   function readOutlook() {
@@ -92,8 +102,7 @@
     const headers = [];
     if (mail.fromAddr) headers.push(`From: ${clean(mail.fromName) ? `"${clean(mail.fromName).replace(/"/g, "")}" ` : ""}<${clean(mail.fromAddr)}>`);
     headers.push(`Subject: ${clean(mail.subject) || "(no subject)"}`);
-    headers.push("MIME-Version: 1.0", "Content-Type: text/html; charset=utf-8");
-    return { text: `${headers.join("\r\n")}\r\n\r\n${bodyHtml(mail.body)}`, what: "this email" };
+    return { text: buildEmail(headers, bodyHtml(mail.body), mail.files), what: "this email" };
   }
 
   // ------------------------------------------------------------------ UI (closed shadow root)
@@ -151,6 +160,16 @@
   document.documentElement.append(host);
 
   let busy = false;
+  let page = 0; // changes when another email is opened, so an old result is never shown for it
+  let lastUrl = location.href;
+  setInterval(() => {
+    if (location.href === lastUrl) return;
+    lastUrl = location.href;
+    page += 1;
+    busy = false;
+    panel.hidden = true;
+    body.replaceChildren();
+  }, 500);
   async function run() {
     panel.hidden = false;
     if (busy) return;
@@ -161,18 +180,20 @@
       return;
     }
     busy = true;
+    const mine = page;
+    const show = (node) => { if (mine === page) body.replaceChildren(node); };
     body.replaceChildren(state("working", `Checking ${msg.what}…`));
     close.focus();
-    const slow = setTimeout(() => body.replaceChildren(
+    const slow = setTimeout(() => show(
       state("working", "Waking up the checker. The first check after a quiet spell can take up to a minute.")), 6000);
     try {
       const res = await chrome.runtime.sendMessage({ type: "analyze", text: msg.text });
-      body.replaceChildren(res && res.ok ? result(res.result) : state("error", (res && res.error) || "Something went wrong."));
+      show(res && res.ok ? result(res.result) : state("error", (res && res.error) || "Something went wrong."));
     } catch {
-      body.replaceChildren(state("error", "SpamFinder was updated. Reload this page and try again."));
+      show(state("error", "SpamFinder was updated. Reload this page and try again."));
     } finally {
       clearTimeout(slow);
-      busy = false;
+      if (mine === page) busy = false;
     }
   }
 

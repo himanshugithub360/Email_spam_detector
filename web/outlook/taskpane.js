@@ -1,7 +1,7 @@
 // SpamFinder task pane for Outlook (web, new Outlook, desktop, mobile).
 // Reads the open email only when "Check this email" is pressed, and sends it to this same server.
 (() => {
-  const { CSS, LOGO, state, result } = globalThis.SFRender;
+  const { CSS, LOGO, state, result, buildEmail } = globalThis.SFRender;
   const sheet = document.createElement("style");
   sheet.textContent = CSS;
   document.head.append(sheet);
@@ -48,8 +48,9 @@
     const addr = clean(from.emailAddress);
     const headers = [];
     if (addr) headers.push(`From: ${name ? `"${name}" ` : ""}<${addr}>`);
-    headers.push(`Subject: ${clean(item.subject) || "(no subject)"}`, "MIME-Version: 1.0", "Content-Type: text/html; charset=utf-8");
-    return `${headers.join("\r\n")}\r\n\r\n${simplify(unwrapSafeLinks(await bodyHtml(item)))}`;
+    headers.push(`Subject: ${clean(item.subject) || "(no subject)"}`);
+    const files = (item.attachments || []).filter((a) => !a.isInline).map((a) => a.name || "file");
+    return buildEmail(headers, simplify(unwrapSafeLinks(await bodyHtml(item))), files);
   }
 
   // Same fields the browser extension shows.
@@ -57,6 +58,7 @@
     return {
       level: r.level, level_label: r.level_label, risk: Math.round((r.risk_score || 0) * 100),
       scam_type: r.scam_type ? { label: r.scam_type.label, about: r.scam_type.about } : null,
+      good: (r.signals || []).filter((s) => s.weight < 0).slice(0, 3).map((s) => ({ title: s.title, detail: s.detail })),
       flags: (r.signals || []).filter((s) => s.weight > 0).slice(0, 4).map((s) => ({ title: s.title, detail: s.detail, severity: s.severity })),
       advice: r.advice ? { summary: r.advice.summary, steps: (r.advice.steps || []).slice(0, 4) } : null,
       links: (r.links || []).slice(0, 5).map((l) => ({ display: l.display, level: l.level, listed: Boolean(l.reputation && l.reputation.listed) })),

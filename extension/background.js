@@ -31,7 +31,11 @@ function slim(r) {
   const flags = (r.signals || []).filter((s) => s.weight > 0).slice(0, 4).map((s) => ({
     title: String(s.title || ""), detail: String(s.detail || ""), severity: String(s.severity || "low"),
   }));
+  const good = (r.signals || []).filter((s) => s.weight < 0).slice(0, 3).map((s) => ({
+    title: String(s.title || ""), detail: String(s.detail || ""),
+  }));
   return {
+    good,
     level: String(r.level || "safe"),
     level_label: String(r.level_label || ""),
     risk: Math.round(Number(r.risk_score || 0) * 100),

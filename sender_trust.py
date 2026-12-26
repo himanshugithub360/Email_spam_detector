@@ -103,6 +103,8 @@ def official_notice(mail: ParsedEmail | None, text: str, links: list[LinkReport]
     if not all(_own_page(lk, brand) or _footer_icon(lk, shown) for lk in links):
         return None
     name = brand_label(brand) if brand in BRANDS else brand
-    return Signal("official_notice", f"The address and every link belong to {name}",
-                  f"Sent from {mail.from_address}, and all links go to {name}'s own website.", -0.4, "good",
+    return Signal("official_notice", f"The address and links belong to {name}",
+                  f"Sent from {mail.from_address}, and all links go to {name}'s own website"
+                  + ("." if all(_own_page(lk, brand) for lk in links) else ", apart from social or app-store icons."),
+                  -0.4, "good",
                   [mail.from_address])

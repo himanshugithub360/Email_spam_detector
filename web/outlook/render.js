@@ -53,6 +53,7 @@
   .sf-flags { list-style:none; margin:0; padding:0; display:grid; gap:6px; }
   .sf-flags li { display:flex; gap:10px; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background: var(--card2); }
   .sf-dot { width:8px; height:8px; flex:none; border-radius:50%; margin-top:6px; background: var(--faint); }
+  .sf-dot.good { background: var(--safe); box-shadow:0 0 8px var(--safe); }
   .sf-dot.high { background: var(--danger); box-shadow:0 0 8px var(--danger); }
   .sf-dot.medium { background: var(--caution); box-shadow:0 0 8px var(--caution); }
   .sf-flags b { font-weight:500; font-size:13px; } .sf-flags p { margin:2px 0 0; color: var(--muted); font-size:12.5px; }
@@ -123,18 +124,23 @@
       }
       root.append(box);
     }
-    if (r.flags.length) {
-      root.append(el("p", "sf-h", "Why we think so"));
+    const list = (heading, items, dot) => {
+      if (!items || !items.length) return;
+      root.append(el("p", "sf-h", heading));
       const ul = el("ul", "sf-flags");
-      r.flags.forEach((f) => {
+      items.forEach((f) => {
         const li = el("li");
         const body = el("div");
         body.append(el("b", "", f.title), el("p", "", f.detail));
-        li.append(el("span", `sf-dot ${f.severity}`), body);
+        li.append(el("span", `sf-dot ${dot || f.severity}`), body);
         ul.append(li);
       });
       root.append(ul);
-    }
+    };
+    const good = () => list("Good signs", r.good, "good");
+    if (level === "safe") good();
+    list(level === "safe" ? "Worth knowing" : "Why we think so", r.flags);
+    if (level !== "safe") good();
     if (r.links.length) {
       root.append(el("p", "sf-h", "Links (made safe to copy)"));
       const box = el("div", "sf-box");
@@ -155,5 +161,18 @@
     return root;
   }
 
-  globalThis.SFRender = { CSS, LOGO, el, state, result, SITE: "https://spamfinder-jeko.onrender.com/app/" };
+  // A small email for the API. Attachments go as names only, never their contents.
+  function buildEmail(headers, html, files) {
+    const head = [...headers, "MIME-Version: 1.0"];
+    const type = "Content-Type: text/html; charset=utf-8";
+    if (!files || !files.length) return [...head, type, "", html].join("\r\n");
+    const mark = `spamfinder-${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
+    const parts = files.slice(0, 20).map((name) => {
+      const safe = String(name).replace(/[\r\n"\\]+/g, " ").trim().slice(-120) || "file";
+      return [`--${mark}`, "Content-Type: application/octet-stream", `Content-Disposition: attachment; filename="${safe}"`, "", ""].join("\r\n");
+    });
+    return [...head, `Content-Type: multipart/mixed; boundary="${mark}"`, "", `--${mark}`, type, "", html, ...parts, `--${mark}--`, ""].join("\r\n");
+  }
+
+  globalThis.SFRender = { buildEmail, CSS, LOGO, el, state, result, SITE: "https://spamfinder-jeko.onrender.com/app/" };
 })();

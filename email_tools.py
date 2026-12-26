@@ -133,6 +133,20 @@ def _auth_results(msg) -> dict[str, str]:
     return results
 
 
+def _part_text(part) -> str:
+    encoding = str(part.get("Content-Transfer-Encoding", "")).strip().lower()
+    if encoding not in ("base64", "quoted-printable"):
+        # Already readable text. get_content() would turn Hindi letters or dashes into "\\u0939" codes.
+        payload = part.get_payload()
+        if isinstance(payload, str):
+            return payload
+    try:
+        return str(part.get_content())
+    except Exception:
+        content = part.get_payload(decode=True) or b""
+        return content.decode("utf-8", "replace") if isinstance(content, bytes) else str(content)
+
+
 def parse_email(raw: str) -> ParsedEmail:
     msg = message_from_string(raw.lstrip(), policy=policy.default)
     out = ParsedEmail()
@@ -161,20 +175,13 @@ def parse_email(raw: str) -> ParsedEmail:
                     size = 0
                 out.attachments.append(Attachment(filename or "(unnamed)", ctype, size))
                 continue
-            try:
-                content = part.get_content()
-            except Exception:
-                content = part.get_payload(decode=True) or b""
-                content = content.decode("utf-8", "replace") if isinstance(content, bytes) else str(content)
+            content = _part_text(part)
             if ctype == "text/plain":
                 plain_parts.append(str(content))
             elif ctype == "text/html":
                 html_parts.append(str(content))
     else:
-        try:
-            content = str(msg.get_content())
-        except Exception:
-            content = str(msg.get_payload())
+        content = _part_text(msg)
         (html_parts if msg.get_content_type() == "text/html" or re.search(r"<html|<body|<a\s", content, re.I)
          else plain_parts).append(content)
 

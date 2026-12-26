@@ -105,6 +105,9 @@ RISKY_FILE_EXT = {
     "html": "a web page (often a fake login form)", "htm": "a web page (often a fake login form)",
     "zip": "an archive", "rar": "an archive", "7z": "an archive",
 }
+# Files that run code when opened: an email carrying one is never "safe", however friendly it sounds.
+PROGRAM_EXT = {"exe", "scr", "msi", "bat", "cmd", "js", "vbs", "ps1", "hta", "jar", "apk", "lnk"}
+CAREFUL_EXT = {"iso", "img", "docm", "xlsm", "pptm", "html", "htm"}
 MESSAGING_HOSTS = {"t.me": "Telegram", "telegram.me": "Telegram", "telegram.dog": "Telegram", "wa.me": "WhatsApp",
                    "chat.whatsapp.com": "WhatsApp", "api.whatsapp.com": "WhatsApp", "signal.me": "Signal"}
 PHISHY_PATH_WORDS = ("login", "signin", "sign-in", "verify", "verification", "secure", "account", "update",
@@ -809,7 +812,7 @@ REPORT_LINKS = [
 
 def build_advice(level: str, scam_type: dict | None, signals: list[Signal]) -> dict:
     if level == "safe" and any(s.id == "official_notice" for s in signals):
-        return {"summary": "The sender's address and every link belong to the real company. Addresses can be forged, "
+        return {"summary": "The sender's address and links belong to the real company. Addresses can be forged, "
                            "so to be sure, open the company's app or website yourself and check there.",
                 "steps": [], "report": []}
     if level == "safe":
