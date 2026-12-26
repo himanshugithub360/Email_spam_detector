@@ -171,3 +171,38 @@ def test_neighbouring_links_and_cells_do_not_run_together():
     text, _ = html_to_text('<a href="https://a.com">Review devices</a><a href="https://b.com">claude.ai</a>'
                            "<table><tr><td>Device</td><td>Windows</td></tr></table>Open <a href='#'>this</a>.")
     assert "devices claude.ai" in text and "Device Windows" in text and "Open this." in text
+
+
+# ------------------------------------------------------------------ links that Gmail adds itself
+MAP = "https://www.google.com/maps/search/548+Market+Street,+PMB+90375,+San+Francisco,+CA+94104?entry=gmail&amp;source=g"
+ADDRESS = "548 Market Street, PMB 90375, San Francisco, CA 94104"
+
+
+@pytest.mark.parametrize("more", [
+    f'<p>Anthropic, PBC <a href="{MAP}">{ADDRESS}</a></p>',
+    f'<p>Anthropic, PBC <a href="{MAP}">548 Market Street, PMB 90375,<br>San Francisco</a>, CA 94104</p>',
+    f'<p><a href="{MAP.replace(",", "%2C")}">{ADDRESS}</a></p>',
+])
+def test_gmails_own_map_link_does_not_block_trust(alert, more):
+    r = alert(more=more)
+    assert r["level"] == "safe" and r["official_notice"]
+
+
+@pytest.mark.parametrize("link", [
+    MAP.replace("548+Market+Street", "Claude+Support+Helpdesk"),  # not the address in the email
+    "https://www.google.com/maps/d/viewer?mid=abc",               # a map anyone can make
+    "https://www.google.com/url?q=https://evil.example/login",
+    "https://www.google.com/search?q=claude+support+number",
+    MAP + "&amp;continue=https://evil.example",
+    MAP.replace("www.google.com", "www.google.com.evil.net"),
+    MAP.replace("www.google.com", "evil@www.google.com"),
+])
+def test_other_google_links_still_block_trust(alert, link):
+    r = alert(more=f'<p><a href="{link}">{ADDRESS}</a></p>')
+    assert "official_notice" not in r and r["is_spam"]
+
+
+def test_a_map_link_does_not_help_a_fake(alert):
+    footer = f'<p><a href="{MAP}">{ADDRESS}</a></p>'
+    assert alert(sender='"Anthropic" <no-reply@anthropic-security.com>', more=footer)["is_spam"]
+    assert alert(link="https://claude.ai.login-check.top/account", more=footer)["is_spam"]

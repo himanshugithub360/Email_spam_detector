@@ -8,7 +8,7 @@ asks for something that works without a link: a code, a phone call, gift cards, 
 from __future__ import annotations
 
 import re
-from urllib.parse import unquote
+from urllib.parse import parse_qs, unquote, unquote_plus
 
 from email_tools import ParsedEmail
 from known_companies import known_company
@@ -59,6 +59,26 @@ def _footer_icon(link: LinkReport, shown: dict[str, str]) -> bool:
     host = (split_url(link.url).hostname or "").lower().removeprefix("www.")
     text = shown.get(link.url.lower())
     return host in _FOOTER_HOSTS and link.level == "safe" and text is not None and bool(_FOOTER_TEXT.match(text))
+
+
+def _gmail_map(link: LinkReport, text: str) -> bool:
+    """Gmail turns a street address, such as the one in a footer, into a Google Maps search for that same address."""
+    parts = split_url(link.url)
+    if link.level != "safe" or parts.scheme.lower() != "https" or parts.netloc.lower() != "www.google.com" \
+            or not parts.path.startswith("/maps/search/"):
+        return False
+    query = parse_qs(parts.query)
+    if set(query) != {"entry", "source"} or query["entry"] != ["gmail"] or query["source"] != ["g"]:
+        return False
+    searched = set(re.findall(r"\w+", unquote_plus(parts.path.removeprefix("/maps/search/")).lower()))
+    return bool(searched) and searched <= set(re.findall(r"\w+", text.lower()))
+
+
+def _where(link: LinkReport) -> str:
+    """The website and the first part of the path, enough to tell which link is meant."""
+    parts = split_url(link.url if "://" in link.url else "https://" + link.url)
+    first = (parts.path or "").strip("/").split("/")[0]
+    return f"{link.domain}/{first[:20]}" if first else link.domain
 
 
 def _own_page(link: LinkReport, brand: str) -> bool:
@@ -129,11 +149,11 @@ def official_notice(mail: ParsedEmail | None, text: str, links: list[LinkReport]
     if not any(own):
         return blocked("no link goes to its own website")
     for lk, is_own in zip(links, own):
-        if not is_own and not _footer_icon(lk, shown):
-            return blocked(f"it also points to {lk.domain}, which could be anyone's page")
+        if not is_own and not _footer_icon(lk, shown) and not _gmail_map(lk, text):
+            return blocked(f"it also points to {_where(lk)}, which could be anyone's page")
     if len(find_urls(text)) >= 25:  # find_urls stops there, so some were not checked
         return blocked("it has too many links to check them all")
     return Signal("official_notice", f"The address and links belong to {name}",
                   f"Sent from {mail.from_address}, and all links go to {name}'s own website"
-                  + ("." if all(own) else ", apart from social or app-store icons."),
+                  + ("." if all(own) else ", apart from social, app-store or map links."),
                   -0.4, "good", [mail.from_address]), None
