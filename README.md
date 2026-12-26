@@ -16,8 +16,8 @@ modern web app, a REST API, a Streamlit app and a command-line tool.
 ![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white)
 ![Three.js](https://img.shields.io/badge/Three.js-3D-000000?logo=threedotjs&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-64%20passing-brightgreen)
-![Accuracy](https://img.shields.io/badge/accuracy-97.7%25-success)
+![Tests](https://img.shields.io/badge/tests-132%20passing-brightgreen)
+![Accuracy](https://img.shields.io/badge/accuracy-97.5%25-success)
 ![Languages](https://img.shields.io/badge/languages-7-blueviolet)
 
 <img src="docs/screenshots/landing-hero.jpg" alt="SpamFinder landing page" width="900" />
@@ -58,7 +58,7 @@ paste a message and it tells you how risky it is, which kind of scam it looks li
 The project covers the full workflow, from data to product:
 
 1. **Data:** the public [SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/sms+spam+collection)
-   (5,169 unique messages) plus **2,997 modern messages** from 694 templates in `data/make_modern_dataset.py`:
+   (5,169 unique messages) plus **3,369 modern messages** from 806 templates in `data/make_modern_dataset.py`:
    parcel-fee, KYC, digital-arrest, FASTag, UPI, crypto, task-job, tech-support, CEO-fraud and "Hi Mum" scams, phishing emails, messages in Hindi, Hinglish,
    Spanish, French, German and Portuguese, and genuine messages that look alarming, such as OTPs, fraud alerts, refunds and fines.
    Also **3,000 scam texts reported by real users** and 3,479 real genuine texts (see [Real-world data](#real-world-data)).
@@ -144,7 +144,7 @@ The project covers the full workflow, from data to product:
 | 🔌 | **REST API** | `/api/analyze` (full report, `online_check` for live link lists), `/api/batch`, `/api/feedback`, `/api/predict` (model only), `/api/metrics`, `/api/reputation`; docs at `/docs` |
 | 💻 | **CLI** | `python predict.py "message"` or `--email file.eml`, with readable or JSON output |
 | 🔁 | **Reproducible training** | `python train.py [--feedback feedback/feedback.jsonl]` retrains, compares and evaluates the full system |
-| 🧪 | **Tests** | 107 `pytest` tests: normalization, links, look-alikes, languages, email parsing, scam types, API |
+| 🧪 | **Tests** | 132 `pytest` tests: normalization, links, look-alikes, languages, email parsing, scam types, API |
 | 🐳 | **Docker** | Lean image with pinned dependencies, ready for Render, Railway, Fly.io or any Docker host |
 | 📈 | **Streamlit app** | Alternative UI with the full report and a model dashboard |
 
@@ -199,17 +199,21 @@ The most honest number here. None of these messages, nor reports that look like 
 
 | Real messages | Tested | Before real-world training | Now |
 |---|---:|---:|---:|
-| **Scam texts reported by real users (random sample): caught** | 2,400 | 71.0% | **88.1%** |
+| **Scam texts reported by real users (random sample): caught** | 2,400 | 71.0% | **87.1%** |
 | **Real genuine texts: wrongly flagged** | 1,709 | 9 | **6** |
 
 | Scams caught, by type | Before | Now | | By language | Before | Now |
 |---|---:|---:|---|---|---:|---:|
-| Fake bank messages | 76.4% | 93.4% | | English | 73.0% | 86.4% |
-| Fake government | 70.2% | 90.1% | | Spanish | 78.4% | 92.9% |
-| Telecom / SIM | 69.5% | 87.2% | | Italian | 42.6% | 89.0% |
-| Fake delivery | 61.6% | 85.5% | | French | 68.7% | 88.7% |
-| "Hi Mum / Dad" | 61.2% | 73.0% | | Dutch | 51.1% | 88.5% |
-| "Wrong number" openers | 8.7% | 25.3% | | German / Portuguese / Hindi | 56.1 / 74.7 / 47.3% | 79.1 / 86.0 / 70.7% |
+| Fake bank messages | 76.4% | 93.5% | | English | 73.0% | 84.6% |
+| Fake government | 70.2% | 90.4% | | Spanish | 78.4% | 96.0% |
+| Telecom / SIM | 69.5% | 87.2% | | Italian | 42.6% | 87.1% |
+| Fake delivery | 61.6% | 84.4% | | French | 68.7% | 86.7% |
+| "Hi Mum / Dad" | 61.2% | 84.2% | | Dutch | 51.1% | 92.5% |
+| "Wrong number" openers | 8.7% | 25.3% | | German / Portuguese / Hindi | 56.1 / 74.7 / 47.3% | 88.2 / 86.0 / 78.0% |
+
+The latest update targeted Hindi and "Hi Mum / Dad" scams: 70.7% → 78.0% and 73.0% → 84.2%. The total moved from 88.1%
+to 87.1% with it. The locked reports have now been measured several times during development, so these figures may be
+slightly optimistic, and the smaller groups (about 150 messages each) can move by several points by chance.
 
 The reports are not checked by hand, and some are ordinary messages, so 100% is not possible. The researchers hid the
 real links, so a neutral one was put in their place. The genuine texts are personal messages and everyday sentences;
@@ -221,9 +225,9 @@ genuine bank and delivery notices are measured by the written test set below.
 
 | Test set | Accuracy | Precision | Recall | F1 | Genuine messages wrongly flagged | Spam missed |
 |---|---:|---:|---:|---:|---:|---:|
-| All | **97.7%** | **94.5%** | **97.1%** | **95.8%** | **23 of 1,090** | 12 of 411 |
-| Classic SMS spam | 99.4% | 98.4% | 96.9% | 97.7% | 2 of 903 | 4 of 131 |
-| Modern scams (unseen templates) | 93.8% | 92.8% | 97.1% | 94.9% | 21 of 187 | 8 of 280 |
+| All | **97.5%** | **94.3%** | **96.6%** | **95.4%** | **24 of 1,090** | 14 of 411 |
+| Classic SMS spam | 99.3% | 98.4% | 96.2% | 97.3% | 2 of 903 | 5 of 131 |
+| Modern scams (unseen templates) | 93.4% | 92.5% | 96.8% | 94.6% | 22 of 187 | 9 of 280 |
 
 The modern test set is deliberately hard. It includes scams with no link at all (digital arrest, pig-butchering,
 "Hi Mum"), and genuine messages that look alarming: real fraud alerts, refunds, fines, EMI reminders and
@@ -233,20 +237,20 @@ receipts. Those genuine look-alikes cause most of the false alarms.
 
 - the **classic model**: logistic regression on word and character n-grams
 - a **multilingual transformer**: fine-tuned DistilBERT, with its vocabulary cut down to the words the data uses,
-  stored as an 8-bit ONNX file (72.7 MB) that runs on a plain CPU
+  stored as an 8-bit ONNX file (72.8 MB) that runs on a plain CPU
 - an **Extra Trees** model, which is very precise and catches different mistakes
 
 A small **learned combiner** (`combiner.py`) weighs the three scores against the link, sender and red-flag checks and
-the language reliability. It is a logistic regression trained on the validation set, with its decision point also
-chosen there. If a model can't load, the combiner switches to a variant without it, and without any of them the app
+the language reliability. It is a logistic regression trained on the validation set. Its decision point is also
+chosen there, on cross-validated scores, and may flag at most 8% of the genuine notices. If a model can't load, the combiner switches to a variant without it, and without any of them the app
 uses the original hand-made formula.
 
 **Models alone** (no checks, same 1,501 test messages):
 
 | Model | Accuracy | Precision | Recall | F1 | Unseen modern scams: recall |
 |---|---:|---:|---:|---:|---:|
-| Classic model | 95.4% | **90.3%** | 93.2% | 91.7% | 93.2% |
-| Transformer | **96.4%** | 89.9% | **97.8%** | **93.7%** | **97.9%** |
+| Classic model | 95.9% | 90.1% | 95.4% | 92.7% | 96.1% |
+| Transformer | **96.8%** | **90.2%** | **99.0%** | **94.4%** | **100.0%** |
 
 **What improved, step by step** (full system, same test set):
 
@@ -257,19 +261,22 @@ uses the original hand-made formula.
 | + Extra Trees, learned combiner, 451 more training-only messages | 96.7% | 95.0% | 92.7% | 93.8% |
 | + 584 more training-only messages for the scam styles it missed | 98.0% | 95.5% | 97.3% | 96.4% |
 | + real scam reports and real genuine texts | 97.7% | 94.5% | 97.1% | 95.8% |
+| + Hindi and "Hi Mum / Dad" rules and 372 more training-only messages | 97.5% | 94.3% | 96.6% | 95.4% |
 
-The last step scores slightly lower here but catches far more real scams (71% → 88%), which matters more.
+The last two steps score slightly lower here. They were made for real scams: the first raised the share caught from 71%
+to 88%, the second made Hindi and "Hi Mum / Dad" scams much easier to catch.
 
 **Classic model comparison** (test set; the model is chosen by its validation score)
 
 | Model | Accuracy | Precision | Recall | F1 | Modern F1 |
 |---|---:|---:|---:|---:|---:|
-| 🏆 **Logistic Regression, unweighted** *(chosen on validation)* | 95.4% | 90.3% | 93.2% | 91.7% | 89.8% |
-| Logistic Regression, balanced | 95.9% | 89.9% | 95.6% | 92.7% | 91.0% |
-| Linear SVM (balanced and unweighted) | 95.9% | 90.1% | 95.6% | 92.8% | 91.2% |
-| Extra Trees *(used inside the combiner)* | 94.4% | 87.1% | 93.4% | 90.1% | 88.0% |
-| Random Forest | 94.3% | 87.2% | 92.9% | 90.0% | 87.7% |
-| Complement Naive Bayes | 92.7% | 83.1% | 92.0% | 87.3% | 85.8% |
+| 🏆 **Logistic Regression, balanced** *(chosen on validation)* | 95.9% | 90.1% | 95.4% | 92.7% | 91.0% |
+| Logistic Regression, unweighted | 95.7% | 90.4% | 94.4% | 92.4% | 90.8% |
+| Linear SVM, balanced | 96.0% | 90.3% | 95.6% | 92.9% | 91.2% |
+| Linear SVM, unweighted | 96.0% | 90.3% | 95.6% | 92.9% | 91.3% |
+| Extra Trees *(used inside the combiner)* | 94.9% | 87.8% | 94.4% | 91.0% | 88.7% |
+| Random Forest | 94.4% | 86.3% | 94.6% | 90.3% | 87.8% |
+| Complement Naive Bayes | 93.5% | 84.7% | 92.9% | 88.6% | 87.7% |
 
 **How far to trust these numbers.** The modern messages, training and test, are written for this project rather than
 collected from real inboxes, so they score higher than real-world scams do (see above). Training-only templates that copied or
@@ -278,7 +285,7 @@ removed by hand after reading both sides.
 
 **Why the numbers went down in December 2026.** The first modern test set had only 83 messages and the system scored
 100% on it. That said more about the test than the system. The modern data now has 1,744 messages from 386
-templates that can go to the test set, plus 1,253 **training-only** messages from 308 more templates. Those
+templates that can go to the test set, plus 1,625 **training-only** messages from 420 more templates. Those
 training-only templates are kept out of the test set, so the test set (467 modern messages from 104 unseen
 templates) is the same one used for every row above.
 
@@ -350,11 +357,11 @@ Email_spam_detector/
 ├── data/
 │   ├── make_modern_dataset.py  # Generates modern scam / genuine messages from templates
 │   ├── modern_templates_extra.py # More templates: new scam types, alarming-but-genuine messages
-│   ├── modern_templates_train.py, _train2.py, _train3.py # Training-only templates (never in the test set)
+│   ├── modern_templates_train.py, _train2, _train3, _train4 # Training-only templates (never in the test set)
 │   ├── real_reports.py         # Prepares the real-world data (downloaded separately)
 │   ├── real_test_hashes.txt    # Locks the real-world test messages
 │   ├── check_overlap.py        # Fails if a training-only template is a near copy of a test message
-│   └── modern_messages.csv     #   └ its output (2,997 messages)
+│   └── modern_messages.csv     #   └ its output (3,369 messages)
 ├── web/
 │   ├── index.html, landing.css, landing.js   # Landing page with live demo
 │   ├── app/               # Scanner: index.html, style.css, app.js (OCR, email files, report), scene.js (3D)
@@ -362,7 +369,7 @@ Email_spam_detector/
 ├── models/                # transformer/ (model.onnx int8, tokenizer, info), extra_trees.pkl, combiner.json
 ├── extension/             # Browser extension (Chrome, Edge, Brave), Manifest V3
 ├── addons/                # Gmail add-on (Apps Script) and Outlook add-in manifest
-├── tests/                 # 107 pytest tests + sample emails in tests/fixtures/
+├── tests/                 # 132 pytest tests + sample emails in tests/fixtures/
 ├── docs/screenshots/      # Images used in this README
 ├── spam.csv               # SMS Spam Collection dataset
 ├── model.pkl, vectorizer.pkl, metrics.json, spam_terms.json   # Created by train.py (pickles are gzip-compressed)
@@ -581,11 +588,11 @@ message. With no keys set, nothing leaves the server: links are matched against 
 pytest
 ```
 
-The 107 tests cover:
+The 132 tests cover:
 
 - de-obfuscation, including making sure normal text such as `4pm` and `mp3` is left alone
 - URL analysis and brand look-alikes
-- language detection and multilingual rules
+- language detection and multilingual rules, including "Hi Mum" scams in 9 languages and Hindi scam phrases
 - `.eml` parsing, including SPF/DKIM/DMARC, attachments and disguised HTML links
 - end-to-end scam detection and scam types, and that genuine messages (OTPs, bank alerts, official links) stay safe
 - every API endpoint, including feedback and validation errors
@@ -601,7 +608,7 @@ The 107 tests cover:
 
 | Earlier limitation | Now |
 |---|---|
-| Trained only on 2012-era SMS English | Adds 3,000 real scam reports and 2,997 modern scam and genuine messages (emails, parcel/KYC/crypto/job scams, 6 more languages); model chosen on both old and modern F1 |
+| Trained only on 2012-era SMS English | Adds 3,000 real scam reports and 3,369 modern scam and genuine messages (emails, parcel/KYC/crypto/job scams, 6 more languages); model chosen on both old and modern F1 |
 | Words only: no links, senders or attachments | Link inspector, `.eml` sender and authentication checks, and risky-attachment detection |
 | Easily fooled by `FR33` or fancy letters | Normalization undoes the trick and flags it |
 | English only | 7 languages, with honest reliability notes |

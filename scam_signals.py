@@ -337,6 +337,7 @@ _STOPWORDS = {
     "de": "der die das und ist sie ihr ihre nicht ein eine mit für auf zu den dem bitte jetzt",
     "pt": "o a os as de que e em um uma para com seu sua você não por está sua conta agora",
     "it": "il la di che e un una per con non sono questo il tuo tua conto ora",
+    "nl": "de het een en van ik je mijn is dit niet op voor met kan kun uw naar bericht nieuwe",
     "hinglish": "hai ka ki ke aap apka aapka kar karo kare nahi mein se ko hoga jayega kya bhi hain "
                 "abhi turant paise khata yeh ye",
 }
@@ -352,9 +353,10 @@ _SCRIPTS = [
     ("ko", "Korean", re.compile(r"[\uAC00-\uD7AF]")),
 ]
 LANG_NAMES = {"en": "English", "es": "Spanish", "fr": "French", "de": "German", "pt": "Portuguese",
-              "it": "Italian", "hinglish": "Hinglish", "hi": "Hindi"}
+              "it": "Italian", "nl": "Dutch", "hinglish": "Hinglish", "hi": "Hindi"}
 # Languages the ML model has seen training examples for.
-MODEL_LANGUAGES = {"en": 1.0, "hi": 0.75, "hinglish": 0.75, "es": 0.75, "fr": 0.75, "de": 0.75, "pt": 0.75}
+MODEL_LANGUAGES = {"en": 1.0, "hi": 0.75, "hinglish": 0.75, "es": 0.75, "fr": 0.75, "de": 0.75, "pt": 0.75,
+                   "it": 0.75, "nl": 0.75}
 
 
 def detect_language(text: str) -> dict:
@@ -391,6 +393,34 @@ def _rx(*parts: str) -> re.Pattern:
     return re.compile("|".join(f"(?:{p})" for p in parts), re.IGNORECASE)
 
 
+# "Hi Mum" scams, in every supported language.
+_NEW_NUMBER = (
+    r"\b(new|temp(orary)?) (number|num|no\b|phone number)|\bneue (handy|telefon|mobil|whats ?app)?-?\s?nummer\b"
+    r"|\bneuen nummer\b|\bnieuwe? (mobiele |telefoon|06[- ]?)?(nummer|nr)\b|\bnuevo (número|numero)\b"
+    r"|\b(número|numero) nuevo\b|\bnuovo numero\b|\bnumero nuovo\b|\bnouveau numéro\b|\bnovo número\b"
+    r"|\bmudei de número\b|\bnytt nummer\b|नया (नंबर|नम्बर)|\bnaya (number|no)\b|\bnumber (badal|change ho)\w*")
+_BROKEN_PHONE = (
+    r"\b(smashed|broken?|broke|cracked|lost|damaged|dropped) (my|the) (phone|mobile|cell)\b"
+    r"|\b(phone|mobile)('?s| is| has)? (broken|smashed|damaged|dead|not working|lost)\b"
+    r"|\b(handy|telefon|smartphone)\b[^.\n]{0,20}\b(kaputt|verloren|defekt|runtergefallen|geklaut)"
+    r"|\b(telefoon|gsm|mobiel|toestel)\b[^.\n]{0,20}\b(kapot|stuk|gevallen|kwijt|verloren)|\bleentoestel\b"
+    r"|\b(móvil|movil|teléfono|telefono|celular)\b[^.\n]{0,25}\b(roto|rompió|rompio|perdí|perdi|estropead|averiad|dañ)"
+    r"|\b(se me (rompió|rompio|cayó|cayo)|perdí|perdi) (el|mi) (móvil|movil|teléfono|telefono|celular)"
+    r"|\b(telefono|cellulare)\b[^.\n]{0,20}\b(rotto|perso|caduto|guasto)|\b(rotto|perso) il (telefono|cellulare)\b"
+    r"|\b(téléphone|portable)\b[^.\n]{0,20}\b(cassé|perdu|tombé|en panne)"
+    r"|\b(celular|telemóvel)\b[^.\n]{0,20}\b(quebrou|estragou|caiu|roubado)"
+    r"|(फोन|फ़ोन|मोबाइल)[^।\n]{0,15}(खराब|ख़राब|खो|टूट|गिर|चोरी)|\b(phone|mobile) (kharab|kho|toot|gir|chori)\b")
+_PARENT = re.compile(
+    r"(?i)\b(mum|mom|mummy|mam|mama|mamma|mami|mamá|maman|mutti|mãe|dad|daddy|pap|papa|papà|papá|papi|babbo|vati|pai"
+    r"|grandma|grandpa|nan|oma|opa|abuela|abuelo|nonna|nonno|maa|mammi)\b|मम्मी|माँ|मां|पापा|पिताजी|दादी|नानी")
+_CONTACT_OR_PAY = re.compile(
+    r"(?i)whats ?app|\bwassap\b|\b(message|text|msg|save|send|pay|transfer|lend)\b[^.\n]{0,25}\b(me|my|this|number|money)\b"
+    r"|\b(schreib|schick|speicher|überweis|einspeichern)\w*|\b(stuur|bericht|opslaan|overmaken|app me)\b"
+    r"|\b(escríbeme|escribeme|escribe|mándame|mandame|envíame|enviame|manda|guarda|guárdalo|transferir|bizum)\b"
+    r"|\b(scrivimi|mandami|salva|salvalo|bonifico|messaggio)\b|\b(écris|envoie|enregistre|virement)\w*"
+    r"|\b(manda|salva|me chama|transfere|pix)\b|भेज|मैसेज|सेव कर|\b(bhej|save kar|message kar)\w*")
+
+
 # id: (title, detail, weight, pattern)
 TEXT_RULES: dict[str, tuple[str, str, float, re.Pattern]] = {
     "urgency": (
@@ -403,8 +433,9 @@ TEXT_RULES: dict[str, tuple[str, str, float, re.Pattern]] = {
             r"\basap\b", r"\bbefore it'?s too late\b", r"\btime is running out\b",
             r"\burgente\b", r"\binmediatamente\b", r"\búltima oportunidad\b", r"\bimmédiatement\b",
             r"\bdernière chance\b", r"\bdringend\b", r"\bsofort\b", r"\bletzte chance\b",
-            r"\bimediatamente\b", r"\búltima chance\b", r"तुरंत", r"जल्दी", r"आखिरी मौका", r"\bturant\b",
-            r"\bjaldi\b"),
+            r"\bimediatamente\b", r"\búltima chance\b", r"तुरंत", r"तुरन्त", r"जल्दी", r"(आखिरी|अंतिम) (मौका|अवसर|चेतावनी|सूचना)", r"आज ही", r"आज रात",
+            r"\d+ (घंटे|घंटों|मिनट)", r"\bturant\b", r"\bjaldi\b", r"\baaj hi\b", r"\baaj raat\b",
+            r"\b\d+ (ghante|minute) (mein|me|ke andar)\b", r"\bspoed\b", r"\bdringend\b", r"\bsubito\b"),
     ),
     "threat": (
         "Threatens to block your account or take action",
@@ -417,7 +448,10 @@ TEXT_RULES: dict[str, tuple[str, str, float, re.Pattern]] = {
             r"activity|login)\b", r"\bsuspicious (activity|login|sign[- ]?in)\b", r"\bcuenta\b[^.\n]{0,30}"
             r"\b(suspendid|bloquead)", r"\bcompte\b[^.\n]{0,30}\b(suspendu|bloqué)", r"\bkonto\b[^.\n]{0,30}"
             r"\bgesperrt", r"\bconta\b[^.\n]{0,30}\b(bloquead|suspens)", r"बंद (हो|कर)", r"ब्लॉक",
-            r"\bband ho (jayega|jaega|jayegi)\b", r"\bblock ho (jayega|jaega|jayegi)\b"),
+            r"निलंबित", r"(बिजली|कनेक्शन|लाइन|सप्लाई)[^।\n]{0,40}(काट|कट)", r"गिरफ्तार|गिरफ़्तार", r"वारंट",
+            r"कानूनी कार्र?वाई|क़ानूनी कार्र?वाई", r"(रद्द|निष्क्रिय) (हो|कर)",
+            r"\b(band|block|cancel|suspend|deactivate) (ho|kar|hone|kiya)\b", r"\b(bijli|light|connection|line)\b"
+            r"[^.\n]{0,40}\b(kat|kaat|cut)\w*"),
     ),
     "account_verify": (
         "Asks you to verify or update your account",
@@ -428,7 +462,8 @@ TEXT_RULES: dict[str, tuple[str, str, float, re.Pattern]] = {
             r"profile|login|credentials)\b", r"\bkyc\b[^.\n]{0,30}\b(pending|expir|update|incomplete|block)",
             r"\b(verifique|actualice|confirme) su\b", r"\b(vérifiez|confirmez|mettez à jour) votre\b",
             r"\b(bestätigen|aktualisieren|verifizieren) sie\b", r"\b(verifique|atualize|confirme) (sua|seus)\b",
-            r"केवाईसी", r"\bkyc (update|karein|kare|karo)\b"),
+            r"केवाईसी", r"के\.?वाई\.?सी", r"(अपडेट|सत्यापित|सत्यापन|वेरिफाई|वेरीफाई) (करें|करे|कराएं|करवाएं|करवा|नहीं)",
+            r"\bkyc (update|karein|kare|karo)\b", r"\b(update|verify) (karein|kare|karo|karwa\w*|nahi)\b"),
     ),
     "credentials": (
         "Asks for a password, PIN or one-time code",
@@ -438,7 +473,9 @@ TEXT_RULES: dict[str, tuple[str, str, float, re.Pattern]] = {
             r"(otp|one[- ]time (pass(word|code)?|code|pin)|verification code|security code|pin|password|passcode|"
             r"cvv|cvc|login details|credentials|card number|net ?banking)\b",
             r"\b(otp|code|pin|password) (bata|batao|bataye|bhej|share kar)\w*",
-            r"(ओटीपी|पासवर्ड|पिन)[^.\n]{0,20}(बताएं|भेजें|शेयर)", r"\b(envíe|comparta|dígame)\b[^.\n]{0,30}"
+            r"(ओटीपी|ओ\.?टी\.?पी|OTP|पासवर्ड|पिन|कोड|कार्ड नंबर|सीवीवी)(?![^।.\n]{0,40}(न |ना |नहीं|मत ))[^।.\n]{0,25}"
+            r"(बता|भेज|शेयर कर|दर्ज कर)", r"\b(otp|code|pin|card number)\b(?![^.\n]{0,40}\b(na|mat|nahi)\b)[^.\n]{0,20}"
+            r"\b(bata|batao|bataiye|bhej|bhejo|bhejiye)\w*", r"\b(envíe|comparta|dígame)\b[^.\n]{0,30}"
             r"\b(código|contraseña|clave)\b", r"\b(envoyez|communiquez)\b[^.\n]{0,30}\b(code|mot de passe)\b",
             r"\b(senden|nennen)\b[^.\n]{0,30}\b(code|passwort|tan|pin)\b", r"\b(envie|informe)\b[^.\n]{0,30}"
             r"\b(código|senha)\b"),
@@ -461,7 +498,9 @@ TEXT_RULES: dict[str, tuple[str, str, float, re.Pattern]] = {
             r"registration|release|handling|clearance|activation|security) (fee|charge|deposit)\b",
             r"\bunpaid (bill|fee|toll|invoice|balance)\b", r"\bpending payment\b",
             r"\b(send|transfer|pay|lend)\b[^.\n]{0,12}\b(me|us)\b[^.\n]{0,25}(?:[$£€₹]|\brs\.?\s?\d|\d{3,})", r"\btarifa\b", r"\bfrais de\b",
-            r"\bgebühr\b", r"\btaxa de\b", r"शुल्क", r"फीस", r"भुगतान", r"\bfee (bhar|jama|pay kar)\w*"),
+            r"\bgebühr\b", r"\btaxa de\b", r"शुल्क", r"फीस|फ़ीस", r"भुगतान",
+            r"(पैसे|पैसा|रुपये|रुपए|राशि)[^।\n]{0,25}(भेज दो|भेज दें|भेजो|भेजें|डाल दो|ट्रांसफर कर|जमा कर)",
+            r"\b(paise|paisa|rupaye|rupay|amount)\b[^.\n]{0,25}\b(bhej|daal|transfer|jama kar)\w*", r"\bfee (bhar|jama|pay kar)\w*"),
     ),
     "odd_payment": (
         "Wants payment by gift card, crypto or wire transfer",
@@ -480,7 +519,8 @@ TEXT_RULES: dict[str, tuple[str, str, float, re.Pattern]] = {
             r"voucher|bonus)\b", r"\bfree (iphone|gift|voucher|cash|money)\b", r"\bcongratulations?\b[^.\n]{0,60}"
             r"\b(won|win|selected|prize|reward|lucky)\b", r"\blucky (winner|draw|customer)\b",
             r"\bhas ganado\b", r"\bpremio\b", r"\bganador\b", r"\bvous avez gagné\b", r"\bgagnant\b",
-            r"\bgewonnen\b", r"\bgewinner\b", r"\bvocê ganhou\b", r"\bprêmio\b", r"इनाम", r"लॉटरी",
+            r"\bgewonnen\b", r"\bgewinner\b", r"\bvocê ganhou\b", r"\bprêmio\b", r"इनाम|ईनाम", r"लॉटरी|लाटरी", r"विजेता", r"लकी (ड्रा|ड्रॉ|नंबर|विनर)",
+            r"बधाई[^।\n]{0,60}(जीत|चुन|मिल)", r"\bjeet (gaye|gaya|liya|chuke)\b",
             r"\b(aapne|apne) [^.\n]{0,20}jeet", r"\binaam\b"),
     ),
     "too_good": (
@@ -493,7 +533,10 @@ TEXT_RULES: dict[str, tuple[str, str, float, re.Pattern]] = {
             r"\brisk[- ]free\b", r"\bwork(ing)? from home\b[^.\n]{0,40}\b(earn|income|salary|moneyamt)\b",
             r"\b(like|rate|review|watch)( \w+)? (videos|products|hotels|posts|ads)\b[^.\n]{0,40}\b(earn|paid|pay|"
             r"commission)\b",
-            r"\bpassive income\b", r"\bget rich\b", r"\bghar baithe\b", r"घर बैठे", r"\bgana dinero\b",
+            r"\bpassive income\b", r"\bget rich\b", r"\bghar (baithe|se)\b[^.\n]{0,40}\b(kama|paise|job|kaam)\w*", r"\bghar baithe\b", r"घर बैठे",
+            r"(रोज़|रोज|रोजाना|प्रतिदिन|हर दिन|महीने)[^।\n]{0,30}कमा", r"पार्ट ?टाइम (जॉब|काम|नौकरी)",
+            r"(बिना|मिनटों? में)[^।\n]{0,30}(लोन|ऋण)", r"(लोन|ऋण)[^।\n]{0,30}(बिना|मिनटों? में|मंजूर|मंज़ूर|स्वीकृत)",
+            r"\b(roz|rozana|daily|mahine)\b[^.\n]{0,25}\bkama\w*", r"\bloan\b[^.\n]{0,30}\b(turant|bina|minute)\b", r"\bgana dinero\b",
             r"\bgagnez de l'argent\b", r"\bgeld verdienen\b", r"\bganhe dinheiro\b"),
     ),
     "remote_access": (
@@ -519,7 +562,7 @@ TEXT_RULES: dict[str, tuple[str, str, float, re.Pattern]] = {
         0.3,
         _rx(r"\b(this is|it'?s) my new (number|phone|mobile)\b", r"\b(lost|broke|dropped|damaged) my (phone|mobile)\b",
             r"\bmy new number\b", r"\b(save|delete) (this|my old) number\b",
-            r"^\s*(hi|hello|hey)\s+(mum|mom|mummy|dad|papa|mama)\b"),
+            r"^\s*(hi|hello|hey)\s+(mum|mom|mummy|dad|papa|mama)\b", _NEW_NUMBER, _BROKEN_PHONE),
     ),
     "secrecy": (
         "Asks you to keep it secret",
@@ -540,7 +583,10 @@ TEXT_RULES: dict[str, tuple[str, str, float, re.Pattern]] = {
 }
 
 # Phrases that make a message more likely to be genuine.
-_GENUINE_OTP = re.compile(r"\b(do not|don'?t|never) share\b[^.\n]{0,40}\b(otp|code|pin|password)\b", re.I)
+_GENUINE_OTP = re.compile(
+    r"\b(do not|don'?t|never) share\b[^.\n]{0,40}\b(otp|code|pin|password)\b"
+    r"|(ओटीपी|OTP|कोड|पिन|पासवर्ड)[^\n]{0,60}(साझा|शेयर) (न|ना|नहीं|मत)\b"
+    r"|\b(otp|code|pin)\b[^\n]{0,50}\bshare (na|mat|nahi)\b", re.I)
 _NEGATION = re.compile(r"\b(do not|don'?t|never|not|won'?t|will never)\b[^.\n]{0,30}$", re.I)
 
 
@@ -561,6 +607,14 @@ def text_signals(text: str, brands: list[str]) -> list[Signal]:
         if evidence:
             severity = "high" if weight >= 0.35 else "medium" if weight >= 0.2 else "low"
             signals.append(Signal(sid, title, detail, weight, severity, evidence))
+
+    # A parent is addressed + new number or broken phone + "message me" or "send money": the full "Hi Mum" script.
+    if any(s.id == "new_number" for s in signals) and re.search(f"{_NEW_NUMBER}|{_BROKEN_PHONE}", text, re.I):
+        parent, ask = _PARENT.search(text), _CONTACT_OR_PAY.search(text)
+        if parent and ask:
+            signals.append(Signal("family_script", "Follows the 'Hi Mum / Hi Dad' scam script",
+                                  "A 'child' with a new number who wants you to write or pay. Call the old number "
+                                  "before you reply.", 0.35, "high", [parent.group(0), ask.group(0)]))
 
     letters = [c for c in text if c.isalpha()]
     upper = sum(c.isupper() for c in letters)
@@ -680,7 +734,7 @@ SCAM_TYPES: dict[str, dict] = {
 }
 _SIGNAL_TYPE_HINTS = {
     "prize": "prize", "too_good": "investment", "remote_access": "tech_support", "odd_payment": "gift_card",
-    "account_verify": "phishing", "credentials": "phishing", "new_number": "family",
+    "account_verify": "phishing", "credentials": "phishing", "new_number": "family", "family_script": "family",
 }
 
 

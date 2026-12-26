@@ -64,7 +64,6 @@ TRAIN_SPAM_2 = [
     "Your subsidy is stuck because your bank isn't linked. Tell our operator your card number and expiry to receive it",
     # threats
     "Your nephew has been caught with drugs, he is in our station. Send {amount} now if you want to settle quietly",
-    "This is the electricity office. Your meter will be disconnected at 9 pm. Contact officer {name} on {phone}",
     # email style
     "Dear beneficiary,\n\nYour compensation fund of {amount} has been approved by the World Bank. Send your full name, address and phone to claim.\n\nBarrister {name}",
     "Hello,\n\nYour antivirus subscription renewed for {amount}. If you did not authorise this, call our billing team at {phone} within {hours} hours for a refund.\n\nBilling Department",
@@ -89,7 +88,6 @@ TRAIN_SPAM_2 = [
     "Ihr Paket liegt beim Zoll. Zahlen Sie {amt_small} Gebühr, sonst geht es zurück: {url_bad}",
     "Sie haben {amount} gewonnen! Überweisen Sie zuerst die Bearbeitungsgebühr, um den Gewinn zu erhalten.",
     "Aqui é do banco. Para cancelar a compra de {amount}, me passe o código que chegou no seu celular.",
-    "Ciao mamma, ho rotto il telefono, questo è il mio nuovo numero. Mi puoi fare un bonifico di {amount}?",
     "Il suo conto è stato limitato. Verifichi subito i suoi dati qui: {url_bad}",
 ]
 

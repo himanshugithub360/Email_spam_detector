@@ -16,6 +16,7 @@ import json
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import StratifiedKFold
 
 import combiner as cb
 from analyzer import Analyzer
@@ -24,7 +25,18 @@ from train import build_vectorizer, candidate_models, mean_f1
 from train_transformer import split_data
 from transformer_model import load_transformer
 
-MAX_NOTICE_ALARMS = 0.05
+MAX_NOTICE_ALARMS = 0.08
+CV_REPEATS, CV_FOLDS = 10, 5
+
+
+def cross_validated(X, y, source, w) -> np.ndarray:
+    """Scores for each message from combiners fitted without it, averaged over repeated splits."""
+    groups = pd.Series(source) + y.astype(str)
+    prob = np.zeros((CV_REPEATS, len(y)))
+    for k in range(CV_REPEATS):
+        for a, b in StratifiedKFold(CV_FOLDS, shuffle=True, random_state=k).split(X, groups):
+            prob[k, b] = LogisticRegression(C=1.0, max_iter=2000).fit(X[a], y[a], sample_weight=w[a]).predict_proba(X[b])[:, 1]
+    return prob.mean(axis=0)
 
 
 def main() -> None:
@@ -60,8 +72,9 @@ def main() -> None:
         # A genuine bank or delivery notice flagged as a scam is the worst mistake, so those count double.
         w = np.where(notices, 2, 1) * w / w.mean()
         lr = LogisticRegression(C=1.0, max_iter=2000).fit(X, y, sample_weight=w)
-        prob = lr.predict_proba(X)[:, 1]
-        # Only cut-offs that wrongly flag at most 5% of the genuine notices are allowed.
+        # The cut-off is picked on cross-validated scores: one pass over the same data moved it around too much.
+        prob = cross_validated(X, y, source, w)
+        # Only cut-offs that wrongly flag at most 8% of the genuine notices are allowed.
         thresholds = [t for t in np.round(np.arange(0.2, 0.91, 0.01), 2)
                       if (prob[notices] >= t).mean() <= MAX_NOTICE_ALARMS] or [0.9]
         best_t = max(thresholds, key=lambda t: (mean_f1(y, (prob >= t).astype(int), source), -abs(t - 0.5)))

@@ -288,17 +288,19 @@ try:
     from modern_templates_train import TRAIN_HAM, TRAIN_SPAM
     from modern_templates_train2 import TRAIN_HAM_2, TRAIN_SPAM_2
     from modern_templates_train3 import TRAIN_HAM_3
+    from modern_templates_train4 import TRAIN_HAM_4, TRAIN_SPAM_4
 except ImportError:
     from data.modern_templates_train import TRAIN_HAM, TRAIN_SPAM
     from data.modern_templates_train2 import TRAIN_HAM_2, TRAIN_SPAM_2
     from data.modern_templates_train3 import TRAIN_HAM_3
+    from data.modern_templates_train4 import TRAIN_HAM_4, TRAIN_SPAM_4
 
 for _key, _values in EXTRA_SLOTS.items():
     SLOTS[_key] = SLOTS[_key] + [v for v in _values if v not in SLOTS[_key]]
 SPAM = SPAM + EXTRA_SPAM
 HAM = HAM + EXTRA_HAM
-TRAIN_SPAM = TRAIN_SPAM + TRAIN_SPAM_2
-TRAIN_HAM = TRAIN_HAM + TRAIN_HAM_2 + TRAIN_HAM_3
+TRAIN_SPAM = TRAIN_SPAM + TRAIN_SPAM_2 + TRAIN_SPAM_4
+TRAIN_HAM = TRAIN_HAM + TRAIN_HAM_2 + TRAIN_HAM_3 + TRAIN_HAM_4
 
 
 def expand(template: str, rng: random.Random) -> str:
