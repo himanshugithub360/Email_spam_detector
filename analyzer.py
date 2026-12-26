@@ -118,9 +118,14 @@ def sender_signals(mail: ParsedEmail, text_brands: list[str]) -> list[Signal]:
 
 
 class Analyzer:
-    def __init__(self, detector: SpamDetector | None = None, reputation=None):
+    def __init__(self, detector: SpamDetector | None = None, reputation=None, combiner="auto"):
         self.detector = detector or SpamDetector()
         self.reputation = reputation  # url_reputation.ReputationService, used only when asked
+        # Learned score combination (models/combiner.json); None = use the hand-made formula only.
+        if combiner == "auto":
+            from combiner import Combiner
+            combiner = Combiner.load()
+        self.combiner = combiner
 
     # ------------------------------------------------------------------ helpers
     @staticmethod
@@ -169,7 +174,16 @@ class Analyzer:
         rules = combine_signals(signals)
         credit = trust_credit(signals)
         ml = ml_prob * language["model_weight"]
-        risk = (1 - (1 - ml) * (1 - rules)) * (1 - credit)
+        formula = (1 - (1 - ml) * (1 - rules)) * (1 - credit)
+        n_flags = sum(1 for s in signals if s.weight > 0)
+        risk = formula
+        if self.combiner is not None and parts is not None:
+            learned = self.combiner.risk(parts[0], parts[1], formula, rules, credit, n_flags,
+                                         language["model_weight"], parts[2] if len(parts) > 2 else None)
+            if learned is not None:
+                risk = learned
+        if online_info and online_info.get("listed"):
+            risk = max(risk, formula)  # a link on a live phishing list always counts in full
         level = risk_level(risk, threshold)
         is_spam = risk >= threshold
 
@@ -188,6 +202,7 @@ class Analyzer:
             "spam_probability": round(ml_prob, 4),
             "rule_score": round(rules, 4),
             "trust_credit": round(credit, 4),
+            "red_flag_count": n_flags,
             "risk_score": round(risk, 4),
             "level": level,
             "level_label": LEVEL_LABELS[level],
@@ -197,9 +212,10 @@ class Analyzer:
         }
         if online_info is not None:
             report["online_check"] = online_info
-        if parts is not None:
+        if parts is not None and not compact:
             report["model_scores"] = {"classic": round(parts[0], 4),
-                                      "transformer": None if parts[1] is None else round(parts[1], 4)}
+                                      "transformer": None if parts[1] is None else round(parts[1], 4),
+                                      "extra": None if len(parts) < 3 or parts[2] is None else round(parts[2], 4)}
         if compact:
             report["reasons"] = [s.title for s in signals if s.weight > 0][:3]
             report["links"] = len(links)
@@ -246,9 +262,13 @@ class Analyzer:
     def analyze(self, text: str, threshold: float = DEFAULT_THRESHOLD, online: bool = False) -> dict:
         mail, content = self._prepare(text)
         p, classic, neural = self.detector.scored([content])[0]
-        return self._report(mail, content, p, threshold, parts=(classic, neural), online=online)
+        extra = (self.detector.extra_probabilities([content]) or [None])[0]
+        return self._report(mail, content, p, threshold, parts=(classic, neural, extra), online=online)
 
     def analyze_many(self, texts: list[str], threshold: float = DEFAULT_THRESHOLD, compact: bool = True) -> list[dict]:
         prepared = [self._prepare(t) for t in texts]
-        probs = self.detector.spam_probabilities([c for _, c in prepared]) if prepared else []
-        return [self._report(m, c, p, threshold, compact=compact) for (m, c), p in zip(prepared, probs)]
+        contents = [c for _, c in prepared]
+        scored = self.detector.scored(contents) if prepared else []
+        extras = self.detector.extra_probabilities(contents) or [None] * len(contents)
+        return [self._report(m, c, p, threshold, parts=(classic, neural, extra), compact=compact)
+                for (m, c), (p, classic, neural), extra in zip(prepared, scored, extras)]

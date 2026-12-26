@@ -1,0 +1,93 @@
+{
+  "trained_on": "validation set (794 messages)",
+  "models": {
+    "transformer+extra": {
+      "features": [
+        "classic",
+        "transformer",
+        "extra",
+        "formula",
+        "rules",
+        "credit",
+        "flags",
+        "language"
+      ],
+      "coef": [
+        0.086449,
+        0.282804,
+        1.178288,
+        0.496939,
+        0.245439,
+        -0.587022,
+        0.029381,
+        -0.425878
+      ],
+      "intercept": 1.302677,
+      "validation_score": 0.963
+    },
+    "transformer": {
+      "features": [
+        "classic",
+        "transformer",
+        "formula",
+        "rules",
+        "credit",
+        "flags",
+        "language"
+      ],
+      "coef": [
+        0.074133,
+        0.348033,
+        0.875959,
+        0.474491,
+        -0.457616,
+        0.203514,
+        -0.401857
+      ],
+      "intercept": 0.182619,
+      "validation_score": 0.9548
+    },
+    "extra": {
+      "features": [
+        "classic",
+        "extra",
+        "formula",
+        "rules",
+        "credit",
+        "flags",
+        "language"
+      ],
+      "coef": [
+        -0.184467,
+        1.584149,
+        0.998214,
+        -0.089912,
+        -0.448641,
+        -0.532665,
+        -1.001093
+      ],
+      "intercept": 1.972987,
+      "validation_score": 0.968
+    },
+    "classic": {
+      "features": [
+        "classic",
+        "formula",
+        "rules",
+        "credit",
+        "flags",
+        "language"
+      ],
+      "coef": [
+        -0.229109,
+        1.654697,
+        0.232353,
+        -0.274415,
+        -0.510733,
+        -1.184985
+      ],
+      "intercept": 1.415849,
+      "validation_score": 0.9571
+    }
+  }
+}

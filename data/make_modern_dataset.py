@@ -19,7 +19,7 @@ import random
 from pathlib import Path
 
 OUT = Path(__file__).with_name("modern_messages.csv")
-VARIANTS = 4
+VARIANTS = 6
 
 SLOTS = {
     "amount": ["₹5,000", "Rs. 9,999", "$500", "£250", "€1,000", "$1,250", "₹25,000", "Rs 1,999", "$89.99", "£1,500"],
@@ -278,6 +278,23 @@ HAM = [
 ]
 
 
+# More templates (new scam types, scams without links, alarming-but-genuine messages).
+try:
+    from modern_templates_extra import EXTRA_HAM, EXTRA_SLOTS, EXTRA_SPAM
+except ImportError:  # imported as data.make_modern_dataset
+    from data.modern_templates_extra import EXTRA_HAM, EXTRA_SLOTS, EXTRA_SPAM
+# Training-only templates: their group ids start with "t" and never go into the test set.
+try:
+    from modern_templates_train import TRAIN_HAM, TRAIN_SPAM
+except ImportError:
+    from data.modern_templates_train import TRAIN_HAM, TRAIN_SPAM
+
+for _key, _values in EXTRA_SLOTS.items():
+    SLOTS[_key] = SLOTS[_key] + [v for v in _values if v not in SLOTS[_key]]
+SPAM = SPAM + EXTRA_SPAM
+HAM = HAM + EXTRA_HAM
+
+
 def expand(template: str, rng: random.Random) -> str:
     out = template
     for key, values in SLOTS.items():
@@ -289,7 +306,8 @@ def expand(template: str, rng: random.Random) -> str:
 def build(seed: int = 7) -> list[tuple[str, str, str]]:
     rng = random.Random(seed)
     rows, seen = [], set()
-    for label, templates, prefix in (("spam", SPAM, "s"), ("ham", HAM, "h")):
+    for label, templates, prefix in (("spam", SPAM, "s"), ("ham", HAM, "h"),
+                                     ("spam", TRAIN_SPAM, "ts"), ("ham", TRAIN_HAM, "th")):
         for i, template in enumerate(templates):
             for _ in range(VARIANTS):
                 text = expand(template, rng)

@@ -39,7 +39,7 @@ from sklearn.model_selection import train_test_split
 
 from spam_utils import BASE_DIR, METRICS_PATH, SpamDetector
 from text_normalize import model_text
-from train import RANDOM_STATE, evaluate, finish, load_modern, load_sms
+from train import RANDOM_STATE, evaluate, finish, is_test_group, load_modern, load_sms
 
 OUT_DIR = BASE_DIR / "models" / "transformer"
 MAX_LEN = 128
@@ -50,7 +50,7 @@ def split_data(test_size: float = 0.2):
     modern = finish(load_modern(BASE_DIR / "data" / "modern_messages.csv"))
     sms_train, sms_test = train_test_split(sms, test_size=test_size, random_state=RANDOM_STATE,
                                            stratify=sms["target"])
-    in_test = modern["group"].map(lambda g: int(hashlib.md5(str(g).encode()).hexdigest(), 16) % 4 == 0)
+    in_test = modern["group"].map(is_test_group)
     modern_train, modern_test = modern[~in_test], modern[in_test]
     # Validation (for picking the epoch and the blend weight) comes out of the training side only,
     # again by template for modern messages, so the test set stays untouched.

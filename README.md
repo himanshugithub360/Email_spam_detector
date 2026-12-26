@@ -17,7 +17,7 @@ modern web app, a REST API, a Streamlit app and a command-line tool.
 ![Three.js](https://img.shields.io/badge/Three.js-3D-000000?logo=threedotjs&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-64%20passing-brightgreen)
-![Accuracy](https://img.shields.io/badge/accuracy-99.3%25-success)
+![Accuracy](https://img.shields.io/badge/accuracy-96.7%25-success)
 ![Languages](https://img.shields.io/badge/languages-7-blueviolet)
 
 <img src="docs/screenshots/landing-hero.jpg" alt="SpamFinder landing page" width="900" />
@@ -58,13 +58,13 @@ paste a message and it tells you how risky it is, which kind of scam it looks li
 The project covers the full workflow, from data to product:
 
 1. **Data:** the public [SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/sms+spam+collection)
-   (5,169 unique messages) plus **480 modern messages** generated from templates in `data/make_modern_dataset.py`:
-   parcel-fee, KYC, crypto, task-job, tech-support and "Hi Mum" scams, phishing emails, messages in Hindi, Hinglish,
-   Spanish, French, German and Portuguese, and genuine notifications such as OTPs and bank alerts.
+   (5,169 unique messages) plus **2,195 modern messages** from 490 templates in `data/make_modern_dataset.py`:
+   parcel-fee, KYC, digital-arrest, FASTag, UPI, crypto, task-job, tech-support, CEO-fraud and "Hi Mum" scams, phishing emails, messages in Hindi, Hinglish,
+   Spanish, French, German and Portuguese, and genuine messages that look alarming, such as OTPs, fraud alerts, refunds and fines.
 2. **Normalizing:** undoes the tricks scammers use to slip past filters (`FR33`, `𝐅𝐑𝐄𝐄`, `F R E E`, hidden characters,
    Cyrillic look-alike letters).
-3. **Modelling:** five classifiers on word and character n-grams. The best one is chosen by its average F1 on old SMS
-   spam and on modern scams.
+3. **Modelling:** a classic n-gram model (chosen on validation from seven), a fine-tuned multilingual DistilBERT and an
+   Extra Trees model, combined with the rule checks by a small learned combiner.
 4. **Rules and checks:** links, senders, attachments and multilingual red-flag phrases are scored alongside the model.
 5. **Explaining:** every result lists its red flags with evidence, names the scam type and gives step-by-step advice.
 6. **Product:** a web app, a REST API, a CLI and a Streamlit app, packaged with Docker and deployed to the cloud.
@@ -143,7 +143,7 @@ The project covers the full workflow, from data to product:
 | 🔌 | **REST API** | `/api/analyze` (full report, `online_check` for live link lists), `/api/batch`, `/api/feedback`, `/api/predict` (model only), `/api/metrics`, `/api/reputation`; docs at `/docs` |
 | 💻 | **CLI** | `python predict.py "message"` or `--email file.eml`, with readable or JSON output |
 | 🔁 | **Reproducible training** | `python train.py [--feedback feedback/feedback.jsonl]` retrains, compares and evaluates the full system |
-| 🧪 | **Tests** | 85 `pytest` tests: normalization, links, look-alikes, languages, email parsing, scam types, API |
+| 🧪 | **Tests** | 92 `pytest` tests: normalization, links, look-alikes, languages, email parsing, scam types, API |
 | 🐳 | **Docker** | Lean image with pinned dependencies, ready for Render, Railway, Fly.io or any Docker host |
 | 📈 | **Streamlit app** | Alternative UI with the full report and a model dashboard |
 
@@ -186,50 +186,81 @@ The project covers the full workflow, from data to product:
 
 ## 📊 Model performance
 
-The SMS data is split 80/20 (stratified). The modern data is split by template, so the test set has no near-copies
-of training messages. Everything below is measured on **1,117 test messages the system had never seen**:
-1,034 SMS and 83 modern.
+The SMS data is split 80/20 (stratified). The modern data is split **by template**: every variant of a template is on
+the same side, so the test set is made of scam and genuine *styles* the models never saw. The model, the blend weight
+and the transformer's best epoch are all chosen on a separate validation set taken from the training side, never on
+the test set. Everything below is measured on **1,501 test messages the system had never seen**: 1,034 SMS and 467
+modern (280 scams, 187 genuine).
 
-**Full system (model + checks), as deployed**
+**Full system, as deployed** (three models + link, sender and red-flag checks, combined by a learned combiner)
 
-| Test set | Accuracy | Precision | Recall | F1 | Genuine messages wrongly flagged |
-|---|---:|---:|---:|---:|---:|
-| All | **99.3%** | **100%** | **95.4%** | **97.6%** | **0 of 944** |
-| Classic SMS spam | 99.2% | 100% | 93.9% | 96.9% | 0 of 903 |
-| Modern scams | 100% | 100% | 100% | 100% | 0 of 41 |
+| Test set | Accuracy | Precision | Recall | F1 | Genuine messages wrongly flagged | Spam missed |
+|---|---:|---:|---:|---:|---:|---:|
+| All | **96.7%** | **95.0%** | **92.7%** | **93.8%** | **20 of 1,090** | 30 of 411 |
+| Classic SMS spam | 99.3% | 98.4% | 96.2% | 97.3% | 2 of 903 | 5 of 131 |
+| Modern scams (unseen styles) | 90.8% | 93.4% | 91.1% | 92.2% | 18 of 187 | 25 of 280 |
 
-**Second model: a small multilingual transformer**
+The modern test set is deliberately hard. It includes scams with no link at all (digital arrest, pig-butchering,
+"Hi Mum"), and genuine messages that look alarming: real fraud alerts, refunds, fines, EMI reminders and
+receipts. Those genuine look-alikes cause most of the false alarms.
 
-Alongside the classic model, SpamFinder runs a fine-tuned **multilingual DistilBERT**. Its vocabulary is cut down to
-the words the data uses, and it's stored as an 8-bit ONNX file (64.5 MB) that runs on a plain CPU. The two scores are
-blended, with the blend weight chosen on validation data. Models alone, on the same 1,117 test messages:
+**How the verdict is made.** Three models score each message:
+
+- the **classic model**: logistic regression on word and character n-grams
+- a **multilingual transformer**: fine-tuned DistilBERT, with its vocabulary cut down to the words the data uses,
+  stored as an 8-bit ONNX file (64.8 MB) that runs on a plain CPU
+- an **Extra Trees** model, which is very precise and catches different mistakes
+
+A small **learned combiner** (`combiner.py`) weighs the three scores against the link, sender and red-flag checks and
+the language reliability. It is a logistic regression trained on the validation set, with its decision point also
+chosen there. If a model can't load, the combiner switches to a variant without it, and without any of them the app
+uses the original hand-made formula.
+
+**Models alone** (no checks, same 1,501 test messages):
 
 | Model | Accuracy | Precision | Recall | F1 | Unseen modern scams: recall |
 |---|---:|---:|---:|---:|---:|
-| Classic model | 98.8% | 99.4% | 93.1% | 96.1% | 97.6% |
-| Transformer | 98.6% | 92.4% | **98.8%** | 95.5% | **100%** |
-| **Blend (deployed)** | **99.0%** | **99.4%** | **94.2%** | **96.7%** | 97.6% |
+| Classic model | 94.5% | 94.1% | 85.2% | 89.4% | 81.8% |
+| Transformer | **96.0%** | 92.9% | **92.5%** | **92.7%** | **90.7%** |
 
-The transformer catches more spam on its own but also flags more genuine messages, so the blend leans on the classic
-model (90/10) and adds the transformer's extra recall. If the transformer can't load, for example on a server with too
-little memory, SpamFinder falls back to the classic model automatically. Retrain with `python train_transformer.py`
-(needs `torch` and `transformers`; about 20 minutes on a laptop CPU).
+**What improved, step by step** (full system, same test set):
 
-**Model comparison (ML model alone)**
-
-| Model | Accuracy | Precision | Recall | F1 |
+| Version | Accuracy | Precision | Recall | F1 |
 |---|---:|---:|---:|---:|
-| 🏆 **Random Forest** *(deployed)* | **98.8%** | **99.4%** | **93.1%** | **96.1%** |
-| Extra Trees | 98.4% | 97.6% | 91.9% | 94.6% |
-| Logistic Regression | 98.0% | 91.7% | 96.0% | 93.8% |
-| Linear SVM | 97.9% | 90.3% | 97.1% | 93.6% |
-| Complement Naive Bayes | 96.2% | 83.6% | 94.2% | 88.6% |
+| Classic model + hand-made formula | 96.0% | 95.1% | 90.0% | 92.5% |
+| + transformer | 96.3% | 94.7% | 91.7% | 93.2% |
+| + Extra Trees, learned combiner, 451 more training-only messages | **96.7%** | **95.0%** | **92.7%** | **93.8%** |
 
-**Before vs after on modern scams.** The original word-only model (v1) reached an F1 of only **82%** on modern
-scams (recall 77%). The new system catches **all of them** on the held-out modern test set, while still never
-flagging a genuine message.
+**Classic model comparison** (test set; the model is chosen by its validation score)
 
-> The modern test set is small (83 messages), so treat 100% as "very good on these patterns", not as a promise.
+| Model | Accuracy | Precision | Recall | F1 | Modern F1 |
+|---|---:|---:|---:|---:|---:|
+| 🏆 **Logistic Regression, unweighted** *(chosen on validation)* | 94.5% | 94.1% | 85.2% | 89.4% | 86.4% |
+| Logistic Regression, balanced | 95.8% | 92.9% | 91.7% | 92.3% | 90.9% |
+| Linear SVM, unweighted | 96.3% | 91.0% | 95.9% | 93.4% | 91.9% |
+| Linear SVM | 95.5% | 90.4% | 93.4% | 91.9% | 90.0% |
+| Random Forest | 95.0% | 96.9% | 84.4% | 90.2% | 88.0% |
+| Extra Trees *(used inside the combiner)* | 93.3% | 95.6% | 79.3% | 86.7% | 82.2% |
+| Complement Naive Bayes | 93.8% | 86.5% | 91.7% | 89.0% | 87.6% |
+
+Some models score higher on the test set than the one chosen, but they lost on validation. Picking them now would
+mean choosing by the test set.
+
+**Why the numbers went down in December 2026.** The first modern test set had only 83 messages and the system scored
+100% on it. That said more about the test than the system. The modern data now has 1,744 messages from 386
+templates that can go to the test set, plus 451 **training-only** messages from 104 more templates. Those
+training-only templates are kept out of the test set, so the test set (467 modern messages from 104 unseen
+templates) is the same one used for every row above.
+
+**Retrain everything** (about 25 minutes on a laptop CPU; the transformer needs `torch` and `transformers`):
+
+```bash
+python data/make_modern_dataset.py   # regenerate the modern messages
+python train.py                      # classic model
+python train_transformer.py          # transformer
+python train_combiner.py             # Extra Trees + learned combiner (fit on validation)
+python evaluate_system.py            # measure the deployed system, update metrics.json
+```
 
 ---
 
@@ -262,21 +293,26 @@ Email_spam_detector/
 ├── spam_utils.py          # Preprocessing + SpamDetector (classic model, blended with the transformer)
 ├── transformer_model.py   # Runs the small multilingual transformer (ONNX, CPU only)
 ├── url_reputation.py      # Optional live link check: OpenPhish, Google Safe Browsing, PhishTank
-├── train.py               # Trains and compares 5 models, evaluates the full system
+├── train.py               # Trains and compares 7 classic models (chosen on validation)
+├── combiner.py            # Learned combiner: model scores + checks → risk
+├── train_combiner.py      # Fits the combiner on validation data, trains the Extra Trees model
+├── evaluate_system.py     # Measures the deployed system (both models + checks), writes metrics.json
 ├── train_transformer.py   # Fine-tunes, shrinks and exports the transformer to models/transformer/
 ├── predict.py             # Command-line checker
 ├── app.py                 # Streamlit app (alternative UI)
 ├── data/
 │   ├── make_modern_dataset.py  # Generates modern scam / genuine messages from templates
-│   └── modern_messages.csv     #   └ its output (480 messages)
+│   ├── modern_templates_extra.py # More templates: new scam types, alarming-but-genuine messages
+│   ├── modern_templates_train.py # Training-only templates (never in the test set)
+│   └── modern_messages.csv     #   └ its output (2,195 messages)
 ├── web/
 │   ├── index.html, landing.css, landing.js   # Landing page with live demo
 │   ├── app/               # Scanner: index.html, style.css, app.js (OCR, email files, report), scene.js (3D)
 │   └── outlook/           # Task pane page for the Outlook add-in
-├── models/transformer/    # model.onnx (int8), tokenizer.json, info.json
+├── models/                # transformer/ (model.onnx int8, tokenizer, info), extra_trees.pkl, combiner.json
 ├── extension/             # Browser extension (Chrome, Edge, Brave), Manifest V3
 ├── addons/                # Gmail add-on (Apps Script) and Outlook add-in manifest
-├── tests/                 # 85 pytest tests + sample emails in tests/fixtures/
+├── tests/                 # 92 pytest tests + sample emails in tests/fixtures/
 ├── docs/screenshots/      # Images used in this README
 ├── spam.csv               # SMS Spam Collection dataset
 ├── model.pkl, vectorizer.pkl, metrics.json, spam_terms.json   # Created by train.py (pickles are gzip-compressed)
@@ -482,6 +518,7 @@ or on 7860 by default, so it also works on Railway, Fly.io and Hugging Face Spac
 | `SPAMFINDER_OPENPHISH` | `1` | `0` turns off the keyless OpenPhish feed (downloaded every 6 hours and matched on the server) |
 | `SPAMFINDER_TRANSFORMER` | `1` | `0` turns off the transformer and uses only the classic model |
 | `SPAMFINDER_TRANSFORMER_THREADS` | `2` (`1` in Docker) | CPU threads for the transformer |
+| `SPAMFINDER_EXTRA_MODEL` | `1` | `0` skips the Extra Trees model (saves about 50 MB of memory); the combiner then uses a variant without it |
 
 The live link check runs only for messages where the person turned it on. Only the links are looked up, never the
 message. With no keys set, nothing leaves the server: links are matched against OpenPhish's list there.
@@ -494,7 +531,7 @@ message. With no keys set, nothing leaves the server: links are matched against 
 pytest
 ```
 
-The 85 tests cover:
+The 92 tests cover:
 
 - de-obfuscation, including making sure normal text such as `4pm` and `mp3` is left alone
 - URL analysis and brand look-alikes
@@ -503,6 +540,7 @@ The 85 tests cover:
 - end-to-end scam detection and scam types, and that genuine messages (OTPs, bank alerts, official links) stay safe
 - every API endpoint, including feedback and validation errors
 - the live link check (with fake providers, so no network is needed), the transformer blend and its fallback
+- the learned combiner and its fallbacks, and that training-only templates never reach the test set
 - the extension and add-on manifests: minimal permissions, no remote code, and that the server serves the Outlook pane
 
 ---
@@ -513,7 +551,7 @@ The 85 tests cover:
 
 | Earlier limitation | Now |
 |---|---|
-| Trained only on 2012-era SMS English | Adds 480 modern scam and genuine messages (emails, parcel/KYC/crypto/job scams, 6 more languages); model chosen on both old and modern F1 |
+| Trained only on 2012-era SMS English | Adds 2,195 modern scam and genuine messages (emails, parcel/KYC/crypto/job scams, 6 more languages); model chosen on both old and modern F1 |
 | Words only: no links, senders or attachments | Link inspector, `.eml` sender and authentication checks, and risky-attachment detection |
 | Easily fooled by `FR33` or fancy letters | Normalization undoes the trick and flags it |
 | English only | 7 languages, with honest reliability notes |
@@ -524,8 +562,8 @@ The 85 tests cover:
 
 - **A second opinion, not a guarantee.** New scam scripts appear every week. If a message asks for money,
   passwords or one-time codes, be careful whatever the verdict says.
-- **The modern test set is small** (83 messages, generated from templates). Real-world accuracy on new scam styles
-  will be lower than the 100% measured there.
+- **The modern test set is generated from templates** (467 test messages from 104 unseen templates). Real scams are
+  more varied, so expect real-world accuracy on brand-new scam styles to be somewhat lower than the 92% F1 measured.
 - **Other languages** (e.g. Tamil, Arabic, Chinese) are only covered by link and number checks, and the result says so.
 - **Links are not visited.** SpamFinder judges a link by its address and, if you turn it on, by live phishing
   lists. It never opens the link, so a brand-new scam on an innocent-looking domain that no list knows yet can pass.

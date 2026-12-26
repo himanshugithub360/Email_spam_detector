@@ -16,7 +16,7 @@ RUN pip install --no-cache-dir -r requirements-deploy.txt
 RUN python -c "import nltk; [nltk.download(n, download_dir='/opt/nltk_data', quiet=True) for n in ('punkt', 'punkt_tab', 'stopwords')]"
 
 COPY api.py analyzer.py scam_signals.py email_tools.py text_normalize.py feedback.py spam_utils.py \
-     transformer_model.py url_reputation.py \
+     transformer_model.py url_reputation.py combiner.py \
      model.pkl vectorizer.pkl metrics.json spam_terms.json ./
 COPY models ./models
 COPY web ./web

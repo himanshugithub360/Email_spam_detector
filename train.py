@@ -79,6 +79,13 @@ def finish(df: pd.DataFrame) -> pd.DataFrame:
     return df.reset_index(drop=True)
 
 
+def is_test_group(group) -> bool:
+    """A quarter of the modern templates are test-only, chosen by a hash of the template so the split is stable
+    as templates are added. Groups starting with "t" are training-only templates and never go to the test set."""
+    group = str(group)
+    return not group.startswith("t") and int(hashlib.md5(group.encode()).hexdigest(), 16) % 4 == 0
+
+
 def build_vectorizer() -> FeatureUnion:
     return FeatureUnion([
         ("word", TfidfVectorizer(tokenizer=stem_tokens, token_pattern=None, lowercase=False, ngram_range=(1, 2),
@@ -93,6 +100,8 @@ def candidate_models() -> dict:
         "Complement NB": ComplementNB(alpha=0.3),
         "Logistic Regression": LogisticRegression(max_iter=2000, C=8, class_weight="balanced"),
         "Linear SVM": CalibratedClassifierCV(LinearSVC(C=0.5, class_weight="balanced"), cv=5),
+        "Logistic Regression (unweighted)": LogisticRegression(max_iter=2000, C=8),
+        "Linear SVM (unweighted)": CalibratedClassifierCV(LinearSVC(C=0.5), cv=5),
         "Random Forest": RandomForestClassifier(n_estimators=150, random_state=RANDOM_STATE, n_jobs=-1),
         "Extra Trees": ExtraTreesClassifier(n_estimators=150, random_state=RANDOM_STATE, n_jobs=-1),
     }
@@ -143,7 +152,7 @@ def main() -> None:
     sms_train, sms_test = train_test_split(sms, test_size=args.test_size, random_state=RANDOM_STATE,
                                            stratify=sms["target"])
     # A template's group id is a hash of the template, so this split is stable as templates are added.
-    in_test = modern["group"].map(lambda g: int(hashlib.md5(str(g).encode()).hexdigest(), 16) % 4 == 0)
+    in_test = modern["group"].map(is_test_group)
     modern_train, modern_test = modern[~in_test], modern[in_test]
 
     train_df = pd.concat([sms_train, modern_train], ignore_index=True)
@@ -155,6 +164,26 @@ def main() -> None:
 
     train_df["model_text"] = train_df["text"].map(model_text)
     test_df["model_text"] = test_df["text"].map(model_text)
+
+    # Pick the model on a validation set carved out of the training side (12% of SMS, and whole modern
+    # templates), never on the test set. The same rule as train_transformer.py.
+    is_sms_tr = (train_df["source"] == "sms").values
+    sms_val_idx = train_test_split(np.flatnonzero(is_sms_tr), test_size=0.12, random_state=RANDOM_STATE,
+                                   stratify=train_df["target"].values[is_sms_tr])[1]
+    in_val = np.zeros(len(train_df), dtype=bool)
+    in_val[sms_val_idx] = True
+    in_val |= (~is_sms_tr) & train_df["group"].map(
+        lambda g: int(hashlib.md5(f"val{g}".encode()).hexdigest(), 16) % 6 == 0).values
+    fit_df, val_df = train_df[~in_val], train_df[in_val]
+    val_vec = build_vectorizer()
+    X_fit, X_val = val_vec.fit_transform(fit_df["model_text"]), val_vec.transform(val_df["model_text"])
+    val_sms = (val_df["source"] == "sms").values
+    val_scores = {}
+    for name, model in candidate_models().items():
+        model.fit(X_fit, fit_df["target"].values)
+        pred, y_val = model.predict(X_val), val_df["target"].values
+        val_scores[name] = (evaluate(y_val[val_sms], pred[val_sms])["f1"]
+                            + evaluate(y_val[~val_sms], pred[~val_sms])["f1"]) / 2
 
     vectorizer = build_vectorizer()
     X_train = vectorizer.fit_transform(train_df["model_text"])
@@ -176,10 +205,11 @@ def main() -> None:
 
     table = pd.DataFrame({
         name: {"accuracy": r["accuracy"], "precision": r["precision"], "recall": r["recall"], "f1": r["f1"],
-               "sms_f1": r["sms"]["f1"], "modern_f1": r["modern"]["f1"], "score": r["score"]}
+               "sms_f1": r["sms"]["f1"], "modern_f1": r["modern"]["f1"], "score": r["score"],
+               "val_score": val_scores[name]}
         for name, r in results.items()
-    }).T.sort_values("score", ascending=False)
-    print("\nModel comparison (test set):")
+    }).T.sort_values("val_score", ascending=False)
+    print("\nModel comparison (test set; ranked by validation score, which picks the model):")
     print(table.round(4).to_string())
 
     best_name = table.index[0]

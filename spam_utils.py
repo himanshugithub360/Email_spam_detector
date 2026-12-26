@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import gzip
+import os
 import json
 import pickle
 import string
@@ -20,6 +21,8 @@ MODEL_PATH = BASE_DIR / "model.pkl"
 VECTORIZER_PATH = BASE_DIR / "vectorizer.pkl"
 METRICS_PATH = BASE_DIR / "metrics.json"
 SPAM_TERMS_PATH = BASE_DIR / "spam_terms.json"
+# Optional second classic model (Extra Trees); only feeds the learned combiner. Made by train_combiner.py.
+EXTRA_MODEL_PATH = BASE_DIR / "models" / "extra_trees.pkl"
 
 DEFAULT_THRESHOLD = 0.5
 
@@ -129,6 +132,14 @@ class SpamDetector:
         self.spam_terms: dict[str, float] = {}
         if Path(spam_terms_path).exists():
             self.spam_terms = json.loads(Path(spam_terms_path).read_text(encoding="utf-8"))
+        self.extra_model = None
+        if use_transformer and os.environ.get("SPAMFINDER_EXTRA_MODEL", "1") != "0" and EXTRA_MODEL_PATH.exists():
+            try:
+                self.extra_model = load_pickle(EXTRA_MODEL_PATH)
+                if hasattr(self.extra_model, "n_jobs"):
+                    self.extra_model.n_jobs = 1  # one request at a time: no thread start-up cost
+            except (OSError, MemoryError, pickle.UnpicklingError, AttributeError, ValueError):
+                self.extra_model = None
 
     @classmethod
     def from_objects(cls, vectorizer, model, spam_terms: dict[str, float] | None = None) -> "SpamDetector":
@@ -136,11 +147,13 @@ class SpamDetector:
         det = cls.__new__(cls)
         det.vectorizer, det.model, det.spam_terms = vectorizer, model, spam_terms or {}
         det.transformer = None
+        det.extra_model = None
         return det
 
     @property
     def engines(self) -> list[str]:
-        return ["classic"] + (["transformer"] if self.transformer else [])
+        return (["classic"] + (["transformer"] if self.transformer else [])
+                + (["extra_trees"] if getattr(self, "extra_model", None) is not None else []))
 
     @property
     def uses_model_text(self) -> bool:
@@ -166,11 +179,22 @@ class SpamDetector:
         w = self.transformer.classic_weight
         return [(w * c + (1 - w) * n, c, n) for c, n in zip(classic, neural)]
 
-    def classic_probabilities(self, texts: list[str]) -> list[float]:
+    def _vectors(self, texts: list[str]):
         if self.uses_model_text:
-            vectors = self.vectorizer.transform([model_text(t) for t in texts])
-        else:
-            vectors = self.vectorizer.transform([transform_text(t) for t in texts])
+            return self.vectorizer.transform([model_text(t) for t in texts])
+        return self.vectorizer.transform([transform_text(t) for t in texts])
+
+    def extra_probabilities(self, texts: list[str]) -> list[float] | None:
+        """Spam probability from the optional Extra Trees model, or None if it isn't loaded."""
+        if self.extra_model is None or not texts:
+            return None
+        try:
+            return [float(p) for p in self.extra_model.predict_proba(self._vectors(texts))[:, 1]]
+        except Exception:  # noqa: BLE001 - optional model, never break a check
+            return None
+
+    def classic_probabilities(self, texts: list[str]) -> list[float]:
+        vectors = self._vectors(texts)
         if hasattr(self.model, "predict_proba"):
             return [float(p) for p in self.model.predict_proba(vectors)[:, 1]]
         return [float(p) for p in self.model.predict(vectors)]
