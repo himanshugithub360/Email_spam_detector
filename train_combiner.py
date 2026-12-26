@@ -20,14 +20,11 @@ from sklearn.linear_model import LogisticRegression
 import combiner as cb
 from analyzer import Analyzer
 from spam_utils import EXTRA_MODEL_PATH, METRICS_PATH, SpamDetector, save_pickle
-from train import build_vectorizer, candidate_models, evaluate
+from train import build_vectorizer, candidate_models, mean_f1
 from train_transformer import split_data
 from transformer_model import load_transformer
 
-
-def score(y, pred, is_sms) -> float:
-    """Same ranking as train.py: average F1 on SMS and on modern messages."""
-    return (evaluate(y[is_sms], pred[is_sms])["f1"] + evaluate(y[~is_sms], pred[~is_sms])["f1"]) / 2
+MAX_NOTICE_ALARMS = 0.05
 
 
 def main() -> None:
@@ -47,9 +44,10 @@ def main() -> None:
     detector.TRANSFORMER_MAX_BATCH = len(val_df)
 
     reports = Analyzer(detector, combiner=None).analyze_many(list(val_df["text"]), compact=False)
-    y, is_sms = val_df["target"].values, (val_df["source"] == "sms").values
+    y, source = val_df["target"].values, val_df["source"].values
     base = np.array([int(r["is_spam"]) for r in reports])
-    print(f"Validation, hand-made formula: score {score(y, base, is_sms):.4f}")
+    notices = (source == "modern") & (y == 0)
+    print(f"Validation, hand-made formula: score {mean_f1(y, base, source):.4f}")
 
     out = {"trained_on": f"validation set ({len(val_df)} messages)", "models": {}}
     for name, names in cb.FEATURES.items():
@@ -57,18 +55,23 @@ def main() -> None:
             names, r["model_scores"]["classic"], r["model_scores"]["transformer"],
             r["risk_score"], r["rule_score"], r["trust_credit"], r["red_flag_count"],
             r["language"]["model_weight"], r["model_scores"]["extra"]) for r in reports])
-        # Balance SMS and modern messages so each counts equally, like the ranking score.
-        w = np.where(is_sms, 0.5 / is_sms.mean(), 0.5 / (~is_sms).mean())
+        # Each kind of data (old SMS, modern, real reports) counts equally, like the ranking score.
+        w = 1 / pd.Series(source).map(pd.Series(source).value_counts()).values
+        # A genuine bank or delivery notice flagged as a scam is the worst mistake, so those count double.
+        w = np.where(notices, 2, 1) * w / w.mean()
         lr = LogisticRegression(C=1.0, max_iter=2000).fit(X, y, sample_weight=w)
         prob = lr.predict_proba(X)[:, 1]
-        thresholds = np.round(np.arange(0.2, 0.81, 0.01), 2)
-        best_t = max(thresholds, key=lambda t: (score(y, (prob >= t).astype(int), is_sms), -abs(t - 0.5)))
+        # Only cut-offs that wrongly flag at most 5% of the genuine notices are allowed.
+        thresholds = [t for t in np.round(np.arange(0.2, 0.91, 0.01), 2)
+                      if (prob[notices] >= t).mean() <= MAX_NOTICE_ALARMS] or [0.9]
+        best_t = max(thresholds, key=lambda t: (mean_f1(y, (prob >= t).astype(int), source), -abs(t - 0.5)))
         # Move the decision point to 0.5 so the strictness slider keeps working the same way.
         intercept = float(lr.intercept_[0] - np.log(best_t / (1 - best_t)))
         pred = (prob >= best_t).astype(int)
-        print(f"Validation, learned ({name}): score {score(y, pred, is_sms):.4f} at cut-off {best_t:.2f}")
+        print(f"Validation, learned ({name}): score {mean_f1(y, pred, source):.4f} at cut-off {best_t:.2f}, "
+              f"genuine notices flagged {pred[notices].sum()}/{notices.sum()}")
         out["models"][name] = {"features": names, "coef": [round(float(c), 6) for c in lr.coef_[0]],
-                               "intercept": round(intercept, 6), "validation_score": round(score(y, pred, is_sms), 4)}
+                               "intercept": round(intercept, 6), "validation_score": round(mean_f1(y, pred, source), 4)}
 
     cb.PATH.write_text(json.dumps(out, indent=2), encoding="utf-8")
 

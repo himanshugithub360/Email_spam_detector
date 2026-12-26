@@ -12,9 +12,8 @@ from __future__ import annotations
 import ipaddress
 import re
 from dataclasses import asdict, dataclass, field
-from urllib.parse import urlsplit
 
-from text_normalize import EMAIL_RE
+from text_normalize import EMAIL_RE, split_url
 
 # ============================================================== brands
 # Brand -> its official registrable domains. Used to spot impersonation and look-alikes.
@@ -218,7 +217,7 @@ def analyze_url(url: str, shown_as: str | None = None) -> LinkReport:
     fixed = re.sub(r"(?i)^hxxp", "http", raw)
     if not re.match(r"(?i)^[a-z][a-z0-9+.-]*://", fixed):
         fixed = "http://" + fixed
-    parts = urlsplit(fixed)
+    parts = split_url(fixed)
     host = (parts.hostname or "").lower()
     reasons: list[str] = []
     score = 0.0
@@ -291,7 +290,7 @@ def analyze_url(url: str, shown_as: str | None = None) -> LinkReport:
     if shown_as:
         shown_urls = find_urls(shown_as)
         if shown_urls:
-            shown_host = (urlsplit(shown_urls[0] if "://" in shown_urls[0] else "http://" + shown_urls[0]).hostname or "")
+            shown_host = (split_url(shown_urls[0] if "://" in shown_urls[0] else "http://" + shown_urls[0]).hostname or "")
             if shown_host and registrable_domain(shown_host) != reg:
                 add(0.6, f"The link says '{shown_host}' but actually goes to '{host}'")
 

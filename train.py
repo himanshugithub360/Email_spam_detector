@@ -61,6 +61,21 @@ def load_modern(path) -> pd.DataFrame:
     return df
 
 
+def load_real(split: str) -> pd.DataFrame:
+    """Real scam reports and genuine texts prepared by data/real_reports.py ("train" or "val").
+    They are not in the repository; without them training still works, on the other data only."""
+    path = BASE_DIR / "artifacts" / "real_world" / f"{split}.csv"
+    if not path.exists():
+        return pd.DataFrame(columns=["label", "text", "source", "group"])
+    return pd.read_csv(path)[["label", "text", "source", "group"]]
+
+
+def mean_f1(y, pred, source) -> float:
+    """Average F1 over the kinds of data (old SMS, modern, real reports), so each counts equally."""
+    source = np.asarray(source)
+    return float(np.mean([f1_score(y[source == s], pred[source == s], zero_division=0) for s in np.unique(source)]))
+
+
 def load_feedback(path) -> pd.DataFrame:
     rows = []
     for line in Path(path).read_text(encoding="utf-8").splitlines():
@@ -103,7 +118,7 @@ def candidate_models() -> dict:
         "Logistic Regression (unweighted)": LogisticRegression(max_iter=2000, C=8),
         "Linear SVM (unweighted)": CalibratedClassifierCV(LinearSVC(C=0.5), cv=5),
         "Random Forest": RandomForestClassifier(n_estimators=150, random_state=RANDOM_STATE, n_jobs=-1),
-        "Extra Trees": ExtraTreesClassifier(n_estimators=150, random_state=RANDOM_STATE, n_jobs=-1),
+        "Extra Trees": ExtraTreesClassifier(n_estimators=80, min_samples_leaf=2, random_state=RANDOM_STATE, n_jobs=-1),
     }
 
 
@@ -155,7 +170,11 @@ def main() -> None:
     in_test = modern["group"].map(is_test_group)
     modern_train, modern_test = modern[~in_test], modern[in_test]
 
-    train_df = pd.concat([sms_train, modern_train], ignore_index=True)
+    real_val = finish(load_real("val"))
+    real = finish(pd.concat([load_real("train"), real_val], ignore_index=True))
+    if len(real):
+        print(f"Real reports and genuine texts: {len(real)} ({real['target'].mean():.1%} spam), training only")
+    train_df = pd.concat([sms_train, modern_train, real], ignore_index=True)
     if args.feedback and Path(args.feedback).exists():
         fb = finish(load_feedback(args.feedback))
         print(f"Feedback: {len(fb)} corrected messages added to training")
@@ -172,18 +191,17 @@ def main() -> None:
                                    stratify=train_df["target"].values[is_sms_tr])[1]
     in_val = np.zeros(len(train_df), dtype=bool)
     in_val[sms_val_idx] = True
-    in_val |= (~is_sms_tr) & train_df["group"].map(
+    in_val |= (train_df["source"] == "real").values & train_df["text"].isin(set(real_val["text"])).values
+    in_val |= (train_df["source"] == "modern").values & train_df["group"].map(
         lambda g: int(hashlib.md5(f"val{g}".encode()).hexdigest(), 16) % 6 == 0).values
     fit_df, val_df = train_df[~in_val], train_df[in_val]
     val_vec = build_vectorizer()
     X_fit, X_val = val_vec.fit_transform(fit_df["model_text"]), val_vec.transform(val_df["model_text"])
-    val_sms = (val_df["source"] == "sms").values
     val_scores = {}
     for name, model in candidate_models().items():
         model.fit(X_fit, fit_df["target"].values)
         pred, y_val = model.predict(X_val), val_df["target"].values
-        val_scores[name] = (evaluate(y_val[val_sms], pred[val_sms])["f1"]
-                            + evaluate(y_val[~val_sms], pred[~val_sms])["f1"]) / 2
+        val_scores[name] = mean_f1(y_val, pred, val_df["source"])
 
     vectorizer = build_vectorizer()
     X_train = vectorizer.fit_transform(train_df["model_text"])
@@ -218,7 +236,7 @@ def main() -> None:
     # The app combines the model with rule-based checks (links, senders, red flags). Measure that too.
     from analyzer import Analyzer
 
-    all_df = pd.concat([sms, modern], ignore_index=True)
+    all_df = pd.concat([sms, modern, real], ignore_index=True)
     terms = spam_indicator_terms(all_df["text"].map(model_text), all_df["target"].values)
     analyzer = Analyzer(SpamDetector.from_objects(vectorizer, fitted[best_name], terms))
     reports = analyzer.analyze_many(list(test_df["text"]), compact=True)
@@ -242,6 +260,7 @@ def main() -> None:
             "sms": {"messages": int(len(sms)), "spam": int(sms["target"].sum()), "test": int(len(sms_test))},
             "modern": {"messages": int(len(modern)), "spam": int(modern["target"].sum()),
                        "test": int(len(modern_test))},
+            "real": {"messages": int(len(real)), "spam": int(real["target"].sum()), "test": 0},
         },
         "test_size": args.test_size,
         "features": "word 1-2-grams (stemmed) + char 3-5-grams on de-obfuscated text",

@@ -18,6 +18,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import dataclass, field
+from urllib.parse import SplitResult, urlsplit
 
 # Words spammers like to disguise. A disguised token is only rewritten when it maps
 # onto one of these, so ordinary tokens such as "4pm", "mp3" or "b2b" are left alone.
@@ -159,6 +160,17 @@ MONEY_RE = re.compile(r"(?i)(?:[£$€₹¥]|rs\.?\s?|inr\s?|usd\s?)\s?\d[\d,]*(
                       r"|\b\d[\d,]*(?:\.\d+)?\s?(?:rs|rupees|dollars|euros|pounds|usd|inr|btc|usdt)\b")
 PHONE_RE = re.compile(r"(?<![\w£$€₹])\+?\d[\d\s\-().]{8,}\d\b")
 
+
+def split_url(url: str) -> SplitResult:
+    """urlsplit that never fails: scam texts contain broken links such as "http://[abc" or "http://a[.]com"."""
+    for candidate in (url, re.sub(r"[\[\]]", "", url), re.sub(r"[^\x21-\x7e]|[\[\]]", "", url)):
+        try:
+            parts = urlsplit(candidate)
+            parts.hostname
+            return parts
+        except ValueError:
+            continue
+    return urlsplit("")
 
 def model_text(text: str) -> str:
     """Normalized text with links, emails, amounts and phone numbers replaced by tokens.

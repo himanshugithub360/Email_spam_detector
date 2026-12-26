@@ -166,6 +166,7 @@
         const values = {
           accuracy: best.accuracy != null ? pct(best.accuracy) : null,
           precision: best.precision != null ? pct(best.precision) : null,
+          scams_caught: m.real_world ? `${Math.round(m.real_world.scams_caught * 100)}%` : null,
           n_messages: m.n_messages != null ? m.n_messages.toLocaleString("en-US") : null,
         };
         $$("[data-metric]").forEach((el) => {

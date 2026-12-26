@@ -39,7 +39,7 @@ from sklearn.model_selection import train_test_split
 
 from spam_utils import BASE_DIR, METRICS_PATH, SpamDetector
 from text_normalize import model_text
-from train import RANDOM_STATE, evaluate, finish, is_test_group, load_modern, load_sms
+from train import RANDOM_STATE, evaluate, finish, is_test_group, load_modern, load_real, load_sms, mean_f1
 
 OUT_DIR = BASE_DIR / "models" / "transformer"
 MAX_LEN = 128
@@ -57,8 +57,9 @@ def split_data(test_size: float = 0.2):
     sms_tr, sms_val = train_test_split(sms_train, test_size=0.12, random_state=RANDOM_STATE,
                                        stratify=sms_train["target"])
     in_val = modern_train["group"].map(lambda g: int(hashlib.md5(f"val{g}".encode()).hexdigest(), 16) % 6 == 0)
-    train_df = pd.concat([sms_tr, modern_train[~in_val]], ignore_index=True)
-    val_df = pd.concat([sms_val, modern_train[in_val]], ignore_index=True)
+    real_train, real_val = finish(load_real("train")), finish(load_real("val"))
+    train_df = pd.concat([sms_tr, modern_train[~in_val], real_train], ignore_index=True)
+    val_df = pd.concat([sms_val, modern_train[in_val], real_val], ignore_index=True)
     test_df = pd.concat([sms_test, modern_test], ignore_index=True)
     for df in (train_df, val_df, test_df):
         df["model_text"] = df["text"].map(model_text)
@@ -205,11 +206,13 @@ def main() -> None:
             total, n = total + loss.item(), n + 1
             if step % 50 == 0:
                 print(f"  epoch {epoch} step {step} loss {total / n:.4f} ({time.time() - t0:.0f}s)", flush=True)
-        val = scores(y_va, torch_probs(model, va_ids, pad_id), sms_va)
+        p_val = torch_probs(model, va_ids, pad_id)
+        val = scores(y_va, p_val, sms_va)
+        val["score"] = mean_f1(y_va, (p_val >= 0.5).astype(int), val_df["source"])
         history.append({"epoch": epoch, "loss": total / n, "val_score": val["score"],
                         "val_sms_f1": val["sms"]["f1"], "val_modern_f1": val["modern"]["f1"]})
         print(f"epoch {epoch}: loss {total / n:.4f} | val SMS F1 {val['sms']['f1']:.4f} "
-              f"modern F1 {val['modern']['f1']:.4f}", flush=True)
+              f"other F1 {val['modern']['f1']:.4f} mean {val['score']:.4f}", flush=True)
         if val["score"] > best_score:
             best_score = val["score"]
             best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
@@ -253,7 +256,7 @@ def main() -> None:
     c_te = np.array(classic.spam_probabilities(list(test_df["text"])))
     best_w, best_blend = 1.0, -1.0
     for w in np.linspace(0, 1, 11):  # w = share of the classic model in the blend
-        s = scores(y_va, w * c_va + (1 - w) * p_va, sms_va)["score"]
+        s = mean_f1(y_va, (w * c_va + (1 - w) * p_va >= 0.5).astype(int), val_df["source"])
         if s > best_blend + 1e-9:
             best_w, best_blend = float(w), s
 

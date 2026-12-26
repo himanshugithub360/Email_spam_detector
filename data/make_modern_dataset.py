@@ -287,16 +287,18 @@ except ImportError:  # imported as data.make_modern_dataset
 try:
     from modern_templates_train import TRAIN_HAM, TRAIN_SPAM
     from modern_templates_train2 import TRAIN_HAM_2, TRAIN_SPAM_2
+    from modern_templates_train3 import TRAIN_HAM_3
 except ImportError:
     from data.modern_templates_train import TRAIN_HAM, TRAIN_SPAM
     from data.modern_templates_train2 import TRAIN_HAM_2, TRAIN_SPAM_2
+    from data.modern_templates_train3 import TRAIN_HAM_3
 
 for _key, _values in EXTRA_SLOTS.items():
     SLOTS[_key] = SLOTS[_key] + [v for v in _values if v not in SLOTS[_key]]
 SPAM = SPAM + EXTRA_SPAM
 HAM = HAM + EXTRA_HAM
 TRAIN_SPAM = TRAIN_SPAM + TRAIN_SPAM_2
-TRAIN_HAM = TRAIN_HAM + TRAIN_HAM_2
+TRAIN_HAM = TRAIN_HAM + TRAIN_HAM_2 + TRAIN_HAM_3
 
 
 def expand(template: str, rng: random.Random) -> str:

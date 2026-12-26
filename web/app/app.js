@@ -628,7 +628,7 @@ function renderMetrics() {
   const row = (label, r, hl) => r ? `<tr class="${hl ? "hl" : ""}"><td>${label}</td><td class="num">${pct(r.accuracy)}</td><td class="num">${pct(r.f1)}</td></tr>` : "";
   $("#modelView").innerHTML = `
     <h2 class="card-title">How accurate is SpamFinder?</h2>
-    <p class="acc-intro">We tested it on ${tested.toLocaleString()} real messages it had never seen before. Here's how it did.</p>
+    <p class="acc-intro">We tested it on ${tested.toLocaleString()} messages it had never seen before. Here's how it did.</p>
     <div class="stats acc-stats">
       <div class="stat good"><b>${pct(sys.accuracy)}</b><span>of messages judged correctly</span></div>
       <div class="stat"><b>${pct(sys.precision)}</b><span>of "spam" verdicts were really spam</span></div>
@@ -644,6 +644,13 @@ function renderMetrics() {
         ${row(`Modern &amp; multilingual scams (${m.datasets?.modern?.test?.toLocaleString() ?? ""})`, sys.modern, true)}
       </tbody>
     </table></div>` : ""}
+    ${m.real_world ? `
+    <h3 class="acc-section">On messages from real people</h3>
+    <div class="stats acc-stats">
+      <div class="stat good"><b>${pct(m.real_world.scams_caught)}</b><span>of ${m.real_world.scam_reports.toLocaleString()} scam texts reported by real users were caught</span></div>
+      <div class="stat"><b>${m.real_world.false_alarms} of ${m.real_world.genuine_texts.toLocaleString()}</b><span>real genuine texts wrongly flagged</span></div>
+    </div>
+    <p class="acc-note">"Wrong number" openers such as "Hi, is this Anna?" are the hardest: most are not caught, because the first message looks just like a genuine one.</p>` : ""}
     <p class="acc-note">No checker is perfect. Use SpamFinder as a second opinion, and if a message asks for money, passwords or codes, be careful whatever the result. Spotted a mistake? Use 👎 on a result to help us improve.</p>`;
 }
 

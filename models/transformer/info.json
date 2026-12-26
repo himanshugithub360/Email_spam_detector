@@ -1,8 +1,8 @@
 {
   "base_model": "distilbert-base-multilingual-cased",
   "max_len": 128,
-  "vocab_size": 27335,
-  "classic_weight": 0.7000000000000001,
-  "size_mb": 64.9,
-  "trained_at": "2026-12-26T05:25:30+00:00"
+  "vocab_size": 37476,
+  "classic_weight": 0.8,
+  "size_mb": 72.7,
+  "trained_at": "2026-12-26T07:00:03+00:00"
 }

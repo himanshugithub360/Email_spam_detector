@@ -26,6 +26,8 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 
+from text_normalize import split_url
+
 log = logging.getLogger("spamfinder.reputation")
 
 TIMEOUT = 4.0
@@ -76,13 +78,13 @@ def canonical(url: str) -> str:
     url = re.sub(r"(?i)^hxxp", "http", url.strip()).replace("[.]", ".")
     if not re.match(r"(?i)^[a-z][a-z0-9+.-]*://", url):
         url = "http://" + url
-    p = urllib.parse.urlsplit(url)
+    p = split_url(url)
     path = p.path or "/"
     return urllib.parse.urlunsplit((p.scheme.lower(), p.netloc.lower(), path, p.query, ""))
 
 
 def _host(url: str) -> str:
-    return (urllib.parse.urlsplit(url).hostname or "").lower()
+    return (split_url(url).hostname or "").lower()
 
 
 def _is_shared(host: str) -> bool:
