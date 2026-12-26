@@ -807,6 +807,10 @@ REPORT_LINKS = [
 
 
 def build_advice(level: str, scam_type: dict | None, signals: list[Signal]) -> dict:
+    if level == "safe" and any(s.id == "official_notice" for s in signals):
+        return {"summary": "The sender's address and every link belong to the real company. Addresses can be forged, "
+                           "so to be sure, open the company's app or website yourself and check there.",
+                "steps": [], "report": []}
     if level == "safe":
         return {"summary": "This looks like a normal message. Even so, never share passwords, PINs or "
                            "one-time codes.", "steps": [], "report": []}

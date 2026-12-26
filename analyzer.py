@@ -42,6 +42,7 @@ from scam_signals import (
     text_signals,
     trust_credit,
 )
+from sender_trust import WORDING_ONLY, official_notice
 from spam_utils import DEFAULT_THRESHOLD, SpamDetector
 from text_normalize import normalize_text
 
@@ -184,6 +185,12 @@ class Analyzer:
                 risk = learned
         if online_info and online_info.get("listed"):
             risk = max(risk, formula)  # a link on a live phishing list always counts in full
+        notice = official_notice(mail, clean, links, signals)
+        if notice:
+            # A company's own notice: alarming words ("suspended", "update your payment") are normal in these.
+            risk = min(risk, 0.3 * threshold)
+            signals = [s for s in signals if s.id not in WORDING_ONLY and s.id != "official_links"] + [notice]
+            n_flags = 0
         level = risk_level(risk, threshold)
         is_spam = risk >= threshold
 
@@ -216,6 +223,8 @@ class Analyzer:
             report["model_scores"] = {"classic": round(parts[0], 4),
                                       "transformer": None if parts[1] is None else round(parts[1], 4),
                                       "extra": None if len(parts) < 3 or parts[2] is None else round(parts[2], 4)}
+        if notice:
+            report["official_notice"] = True
         if compact:
             report["reasons"] = [s.title for s in signals if s.weight > 0][:3]
             report["links"] = len(links)

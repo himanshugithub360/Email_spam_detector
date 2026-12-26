@@ -16,7 +16,7 @@ modern web app, a REST API, a Streamlit app and a command-line tool.
 ![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white)
 ![Three.js](https://img.shields.io/badge/Three.js-3D-000000?logo=threedotjs&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-132%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-157%20passing-brightgreen)
 ![Accuracy](https://img.shields.io/badge/accuracy-97.5%25-success)
 ![Languages](https://img.shields.io/badge/languages-7-blueviolet)
 
@@ -144,7 +144,7 @@ The project covers the full workflow, from data to product:
 | 🔌 | **REST API** | `/api/analyze` (full report, `online_check` for live link lists), `/api/batch`, `/api/feedback`, `/api/predict` (model only), `/api/metrics`, `/api/reputation`; docs at `/docs` |
 | 💻 | **CLI** | `python predict.py "message"` or `--email file.eml`, with readable or JSON output |
 | 🔁 | **Reproducible training** | `python train.py [--feedback feedback/feedback.jsonl]` retrains, compares and evaluates the full system |
-| 🧪 | **Tests** | 132 `pytest` tests: normalization, links, look-alikes, languages, email parsing, scam types, API |
+| 🧪 | **Tests** | 157 `pytest` tests: normalization, links, look-alikes, languages, email parsing, scam types, API |
 | 🐳 | **Docker** | Lean image with pinned dependencies, ready for Render, Railway, Fly.io or any Docker host |
 | 📈 | **Streamlit app** | Alternative UI with the full report and a model dashboard |
 
@@ -345,6 +345,7 @@ Email_spam_detector/
 ├── feedback.py            # Stores opt-in "this was wrong" feedback (JSON lines)
 ├── spam_utils.py          # Preprocessing + SpamDetector (classic model, blended with the transformer)
 ├── transformer_model.py   # Runs the small multilingual transformer (ONNX, CPU only)
+├── sender_trust.py        # Recognises genuine company notices (sender + every link are the company's own)
 ├── url_reputation.py      # Optional live link check: OpenPhish, Google Safe Browsing, PhishTank
 ├── train.py               # Trains and compares 7 classic models (chosen on validation)
 ├── combiner.py            # Learned combiner: model scores + checks → risk
@@ -369,7 +370,7 @@ Email_spam_detector/
 ├── models/                # transformer/ (model.onnx int8, tokenizer, info), extra_trees.pkl, combiner.json
 ├── extension/             # Browser extension (Chrome, Edge, Brave), Manifest V3
 ├── addons/                # Gmail add-on (Apps Script) and Outlook add-in manifest
-├── tests/                 # 132 pytest tests + sample emails in tests/fixtures/
+├── tests/                 # 157 pytest tests + sample emails in tests/fixtures/
 ├── docs/screenshots/      # Images used in this README
 ├── spam.csv               # SMS Spam Collection dataset
 ├── model.pkl, vectorizer.pkl, metrics.json, spam_terms.json   # Created by train.py (pickles are gzip-compressed)
@@ -588,7 +589,7 @@ message. With no keys set, nothing leaves the server: links are matched against 
 pytest
 ```
 
-The 132 tests cover:
+The 157 tests cover:
 
 - de-obfuscation, including making sure normal text such as `4pm` and `mp3` is left alone
 - URL analysis and brand look-alikes
@@ -627,6 +628,8 @@ The 132 tests cover:
 - **Gmail and Outlook change their pages.** If the extension's button can't find the open email, select the text and
   right-click instead, or use the Gmail / Outlook add-on.
 - **Screenshots** are read in English. A blurry image can hide words.
+- **Genuine billing and security notices** sound like scams. They are shown as safe only when the sender's address and
+  every link belong to the same company. One that also links elsewhere can still be flagged.
 - **Sender checks need the full email.** A pasted email body without headers can't be checked for spoofing.
 
 ---
