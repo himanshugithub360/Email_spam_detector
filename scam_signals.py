@@ -13,6 +13,7 @@ import ipaddress
 import re
 from dataclasses import asdict, dataclass, field
 
+from known_companies import known_company
 from text_normalize import EMAIL_RE, split_url
 
 # ============================================================== brands
@@ -276,7 +277,7 @@ def analyze_url(url: str, shown_as: str | None = None) -> LinkReport:
             add(0.15, "The website name looks randomly generated")
         path = (parts.path + "?" + parts.query).lower()
         hits = [w for w in PHISHY_PATH_WORDS if w in host or w in path]
-        if hits:
+        if hits and not known_company(host):  # genuine sites have login and account pages too
             add(0.2, f"Address contains '{hits[0]}', a word often used on fake login pages")
 
     ext = parts.path.lower().rsplit(".", 1)[-1] if "." in parts.path.rsplit("/", 1)[-1] else ""

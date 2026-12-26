@@ -66,3 +66,62 @@ def test_imitations_get_no_trust(check, change):
 ])
 def test_senders_that_carry_strangers_text_get_no_trust(check, sender):
     assert "official_notice" not in check(sender=sender)
+
+
+# ------------------------------------------------------------------ companies from known_companies.py
+CLAUDE = '"Anthropic" <no-reply-i57wPBOiw4SRKpCRB-AL9Q@mail.anthropic.com>'
+
+
+@pytest.fixture(scope="module")
+def alert():
+    analyzer = Analyzer(SpamDetector(use_transformer=True))
+
+    def run(sender=CLAUDE, link="https://claude.ai/settings/account", more=""):
+        return analyzer.analyze(
+            f"From: {sender}\r\nSubject: Security alert: new trusted device added to your account\r\n"
+            "MIME-Version: 1.0\r\nContent-Type: text/html; charset=utf-8\r\n\r\n"
+            "<h1>A new trusted device was added to your account</h1><p>If this was you, no action is needed. If you "
+            "don't recognize this activity, review your devices and secure your account now.</p><p>Device: Windows"
+            f"</p><a href=\"{link}\">Review devices</a>{more}")
+    return run
+
+
+@pytest.mark.parametrize("sender,link", [
+    (CLAUDE, "https://claude.ai/settings/account"),
+    ('"OpenAI" <noreply@tm.openai.com>', "https://chatgpt.com/settings/security"),
+    ('"GitHub" <noreply@github.com>', "https://github.com/settings/security-log"),
+    ('"Render" <no-reply@render.com>', "https://dashboard.render.com/account"),
+    ('"Netflix" <info@account.netflix.com>', "https://www.netflix.com/account/devices"),
+    ('"Zerodha" <no-reply@zerodha.com>', "https://kite.zerodha.com/login"),
+])
+def test_genuine_security_alerts_are_safe(alert, sender, link):
+    r = alert(sender, link)
+    assert r["level"] == "safe" and r["official_notice"]
+
+
+def test_footer_icons_are_fine_but_support_on_social_media_is_not(alert):
+    icons = '<a href="https://x.com/AnthropicAI"></a><a href="https://www.linkedin.com/company/anthropic">LinkedIn</a>'
+    assert alert(more=icons)["level"] == "safe"
+    assert "official_notice" not in alert(more='<a href="https://x.com/claude_help_desk">Message our support team</a>')
+    assert "official_notice" not in alert(more="<p>Write to us: https://x.com/claude_help_desk</p>")
+
+
+@pytest.mark.parametrize("sender,link", [
+    ('"Anthropic" <security@claude-account-alert.com>', "https://claude-account-alert.com/login"),
+    ('"Anthropic" <security@anthropic.com.verify-login.net>', "https://claude.ai/settings/account"),
+    (CLAUDE, "https://claude-ai.account-verify.top/login"),
+    (CLAUDE, "https://claude.ai.evil-login.com/settings/account"),
+    (CLAUDE, "https://claude.ai/public/artifacts/abc"),
+    (CLAUDE, "https://notclaude.ai/settings/account"),
+    ('"GitHub" <noreply@github.com>', "https://github.com/someone/fix-your-account"),
+    ('"GitHub" <notifications@github.com>', "https://github.com/settings/security"),
+    ('"Render" <no-reply@render.com>', "https://render-login.onrender.com/account"),
+])
+def test_imitated_security_alerts_get_no_trust(alert, sender, link):
+    r = alert(sender, link)
+    assert "official_notice" not in r and r["is_spam"], (r["level"], r["risk_score"])
+
+
+def test_a_person_called_claude_is_not_an_impostor(alert):
+    ids = {s["id"] for s in alert('"Claude Martin" <claude.martin@example.org>', "https://example.org/photos")["signals"]}
+    assert not ids & {"spoofed_sender", "lookalike_sender"}
