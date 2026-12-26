@@ -125,4 +125,6 @@ def test_email_text_keeps_every_script_and_encoding():
 def test_extension_and_outlook_pane_know_the_promotion_signal():
     for path in (EXT / "background.js", ROOT / "web" / "outlook" / "taskpane.js", ROOT / "sender_trust.py"):
         assert '"company_promotion"' in path.read_text(encoding="utf-8")
+    for path in (EXT / "background.js", ROOT / "web" / "outlook" / "taskpane.js", ROOT / "web" / "app" / "app.js"):
+        assert "r.promotion" in path.read_text(encoding="utf-8")
     assert "r.promo" in (EXT / "render.js").read_text(encoding="utf-8")

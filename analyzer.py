@@ -44,7 +44,7 @@ from scam_signals import (
     text_signals,
     trust_credit,
 )
-from sender_trust import WORDING_ONLY, company_promotion, official_notice
+from sender_trust import WORDING_ONLY, company_promotion, official_notice, plain_advert
 from spam_utils import DEFAULT_THRESHOLD, SpamDetector
 from text_normalize import normalize_text
 
@@ -188,11 +188,15 @@ class Analyzer:
         if online_info and online_info.get("listed"):
             risk = max(risk, formula)  # a link on a live phishing list always counts in full
         notice, notice_note = official_notice(mail, clean, links, signals)
-        # A company's own advert that reads like spam is spam, not a scam, however sure the wording models are.
-        promo = company_promotion(mail, clean, links, signals) if risk >= threshold else None
+        # A company's own advert is spam: not a scam however sure the wording models are, and not a normal message.
+        promo = company_promotion(mail, clean, links, signals)
+        advert = not promo and not notice and risk >= threshold and plain_advert(mail, clean, signals) \
+            and all(lk.level == "safe" for lk in links)
+        if advert:
+            risk = min(risk, max(threshold, 0.7))
         if promo:
             notice = None
-            risk = min(risk, max(threshold, 0.6))
+            risk = max(threshold, min(risk, 0.6))
             signals = [s for s in signals if s.weight <= 0 and s.id != "official_links"] + [promo]
             n_flags = 0
         if notice:
@@ -206,7 +210,7 @@ class Analyzer:
                 risk = max(risk, threshold)
             elif files & CAREFUL_EXT:
                 risk = max(risk, 0.7 * threshold)
-        level = "spam" if promo else risk_level(risk, threshold)
+        level = "spam" if promo or advert else risk_level(risk, threshold)
         is_spam = risk >= threshold
 
         red_flags = [s for s in signals if s.weight > 0]
@@ -216,6 +220,10 @@ class Analyzer:
         if level in ("danger", "spam") and scam_type is None:
             scam_type = {"id": "general", "label": "General spam", "about": "Unwanted or suspicious message."}
 
+        if advert:
+            scam_type = {"id": "marketing", "label": "Promotional email",
+                         "about": "Advertising from a sender we don't know. No serious warning signs, but check the seller before you pay."}
+            notice_note = None
         if promo:
             scam_type = {"id": "marketing", "label": "Promotional email",
                          "about": "Advertising from a real company. Maybe unwanted, but not a scam."}
@@ -244,6 +252,8 @@ class Analyzer:
                                       "extra": None if len(parts) < 3 or parts[2] is None else round(parts[2], 4)}
         if notice:
             report["official_notice"] = True
+        if promo or advert:
+            report["promotion"] = True  # shown in a milder colour than a scam
         if compact:
             report["reasons"] = [s.title for s in signals if s.weight > 0][:3]
             report["links"] = len(links)

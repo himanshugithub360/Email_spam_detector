@@ -307,7 +307,7 @@ function renderSender(email) {
 function renderAdvice(r) {
   const a = r.advice;
   const box = $("#verdictSub");
-  box.className = `advice ${r.level === "safe" ? "safe" : r.level === "caution" ? "caution" : "spam"}`;
+  box.className = `advice ${r.level === "safe" ? "safe" : r.level === "caution" || r.promotion ? "caution" : "spam"}`;
   box.innerHTML = `<p>${escapeHtml(a.summary)}</p>`
     + (a.steps.length ? `<ol>${a.steps.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}</ol>` : "")
     + (a.report.length ? `<details><summary>Where to report it</summary><ul class="report">${a.report.map((x) =>
@@ -324,10 +324,10 @@ function renderResult(r) {
 
   const verdict = $("#verdict");
   verdict.textContent = r.level_label;
-  verdict.className = `verdict-badge ${LEVEL_CLASS[r.level]}`;
+  verdict.className = `verdict-badge ${r.promotion ? "caution" : LEVEL_CLASS[r.level]}`;
 
   const fill = $("#meterFill");
-  fill.className = `meter-fill ${r.level === "safe" ? "safe" : r.level === "caution" ? "caution" : ""}`;
+  fill.className = `meter-fill ${r.level === "safe" ? "safe" : r.level === "caution" || r.promotion ? "caution" : ""}`;
   fill.style.width = "0%";
   requestAnimationFrame(() => (fill.style.width = `${Math.max(2, r.risk_score * 100)}%`));
   $("#meterMark").style.left = `${thresholdVal() * 100}%`;

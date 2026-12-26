@@ -18,6 +18,7 @@ KNOWN_COMPANIES: dict[str, tuple[str, ...]] = {
     "Samsung": ("samsung.com",), "Dell": ("dell.com",), "HP": ("hp.com",), "Lenovo": ("lenovo.com",),
     "Grammarly": ("grammarly.com",), "Bitwarden": ("bitwarden.com",), "LastPass": ("lastpass.com",),
     "ElevenLabs": ("elevenlabs.io",), "Duolingo": ("duolingo.com",), "Coursera": ("coursera.org",),
+    "Udemy": ("udemy.com", "udemymail.com"),
     # games and video
     "PlayStation": ("playstation.com", "sony.com"), "Nintendo": ("nintendo.com",), "Epic Games": ("epicgames.com",),
     "EA": ("ea.com",), "Riot Games": ("riotgames.com",), "Disney+": ("disneyplus.com",),

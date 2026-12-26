@@ -2,6 +2,8 @@
 
 import pytest
 
+from advert_samples import ADVERTS, SCAMS, as_email
+
 from analyzer import Analyzer
 from spam_utils import SpamDetector
 
@@ -216,6 +218,11 @@ FLIGHTS = ("<p>Hello,</p><p>We've found the best prices available for one way tr
 
 
 @pytest.fixture(scope="module")
+def scan():
+    return Analyzer(SpamDetector(use_transformer=True)).analyze
+
+
+@pytest.fixture(scope="module")
 def flights():
     analyzer = Analyzer(SpamDetector(use_transformer=True))
 
@@ -257,3 +264,66 @@ def test_fake_advertising_is_not_called_a_promotion(flights, change):
 def test_a_tracking_link_alone_never_makes_an_email_safe(alert):
     r = alert(sender='"Google" <no-reply@accounts.google.com>', link=CGLE)
     assert "official_notice" not in r and r["is_spam"]
+
+
+XMAS = ("<h3>New Promotional Announcement</h3><p>Hi, an announcement has been made from PsychologyClass Org.</p>"
+        "<p>Xmas Sale! 80% off!</p><p>Get any of the below courses for upto 80% off</p><p>Just click the title &amp; "
+        "coupon will be applied automatically.</p><p>Happy Christmas!</p>")
+UDEMY = '"Udemy Instructor: PsychologyClass Org" <no-reply@e.udemymail.com>'
+UDEMY_LINK = "https://e2.udemymail.com/ls/click?upn=u001.TtzRjPf63yUg9yrAxgqE78WDKTn6A2iSo8JCeA5RUg8eX9X"
+
+
+def test_udemy_sale_is_a_promotion(flights):
+    r = flights(sender=UDEMY, link=UDEMY_LINK, body=XMAS)
+    assert r["level"] == "spam" and any(s["id"] == "company_promotion" for s in r["signals"])
+
+
+def test_a_members_message_through_udemy_is_never_vouched_for(alert):
+    assert "official_notice" not in alert(sender=UDEMY, link=UDEMY_LINK)
+
+
+def test_an_unknown_shops_advert_is_spam_but_not_vouched_for(flights):
+    r = flights(sender='"Candle Barn" <news@candlebarn.example>', link="https://candlebarn.example/sale", body=XMAS)
+    assert r["level"] == "spam" and r["scam_type"]["label"] == "Promotional email"
+    assert all(s["id"] != "company_promotion" for s in r["signals"])
+
+
+@pytest.mark.parametrize("change", [
+    {"sender": '"Candle Barn" <candlebarn@gmail.com>'},
+    {"sender": '"Udemy" <no-reply@udemymail-offers.top>', "link": "https://udemymail-offers.top/x"},
+    {"link": "https://bit.ly/3xyz"},
+    {"more": "<p>Verify your payment details to claim your prize</p>"},
+    {"more": "<p>Call us now on +1 (888) 555-0142</p>"},
+])
+def test_suspicious_adverts_are_not_softened(flights, change):
+    r = flights(**{"sender": '"Candle Barn" <news@candlebarn.example>', "link": "https://candlebarn.example/sale",
+                   "body": XMAS, **change})
+    assert r["is_spam"] and r["scam_type"]["label"] != "Promotional email"
+
+
+@pytest.mark.parametrize("name,mail", [(n, as_email(*m)) for n, *m in ADVERTS], ids=[a[0] for a in ADVERTS])
+def test_many_kinds_of_adverts_are_spam_not_scams(scan, name, mail):
+    r = scan(mail)
+    assert r["level"] == "spam" and r["promotion"] and r["scam_type"]["label"] == "Promotional email"
+
+
+@pytest.mark.parametrize("name,mail", [(n, as_email(*m)) for n, *m in SCAMS], ids=[s[0] for s in SCAMS])
+def test_scams_dressed_up_as_adverts_are_not_softened(scan, name, mail):
+    r = scan(mail)
+    assert r["is_spam"] and "promotion" not in r and "rather than a scam" not in r["advice"]["summary"]
+
+
+@pytest.mark.parametrize("sender,subject,body,link", [
+    ("Amazon.in <order-update@amazon.in>", "Your order has shipped", "Your order has shipped and arrives on Monday. Track your package.", "https://www.amazon.in/orders"),
+    ("Coursera <no-reply@coursera.org>", "Your certificate is ready", "Well done! Your course certificate is ready to view.", "https://www.coursera.org/certificates"),
+    ("GitHub <noreply@github.com>", "A new SSH key was added", "A new SSH key was added to your account.", "https://github.com/settings/keys"),
+])
+def test_ordinary_company_emails_are_not_called_adverts(scan, sender, subject, body, link):
+    r = scan(as_email(sender, subject, body, link))
+    assert "promotion" not in r and r["level"] == "safe"
+
+
+def test_headline_and_advice_never_contradict(flights):
+    from scam_signals import build_advice
+    advice = build_advice("danger", {"id": "marketing"}, [])
+    assert "rather than a scam" not in advice["summary"] and advice["report"]

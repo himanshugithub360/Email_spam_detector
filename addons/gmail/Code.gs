@@ -75,7 +75,7 @@ function checkMessage(e) {
 // ---------------------------------------------------------------- cards
 
 function resultCard_(r) {
-  var color = LEVEL_COLOR[r.level] || '#A1A1AA';
+  var color = (r.promotion ? LEVEL_COLOR.caution : LEVEL_COLOR[r.level]) || '#A1A1AA';
   var risk = Math.round((r.risk_score || 0) * 100);
   var card = CardService.newCardBuilder().setHeader(header_('SpamFinder result'));
 

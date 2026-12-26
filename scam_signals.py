@@ -42,7 +42,7 @@ BRANDS: dict[str, tuple[str, ...]] = {
     "royalmail": ("royalmail.com",),
     "indiapost": ("indiapost.gov.in",),
     "sbi": ("sbi.co.in", "onlinesbi.sbi", "onlinesbi.com", "sbi.bank.in"),
-    "hdfc": ("hdfcbank.com", "hdfc.com"),
+    "hdfc": ("hdfcbank.com", "hdfcbank.net", "hdfc.com"),
     "icici": ("icicibank.com",),
     "axis": ("axisbank.com",),
     "kotak": ("kotak.com",),
@@ -797,8 +797,7 @@ ADVICE_STEPS: dict[str, list[str]] = {
                 "Never send money or invest on the advice of someone you've only met online."],
     "extortion": ["Don't pay and don't reply. These messages are almost always bluffs.",
                   "Change the password mentioned in the message if you still use it."],
-    "marketing": ["If you didn't sign up, don't reply. Use the sender's official unsubscribe option or block "
-                  "the number."],
+    "marketing": ["If you didn't sign up, don't reply. Use the sender's official unsubscribe option."],
     "general": ["Don't click links, open attachments, or call numbers in the message.",
                 "Never share passwords, PINs or one-time codes."],
 }
@@ -837,11 +836,15 @@ def build_advice(level: str, scam_type: dict | None, signals: list[Signal], note
         steps.append("Block the sender and delete the message.")
     if level == "caution":
         summary = "Some things here look suspicious. Double-check with the sender through a channel you trust."
-    elif tid == "marketing":
+    elif tid == "marketing" and level == "danger":  # the headline says scam, so the advice must not say otherwise
+        summary = "This is written like an advert, but it also reads a lot like a scam. Don't click, reply or pay."
+    elif tid == "marketing" and scam_type.get("label") == "Promotional email":
         summary = "This looks like unwanted marketing rather than a scam."
+    elif tid == "marketing":
+        summary = "This looks like pushy marketing. Don't click or pay unless you know the sender."
     else:
         summary = "This has the hallmarks of a scam. Don't reply, click, call or pay."
-    report = REPORT_LINKS if level in ("danger", "spam") and tid != "marketing" else []
+    report = REPORT_LINKS if level == "danger" or (level == "spam" and tid != "marketing") else []
     # De-duplicate while keeping order.
     seen, uniq = set(), []
     for step in steps:

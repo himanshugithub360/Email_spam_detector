@@ -138,7 +138,7 @@
       });
       root.append(ul);
     };
-    const good = () => list(r.promo ? "Why it's not a scam" : "Good signs", r.good, "good");
+    const good = () => list(r.knownSender ? "Why it's not a scam" : "Good signs", r.good, "good");
     if (level === "safe") good();
     list(level === "safe" ? "Worth knowing" : "Why we think so", r.flags);
     if (level !== "safe") good();

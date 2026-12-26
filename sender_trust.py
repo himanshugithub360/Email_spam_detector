@@ -21,6 +21,8 @@ _CARRIES_STRANGERS_TEXT = {"paypal", "docusign", "dropbox", "facebook", "instagr
 _STRANGER_SENDERS = re.compile(
     r"(?i)(^|[.@+_-])(drive|docs|sheets|slides|forms|calendar|comments|meetings?|groups|photos|sites|classroom|chat"
     r"|marketplace|invites?|shares?|sharing)([.@+_-]|$)")
+# Known companies whose emails can carry a member's text and links: their adverts are recognised, but never "safe".
+_MEMBERS_WRITE = {"Udemy"}
 # Pages on official domains that anyone can make, or that forward to any address.
 _OPEN_HOSTS = {"docs.google.com", "drive.google.com", "sites.google.com", "forms.google.com", "script.google.com",
                "groups.google.com", "calendar.google.com", "photos.google.com", "translate.google.com",
@@ -51,14 +53,29 @@ _TRACKERS = {"google": {"c.gle"}}
 _PROMO = [re.compile(p, re.I) for p in (
     r"\b(best|lowest|great|low|special) (prices?|fares?|deals?|rates?)\b", r"\b\d+ ?% (off|discount|cashback)",
     r"\b(from|starting at|just|only|under) ?(₹|rs\.?|inr|\$|€|£) ?\d", r"\b(discounts?|coupons?|promo(tion|tional)?s?)\b",
-    r"\b(offers?|deals?|sale)\b", r"\b(limited time|today only|ends (tonight|today|soon))\b",
-    r"\b(shop|book|buy|order|explore) now\b", r"\b(price (drop|alert)s?|tracked (route|flight|price)s?)\b",
+    r"\b(offers?|deals?|sale)\b|ऑफर|सेल", r"\b(limited[- ]time|today only|last chance|(ends|expires?) (tonight|today|soon|in \d+))\b",
+    r"\b(shop|book|buy|order|explore|enrol+|join|register|apply|start|upgrade) now\b|अभी खरीदें", r"छूट|\bfree (trial|shipping|delivery|webinar)\b",
+    r"\bfree for \d+ (days|weeks|months)\b|\b(limited|few) (seats|spots|places|stock)\b|\bseats are limited\b",
+    r"\b(use|with) (the )?(code|coupon)\b|\bcashback\b|\breward points\b", r"\bup ?to \d+ ?%", r"\b(price (drop|alert)s?|tracked (route|flight|price)s?)\b",
     r"\b(unsubscribe|opt[- ]out|marketing emails?|newsletter)\b", r"\b(recommended|picked|just) for you\b")]
 # ...and nothing about the reader's own account, money or orders.
 _PERSONAL = re.compile(
     r"(?i)\b(passwords?|passcode|otp|security|verify|verification|suspend\w*|locked|unusual"
-    r"|invoice|receipt|refund|payment|billing|past due|overdue|your (order|account|card|bank)|kyc|claim|winner|won(?!['’]t)"
-    r"|prize|gift ?cards?|bitcoin|crypto\w*)\b")
+    r"|invoice|receipt|refund|payment|billing|past due|overdue|your (order|account|card|bank)|kyc|claim(?! (your |this |the )?(\d+ ?% )?(discount|offer|deal|coupon))|winner|won(?!['’]t)"
+    r"|prize|gift ?cards?|bitcoin|crypto\w*|booking (id|confirm\w*)|pnr|e-?ticket|(account|card|bank) statement|shipped|dispatched"
+    r"|out for delivery|appointment|interview)\b")
+# Things that scams sell. An unknown sender's advert for these keeps its full warning.
+_RISKY_GOODS = re.compile(
+    r"(?i)\b(viagra|cialis|pharmacy|prescriptions?|pills|weight loss|casino|betting|gambl\w+|jackpot|lottery|loans?"
+    r"|pre-?approved|processing fee|credit score|guaranteed|invest\w*|trading|forex|returns|profits?|earn (up to )?[₹$€£\d]"
+    r"|earn money|work from home|whats ?app|telegram|upi|bank details|in advance|grants?|eligible|infected|virus|antivirus"
+    r"|at risk|expired|government|replica|dating|singles|stock (tips?|market)|shares|intraday|sure[- ]?shot|multiply|\d+x every"
+    r"|visas?(?! (card|credit|debit))|immigration|passport|ielts|parcel|customs|inheritance|cure)\b")
+_SALES_PRESSURE = {"urgency", "generic_greeting", "shouting", "brand_pressure"}
+
+
+def _promo_words(text: str) -> int:
+    return sum(bool(p.search(text)) for p in _PROMO)
 
 
 def _company(host: str) -> str | None:
@@ -116,6 +133,14 @@ def _own_page(link: LinkReport, brand: str) -> bool:
     return True
 
 
+def plain_advert(mail: ParsedEmail | None, text: str, signals: list[Signal]) -> bool:
+    """An advert by email from a sender we don't know, with no warning signs: spam, but nothing points to a scam."""
+    return bool(mail and mail.from_domain and mail.from_domain not in FREE_MAIL and not mail.attachments
+                and not any(s.weight > 0 and s.id not in _SALES_PRESSURE for s in signals)
+                and not _PERSONAL.search(text) and not _RISKY_GOODS.search(text)
+                and not _asks_to_call(text) and _promo_words(text) >= 2)
+
+
 def company_promotion(mail: ParsedEmail | None, text: str, links: list[LinkReport],
                       signals: list[Signal]) -> Signal | None:
     """A "good" signal when the email is a known company's own advertising: unwanted perhaps, but not a scam."""
@@ -126,9 +151,9 @@ def company_promotion(mail: ParsedEmail | None, text: str, links: list[LinkRepor
     if brand is None or brand == "GitHub" \
             or any(is_official(domain, b) for b in _CARRIES_STRANGERS_TEXT - {"gmail", "outlook"}):
         return None
-    if any(s.weight > 0 and s.id not in {"urgency", "generic_greeting", "shouting", "brand_pressure"} for s in signals):
+    if any(s.weight > 0 and s.id not in _SALES_PRESSURE for s in signals):
         return None
-    if _PERSONAL.search(text) or _asks_to_call(text) or sum(bool(p.search(text)) for p in _PROMO) < 2:
+    if _PERSONAL.search(text) or _asks_to_call(text) or _promo_words(text) < 2:
         return None
     links = [lk for lk in links if not _sentence_break(lk)]
     if not links or len(find_urls(text)) >= 25:
@@ -178,6 +203,8 @@ def official_notice(mail: ParsedEmail | None, text: str, links: list[LinkReport]
     if brand == "GitHub" and mail.from_address != "noreply@github.com":  # the others carry people's comments
         return None, None
     if brand is None or any(is_official(domain, b) for b in _CARRIES_STRANGERS_TEXT - {"gmail", "outlook"}):
+        return None, None
+    if brand in _MEMBERS_WRITE:
         return None, None
     if any(s.weight > 0 and s.id not in WORDING_ONLY for s in signals):
         return None, None  # the warnings themselves say why
