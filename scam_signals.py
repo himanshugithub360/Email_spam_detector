@@ -286,7 +286,8 @@ def analyze_url(url: str, shown_as: str | None = None) -> LinkReport:
     ext = parts.path.lower().rsplit(".", 1)[-1] if "." in parts.path.rsplit("/", 1)[-1] else ""
     if ext in RISKY_FILE_EXT and ext not in ("html", "htm"):
         add(0.5, f"Downloads {RISKY_FILE_EXT[ext]} (.{ext}) – don't open it")
-    if fixed.lower().startswith("http://") and raw.lower().startswith("http://") and not official_for:
+    if fixed.lower().startswith("http://") and raw.lower().startswith("http://") and not official_for \
+            and not known_company(host):
         add(0.1, "Not a secure (https) connection")
     if len(raw) > 120:
         add(0.1, "Very long address, often used to hide the real destination")
@@ -295,7 +296,8 @@ def analyze_url(url: str, shown_as: str | None = None) -> LinkReport:
         shown_urls = find_urls(shown_as)
         if shown_urls:
             shown_host = (split_url(shown_urls[0] if "://" in shown_urls[0] else "http://" + shown_urls[0]).hostname or "")
-            if shown_host and registrable_domain(shown_host) != reg:
+            same_company = known_company(host) and known_company(host) == known_company(shown_host)
+            if shown_host and registrable_domain(shown_host) != reg and not same_company:
                 add(0.6, f"The link says '{shown_host}' but actually goes to '{host}'")
 
     if official_for and score < 0.3:
@@ -810,7 +812,7 @@ REPORT_LINKS = [
 ]
 
 
-def build_advice(level: str, scam_type: dict | None, signals: list[Signal]) -> dict:
+def build_advice(level: str, scam_type: dict | None, signals: list[Signal], note: str | None = None) -> dict:
     if level == "safe" and any(s.id == "official_notice" for s in signals):
         return {"summary": "The sender's address and links belong to the real company. Addresses can be forged, "
                            "so to be sure, open the company's app or website yourself and check there.",
@@ -824,7 +826,11 @@ def build_advice(level: str, scam_type: dict | None, signals: list[Signal]) -> d
         steps.insert(0, "Don't open the links in this message.")
     if any(s.id == "risky_attachment" for s in signals):
         steps.insert(0, "Don't open the attachment.")
-    steps.append("Block the sender and delete the message.")
+    if note:  # a known company's address, but not enough to trust the email: say why
+        steps.insert(0, note)
+        steps.append("If it isn't genuine, block the sender and delete the message.")
+    else:
+        steps.append("Block the sender and delete the message.")
     if level == "caution":
         summary = "Some things here look suspicious. Double-check with the sender through a channel you trust."
     elif tid == "marketing":

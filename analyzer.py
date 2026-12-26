@@ -187,7 +187,7 @@ class Analyzer:
                 risk = learned
         if online_info and online_info.get("listed"):
             risk = max(risk, formula)  # a link on a live phishing list always counts in full
-        notice = official_notice(mail, clean, links, signals)
+        notice, notice_note = official_notice(mail, clean, links, signals)
         if notice:
             # A company's own notice: alarming words ("suspended", "update your payment") are normal in these.
             risk = min(risk, 0.3 * threshold)
@@ -243,7 +243,7 @@ class Analyzer:
             "obfuscation": {"tricks": norm.tricks, "examples": norm.examples},
             "clean_text": clean if clean != content else None,
             "email": mail.to_dict() if mail else None,
-            "advice": build_advice(level, scam_type, signals),
+            "advice": build_advice(level, scam_type, signals, notice_note),
         })
         return report
 

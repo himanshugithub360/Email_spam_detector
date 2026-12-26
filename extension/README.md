@@ -39,7 +39,7 @@ In Gmail and Outlook, images, scripts and styling are removed before sending; on
 
 ## Publishing (your accounts)
 
-`artifacts/spamfinder-extension-1.1.0.zip` is created by the builder's `package` command (not committed).
+`artifacts/spamfinder-extension-1.1.1.zip` is created by the builder's `package` command (not committed).
 Upload it in the [Chrome Web Store developer dashboard](https://chrome.google.com/webstore/devconsole) (one-time $5 fee) or [Edge Add-ons](https://partner.microsoft.com/dashboard/microsoftedge). Use the description and permission reasons above, and declare "website content" and "personal communications" as data handled, sent only to provide the feature, not sold or shared.
 
 Gmail and Outlook change their page layout from time to time. If the button can't find the open email, select the email text and use the right-click menu instead.

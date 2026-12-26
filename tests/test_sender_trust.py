@@ -125,3 +125,49 @@ def test_imitated_security_alerts_get_no_trust(alert, sender, link):
 def test_a_person_called_claude_is_not_an_impostor(alert):
     ids = {s["id"] for s in alert('"Claude Martin" <claude.martin@example.org>', "https://example.org/photos")["signals"]}
     assert not ids & {"spoofed_sender", "lookalike_sender"}
+
+
+# ------------------------------------------------------------------ details found in real emails
+TRACKER = "https://url8792.mail.anthropic.com/ls/click?upn=u001." + "rFcAmKXLOm9u6wLRWHIUYc0QkMTx61-2B0V" * 5
+
+
+@pytest.mark.parametrize("link,more", [
+    (TRACKER, "<p>Or open https://claude.ai/settings/account</p>"),
+    (TRACKER, "<p>Visit support.claude.com for help</p>"),
+    (TRACKER, f'<a href="{TRACKER}2">claude.ai</a>'),
+    (TRACKER.replace("https", "http"), ""),
+    (TRACKER, "<p>We will never call you. Reference 1234567890</p>"),
+    (TRACKER, "<p>IP address: 103.21.244.101</p><p>548 Market Street, PMB 90375, San Francisco, CA 94104</p>"),
+    (TRACKER, "<p>We noticed Windows.In case of doubt, sign out.</p>"),
+])
+def test_details_of_real_alerts_do_not_block_trust(alert, link, more):
+    r = alert(link=link, more=more)
+    assert r["level"] == "safe" and r["official_notice"]
+
+
+@pytest.mark.parametrize("more,why", [
+    ("<p>Help is at claude-help-center.com</p>", "claude-help-center.com"),
+    ("<p>Call us now on +1 (888) 555-0142</p>", "phone number"),
+    ("<p>See the attached form</p>", "attachment"),
+])
+def test_the_reason_for_not_trusting_is_shown(alert, more, why):
+    r = alert(more=more)
+    assert "official_notice" not in r and r["is_spam"]
+    assert why in r["advice"]["steps"][0] and "Anthropic" in r["advice"]["steps"][0]
+
+
+@pytest.mark.parametrize("label,link", [
+    ("claude.ai", "https://evil-tracker.com/ls/click"),
+    ("claude.ai", "https://mail.anthropic.com.evil.net/ls/click"),
+])
+def test_a_link_that_only_looks_like_the_company_stays_flagged(alert, label, link):
+    r = alert(more=f'<a href="{link}">{label}</a>')
+    assert "official_notice" not in r and r["is_spam"]
+
+
+def test_neighbouring_links_and_cells_do_not_run_together():
+    from email_tools import html_to_text
+
+    text, _ = html_to_text('<a href="https://a.com">Review devices</a><a href="https://b.com">claude.ai</a>'
+                           "<table><tr><td>Device</td><td>Windows</td></tr></table>Open <a href='#'>this</a>.")
+    assert "devices claude.ai" in text and "Device Windows" in text and "Open this." in text

@@ -41,6 +41,8 @@ _FORWARDERS = re.compile(r"(?i)^/(url|amp|imgres|aclk|redirect|gp/redirect\.html
 WORDING_ONLY = {"urgency", "threat", "account_verify", "payment", "generic_greeting", "shouting", "brand_pressure"}
 _CALL = re.compile(r"(?i)\b(call|dial|ring|helpline|toll[- ]?free|whats ?app|telegram)\b|कॉल|फोन कर")
 _PHONE = re.compile(r"(?<![\w.])\+?\(?\d(?:[\s().-]{0,2}\d){8,13}(?!\w)")
+_NEVER = re.compile(r"(?i)\b(never|not|won'?t|don'?t|n't|n’t)\b[^.\n]{0,25}$")
+_IMAGES = {"png", "jpg", "jpeg", "gif", "webp"}  # logos; images in the text aren't readable either way
 _FILE = re.compile(r"(?i)\b(attached|attachment|enclosed)\b")
 
 
@@ -61,9 +63,10 @@ def _footer_icon(link: LinkReport, shown: dict[str, str]) -> bool:
 
 def _own_page(link: LinkReport, brand: str) -> bool:
     """True for a page that only the company itself controls."""
-    if link.level != "safe" or not link.url.lower().startswith("https://"):
+    if link.level != "safe":
         return False
-    parts = split_url(link.url)
+    # Plain text such as "support.claude.com" has no https:// in front.
+    parts = split_url(link.url if "://" in link.url else "https://" + link.url)
     host = (parts.hostname or "").lower()
     if brand in _OPEN_PATHS and host not in ("docs.github.com", "support.github.com") \
             and _OPEN_PATHS[brand].match(parts.path or "/"):
@@ -78,33 +81,59 @@ def _own_page(link: LinkReport, brand: str) -> bool:
     return True
 
 
-def official_notice(mail: ParsedEmail | None, text: str, links: list[LinkReport], signals: list[Signal]) -> Signal | None:
-    """A "good" signal when the email is safe to treat as the company's own notice, else None."""
-    if mail is None or not links or mail.attachments:
-        return None
-    domain = mail.from_domain
+def _asks_to_call(text: str) -> bool:
+    """A phone number close to words such as "call us". "We will never call you" doesn't count."""
+    for m in _CALL.finditer(text):
+        if _NEVER.search(text[max(0, m.start() - 30):m.start()]):
+            continue
+        if _PHONE.search(text[max(0, m.start() - 120):m.end() + 120]):
+            return True
+    return False
+
+
+def _sentence_break(link: LinkReport) -> bool:
+    """ "…your account.If" and "…Windows.In" look like web addresses when a space is missing."""
+    return bool(re.fullmatch(r"[A-Za-z]+\.[A-Z][a-z]", link.url))
+
+
+def official_notice(mail: ParsedEmail | None, text: str, links: list[LinkReport],
+                    signals: list[Signal]) -> tuple[Signal | None, str | None]:
+    """(good signal, None) when the email is safe to treat as the company's own notice.
+
+    (None, reason) when the address is a known company's but something else stops that, and (None, None) otherwise.
+    """
+    domain = mail.from_domain if mail else ""
     if not domain or domain in FREE_MAIL or _STRANGER_SENDERS.search(mail.from_address):
-        return None
+        return None, None
     brand = _company(domain)
     if brand == "GitHub" and mail.from_address != "noreply@github.com":  # the others carry people's comments
-        return None
+        return None, None
     if brand is None or any(is_official(domain, b) for b in _CARRIES_STRANGERS_TEXT - {"gmail", "outlook"}):
-        return None
+        return None, None
     if any(s.weight > 0 and s.id not in WORDING_ONLY for s in signals):
-        return None
-    if _FILE.search(text) or (_CALL.search(text) and _PHONE.search(text)):
-        return None
-    # More addresses than find_urls returns means some were not checked.
-    if len(find_urls(text)) >= 25 or not any(_own_page(lk, brand) for lk in links):
-        return None
+        return None, None  # the warnings themselves say why
+    name = brand_label(brand) if brand in BRANDS else brand
+
+    def blocked(why: str) -> tuple[None, str]:
+        return None, f"The address is {name}'s, but {why}. Check in {name}'s own app or website."
+
+    if any(a.extension not in _IMAGES for a in mail.attachments) or _FILE.search(text):
+        return blocked("the email has or mentions an attachment")
+    if _asks_to_call(text):
+        return blocked("it asks you to call a phone number")
     shown: dict[str, str] = {}
     for href, label in mail.html_links:  # the same address used twice: keep any real text
         shown[(href or "").lower()] = (shown.get((href or "").lower(), "") + " " + (label or "")).strip()
-    if not all(_own_page(lk, brand) or _footer_icon(lk, shown) for lk in links):
-        return None
-    name = brand_label(brand) if brand in BRANDS else brand
+    links = [lk for lk in links if not _sentence_break(lk)]
+    own = [_own_page(lk, brand) for lk in links]
+    if not any(own):
+        return blocked("no link goes to its own website")
+    for lk, is_own in zip(links, own):
+        if not is_own and not _footer_icon(lk, shown):
+            return blocked(f"it also points to {lk.domain}, which could be anyone's page")
+    if len(find_urls(text)) >= 25:  # find_urls stops there, so some were not checked
+        return blocked("it has too many links to check them all")
     return Signal("official_notice", f"The address and links belong to {name}",
                   f"Sent from {mail.from_address}, and all links go to {name}'s own website"
-                  + ("." if all(_own_page(lk, brand) for lk in links) else ", apart from social or app-store icons."),
-                  -0.4, "good",
-                  [mail.from_address])
+                  + ("." if all(own) else ", apart from social or app-store icons."),
+                  -0.4, "good", [mail.from_address]), None

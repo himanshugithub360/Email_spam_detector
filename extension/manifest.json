@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "SpamFinder: Is this a scam?",
   "short_name": "SpamFinder",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Check any message, selected text, or the email you have open in Gmail or Outlook for scams, with reasons and what to do.",
   "minimum_chrome_version": "116",
   "icons": {

@@ -42,7 +42,7 @@
             parts.push("</a>");
           } else {
             walk(child);
-            if (["P", "DIV", "BR", "LI", "TR", "H1", "H2", "H3"].includes(tag)) parts.push("<br>\n");
+            if (["P", "DIV", "BR", "LI", "TR", "TD", "TH", "H1", "H2", "H3"].includes(tag)) parts.push("<br>\n");
           }
         }
         if (parts.length > 20000) return;

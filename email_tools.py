@@ -33,6 +33,8 @@ class _HTMLText(HTMLParser):
 
     BLOCK = {"p", "div", "br", "tr", "li", "h1", "h2", "h3", "h4", "h5", "h6", "table", "section", "article"}
 
+    EDGE = "\x00"  # where a link or table cell starts or ends
+
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.parts: list[str] = []
@@ -47,6 +49,9 @@ class _HTMLText(HTMLParser):
         elif tag == "a":
             self._href = dict(attrs).get("href")
             self._anchor = []
+            self.parts.append(self.EDGE)
+        elif tag in ("td", "th"):
+            self.parts.append(self.EDGE)
         elif tag in self.BLOCK:
             self.parts.append("\n")
 
@@ -56,18 +61,23 @@ class _HTMLText(HTMLParser):
         elif tag == "a" and self._href is not None:
             self.links.append((self._href, "".join(self._anchor).strip()))
             self._href = None
+            self.parts.append(self.EDGE)
+        elif tag in ("td", "th"):
+            self.parts.append(self.EDGE)
         elif tag in self.BLOCK:
             self.parts.append("\n")
 
     def handle_data(self, data):
         if self._skip:
             return
-        self.parts.append(data)
+        self.parts.append(data.replace(self.EDGE, ""))
         if self._href is not None:
             self._anchor.append(data)
 
     def text(self) -> str:
         t = "".join(self.parts)
+        # Neighbouring links must not run together: "Review devices" + "claude.ai" is not "devicesclaude.ai".
+        t = re.sub(r"(?<=\w)\x00+(?=\w)", " ", t).replace(self.EDGE, "")
         t = re.sub(r"[ \t\r\f\v]+", " ", t)
         return re.sub(r"\n\s*\n+", "\n\n", t).strip()
 
